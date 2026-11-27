@@ -12,7 +12,7 @@ order: collaborators' pull requests and fork branches, then `main`, then the tas
   log `/home/user/reports/integrate-cycle9.log`); (b) `integrate.sh a352cfa work/p-a-25Z0` (`46ed5d6`, proof-only Lindeberg CLT, no tag)
   -> `2c28249` (log `integrate-cycle9b.log`). `669b5e0` = merge of `origin/main` (#31 = `dedc687`, merged by ARCHITECT) back.
   On top: FRONTIER at `2c28249`, this STATUS.
-- **`main` = `dedc687`** (#31). **PR to `main` opened this cycle for the STATUS commit over gated `2c28249`: see Progress for its number.**
+- **`main` = `dedc687`** (#31). **PR #32 OPEN** (head `7d39848` = gated `2c28249` + FRONTIER/STATUS). This line is in a local commit kept unpushed so #32's CI is not restarted: push it after #32 merges.
   Next cycle FIRST: merge it with `{"merge_method":"merge","sha":<its head>}` if CI `gate` is green on it (ruling 29), then merge `origin/main` back.
   Before: `68f9945` (#29), `7d084c2` (#28).
 - Cycle 3: 7WHX task held out (possible overlap with Yujin's BFS exploration, now merged in #15/#16): re-check before re-adding.
