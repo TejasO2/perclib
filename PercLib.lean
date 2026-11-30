@@ -181,7 +181,19 @@ public import PercLib.Models.NormalizedSmallIntensity
 public import PercLib.Models.NormalizedSmallIntensityLine
 public import PercLib.Models.NormalizedSmallIntensityLineSymmetry
 public import PercLib.Models.PathCount
+public import PercLib.Models.Planar.Arms.ColourInversion
+public import PercLib.Models.Planar.Arms.ConnectionComparison
 public import PercLib.Models.Planar.Arms.Defs
+public import PercLib.Models.Planar.Arms.IncipientCluster
+public import PercLib.Models.Planar.Arms.Interlacing
+public import PercLib.Models.Planar.Arms.MultiArmBasics
+public import PercLib.Models.Planar.Arms.MultiArmBounds
+public import PercLib.Models.Planar.Arms.OneArm
+public import PercLib.Models.Planar.Arms.QuadDuality
+public import PercLib.Models.Planar.Arms.Sectors
+public import PercLib.Models.Planar.Arms.Separator
+public import PercLib.Models.Planar.Arms.ThreePoint
+public import PercLib.Models.Planar.Arms.TwoPoint
 public import PercLib.Models.Planar.CriticalProbability
 public import PercLib.Models.Planar.CrossingSymmetry
 public import PercLib.Models.Planar.Defs
@@ -459,6 +471,7 @@ public import PercLib.Probability.CouplingRatio
 public import PercLib.Probability.CovarianceRusso
 public import PercLib.Probability.Cylinder
 public import PercLib.Probability.CylinderDisjointOccurrence
+public import PercLib.Probability.CylinderLimit
 public import PercLib.Probability.Defs
 public import PercLib.Probability.DeterminedIndependence
 public import PercLib.Probability.DeterministicModification
@@ -508,6 +521,7 @@ public import PercLib.Probability.LaplaceTail
 public import PercLib.Probability.LayerCake
 public import PercLib.Probability.LayerCakeProduct
 public import PercLib.Probability.LazyReturnKernel
+public import PercLib.Probability.LocallyMonotone
 public import PercLib.Probability.LongRangeGreenBubble
 public import PercLib.Probability.MagnetizationLowerBound
 public import PercLib.Probability.MassTransport
@@ -530,6 +544,7 @@ public import PercLib.Probability.ProdBernoulli
 public import PercLib.Probability.ProdBernoulliIndependence
 public import PercLib.Probability.ProductExpectation
 public import PercLib.Probability.ProfileBK
+public import PercLib.Probability.RatioContraction
 public import PercLib.Probability.RevealmentDerivative
 public import PercLib.Probability.RootVisitTails
 public import PercLib.Probability.Russo
