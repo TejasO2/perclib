@@ -182,7 +182,15 @@ public import PercLib.Models.NormalizedSmallIntensityLine
 public import PercLib.Models.NormalizedSmallIntensityLineSymmetry
 public import PercLib.Models.PathCount
 public import PercLib.Models.Planar.Arms.Defs
+public import PercLib.Models.Planar.CriticalProbability
+public import PercLib.Models.Planar.CrossingSymmetry
 public import PercLib.Models.Planar.Defs
+public import PercLib.Models.Planar.Duality
+public import PercLib.Models.Planar.Gluing
+public import PercLib.Models.Planar.KestenBound
+public import PercLib.Models.Planar.RSW
+public import PercLib.Models.Planar.RSWKeyStep
+public import PercLib.Models.Planar.SelfDuality
 public import PercLib.Models.Site.Basic
 public import PercLib.Models.Site.Harris
 public import PercLib.Models.Site.SelfAvoiding
@@ -533,6 +541,7 @@ public import PercLib.Probability.SizeBias
 public import PercLib.Probability.SizeBias.ClusterMeasure
 public import PercLib.Probability.SizeBiasLimits
 public import PercLib.Probability.SplitCoordinate
+public import PercLib.Probability.SquareRootTrick
 public import PercLib.Probability.Superposition
 public import PercLib.Probability.Tags.AdaptiveHarris
 public import PercLib.Probability.Tags.BranchingRandomWalkMoment
