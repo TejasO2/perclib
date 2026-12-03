@@ -303,6 +303,7 @@ public import PercLib.Percolation.Bond.GlobalConnectivity
 public import PercLib.Percolation.Bond.HarrisDecreasing
 public import PercLib.Percolation.Bond.HarrisLocal
 public import PercLib.Percolation.Bond.Homogeneous.Defs
+public import PercLib.Percolation.Bond.HomogeneousSharpness
 public import PercLib.Percolation.Bond.Host
 public import PercLib.Percolation.Bond.IndependentLayer
 public import PercLib.Percolation.Bond.IndependentLayer.AddedVolume
@@ -403,6 +404,7 @@ public import PercLib.Percolation.Bond.Tags.FiniteTriangle
 public import PercLib.Percolation.Bond.Tags.FiniteVolume
 public import PercLib.Percolation.Bond.Tags.FourthMoment
 public import PercLib.Percolation.Bond.Tags.GhostIntensity
+public import PercLib.Percolation.Bond.Tags.HomogeneousSharpness
 public import PercLib.Percolation.Bond.Tags.IncreasingEvents
 public import PercLib.Percolation.Bond.Tags.IndependentLayer
 public import PercLib.Percolation.Bond.Tags.IntensityFamilies
