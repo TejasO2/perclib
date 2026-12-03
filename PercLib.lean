@@ -121,6 +121,7 @@ public import PercLib.Models.HierarchicalAveragedToPointwise
 public import PercLib.Models.HierarchicalBallSums
 public import PercLib.Models.HierarchicalBallSusceptibility
 public import PercLib.Models.HierarchicalBlockLayers
+public import PercLib.Models.HierarchicalBlockLayers.ClosedCopies
 public import PercLib.Models.HierarchicalBlockLayers.Defs
 public import PercLib.Models.HierarchicalBoundaryScales
 public import PercLib.Models.HierarchicalBoundaryScales.Defs
@@ -365,6 +366,7 @@ public import PercLib.Percolation.Bond.SpatialMoments.Defs
 public import PercLib.Percolation.Bond.SpatialMoments.Derivative
 public import PercLib.Percolation.Bond.SpatialMoments.Localization
 public import PercLib.Percolation.Bond.SpatialMoments.LocalizationMetric
+public import PercLib.Percolation.Bond.SubconfigurationBK
 public import PercLib.Percolation.Bond.SupercriticalDensity
 public import PercLib.Percolation.Bond.Susceptibility
 public import PercLib.Percolation.Bond.SusceptibilityContinuity
@@ -575,6 +577,7 @@ public import PercLib.Probability.SizeBiasLimits
 public import PercLib.Probability.SplitCoordinate
 public import PercLib.Probability.SquareRootTrick
 public import PercLib.Probability.Superposition
+public import PercLib.Probability.SuppressedCoordinates
 public import PercLib.Probability.Tags.AdaptiveHarris
 public import PercLib.Probability.Tags.BranchingRandomWalkMoment
 public import PercLib.Probability.Tags.ConvexComparison
