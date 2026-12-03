@@ -508,7 +508,7 @@ theorem tendsto_ghost_neg_log_div_gamma (hT : Measurable T) {A α : ℝ} (hA : 0
 /-! ### Logarithmic exponents -/
 
 /-- `x/2 ≤ 1 - e^{-x}` for `0 ≤ x ≤ 1`. -/
-theorem half_le_one_sub_exp_neg {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
+theorem half_le_one_sub_exp_neg_of_nonneg {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     x / 2 ≤ 1 - Real.exp (-x) := by
   have h1 : Real.exp (-x) * Real.exp x = 1 := by rw [← Real.exp_add]; simp
   have h2 := Real.add_one_le_exp x
@@ -613,7 +613,7 @@ theorem tendsto_log_ghost_div_log (hT : Measurable T) {α : ℝ} (hα : 0 < α)
       refine eventually_rpow_lt_of_mul_rpow_le (θ := 1) (half_pos hFN) hb1 ?_
       filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with h hh
       rw [Real.rpow_one]
-      have e1 := half_le_one_sub_exp_neg hh.1.le hh.2.le
+      have e1 := half_le_one_sub_exp_neg_of_nonneg hh.1.le hh.2.le
       have e2 : Real.exp (-(h * N₀)) ≤ Real.exp (-h) := Real.exp_le_exp.2 (by nlinarith [hh.1])
       have e3 := le_ghost_toReal (μ := μ) hT hh.1 N₀
       have e4 := mul_le_mul_of_nonneg_right (show h / 2 ≤ 1 - Real.exp (-(h * N₀)) by linarith)
