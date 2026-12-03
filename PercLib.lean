@@ -182,6 +182,7 @@ public import PercLib.Models.NormalizedSmallIntensityLine
 public import PercLib.Models.NormalizedSmallIntensityLineSymmetry
 public import PercLib.Models.PathCount
 public import PercLib.Models.Planar.Arms.Defs
+public import PercLib.Models.Planar.Arms.Separation.Defs
 public import PercLib.Models.Planar.CriticalProbability
 public import PercLib.Models.Planar.CrossingSymmetry
 public import PercLib.Models.Planar.Defs
@@ -508,6 +509,7 @@ public import PercLib.Probability.LaplaceTail
 public import PercLib.Probability.LayerCake
 public import PercLib.Probability.LayerCakeProduct
 public import PercLib.Probability.LazyReturnKernel
+public import PercLib.Probability.Lindeberg
 public import PercLib.Probability.LongRangeGreenBubble
 public import PercLib.Probability.MagnetizationLowerBound
 public import PercLib.Probability.MassTransport
