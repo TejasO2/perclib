@@ -44,7 +44,7 @@ Merging, in `/home/user/perclib`:
 git merge --no-ff -q work/<id> -m "Merge work/<id> (<one line>)
 
 Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01Y8MdoavfD97yRWossAVWhq"
+Claude-Session: https://claude.ai/code/session_01Y8MdoZjsHTZWVdJTfTNRYd"
 ```
 
 Conflicts are almost always in `PercLib.lean` import lines: keep both sides (remove the
