@@ -112,7 +112,7 @@ theorem homogeneousProfile_eq_intensityProfile (G : SimpleGraph V) {s : ℝ} (hs
     Real.exp_log (by linarith), sub_sub_cancel]
 
 /-- The edge indicator of a locally finite graph has summable rows. -/
-theorem summable_indicator_edgeSet (G : SimpleGraph V) [G.LocallyFinite] (u : V) :
+theorem summable_indicator_edgeSet_of_locallyFinite (G : SimpleGraph V) [G.LocallyFinite] (u : V) :
     Summable fun v => ((G.edgeSet.indicator (1 : Sym2 V → ℝ≥0) s(u, v) : ℝ≥0) : ℝ) := by
   refine summable_of_ne_finset_zero (s := G.neighborFinset u) fun v hv => ?_
   have : s(u, v) ∉ G.edgeSet := by simpa using hv
@@ -190,7 +190,7 @@ theorem div_le_law_real_cluster_infinite_of_pos (G : SimpleGraph V) [G.LocallyFi
       (law (homogeneousProfile G (projIcc 0 1 zero_le_one p))).real
         {ω | (cluster ω o).Infinite} := by
   set J : Sym2 V → ℝ≥0 := G.edgeSet.indicator 1 with hJdef
-  have hJ : ∀ u, Summable fun v => (J s(u, v) : ℝ) := summable_indicator_edgeSet G
+  have hJ : ∀ u, Summable fun v => (J s(u, v) : ℝ) := summable_indicator_edgeSet_of_locallyFinite G
   have hT' := indicator_edgeSet_transitive G hT
   have hJ01 : ∀ e, J e = 0 ∨ J e = 1 := fun e => by
     by_cases he : e ∈ G.edgeSet <;> simp [J, he]
@@ -437,9 +437,9 @@ theorem chi_lt_top_and_exists_boundaryFlux_lt_one_of_lt_sInf (G : SimpleGraph V)
   have h := lt_rootCriticalIntensity_of_lt_sInf G o hs0 hs
   rw [homogeneousProfile_eq_intensityProfile G hs0 hs1]
   exact ⟨chi_lt_top_of_lt_rootCriticalIntensity _ (indicator_edgeSet_transitive G hT)
-      (summable_indicator_edgeSet G) h,
+      (summable_indicator_edgeSet_of_locallyFinite G) h,
     (exists_boundaryFlux_lt_one_iff_lt_rootCriticalIntensity _ (indicator_edgeSet_transitive G hT)
-      (summable_indicator_edgeSet G) o _).2 h⟩
+      (summable_indicator_edgeSet_of_locallyFinite G) o _).2 h⟩
 
 open Classical in
 /-- At edge probability one on a connected graph, almost surely every vertex lies in the
@@ -485,7 +485,7 @@ theorem chi_homogeneousProfile_sInf_eq_top (G : SimpleGraph V) [G.LocallyFinite]
   · by_contra hχ
     set J : Sym2 V → ℝ≥0 := G.edgeSet.indicator 1 with hJdef
     have hT' := indicator_edgeSet_transitive G hT
-    have hJ : ∀ u, Summable fun v => (J s(u, v) : ℝ) := summable_indicator_edgeSet G
+    have hJ : ∀ u, Summable fun v => (J s(u, v) : ℝ) := summable_indicator_edgeSet_of_locallyFinite G
     rw [homogeneousProfile_eq_intensityProfile G hpc0 hlt] at hχ
     have h1 := (exists_boundaryFlux_lt_one_iff_lt_rootCriticalIntensity J hT' hJ o _).1
       ((chi_lt_top_iff_exists_boundaryFlux_lt_one J hT' hJ o _).1 (lt_top_iff_ne_top.2 hχ))
