@@ -303,6 +303,7 @@ public import PercLib.Percolation.Bond.GlobalConnectivity
 public import PercLib.Percolation.Bond.HarrisDecreasing
 public import PercLib.Percolation.Bond.HarrisLocal
 public import PercLib.Percolation.Bond.Homogeneous.Defs
+public import PercLib.Percolation.Bond.HomogeneousSharpness
 public import PercLib.Percolation.Bond.Host
 public import PercLib.Percolation.Bond.IndependentLayer
 public import PercLib.Percolation.Bond.IndependentLayer.AddedVolume
@@ -320,6 +321,8 @@ public import PercLib.Percolation.Bond.IntensityScaling
 public import PercLib.Percolation.Bond.IntrinsicBalls
 public import PercLib.Percolation.Bond.IntrinsicGrowth
 public import PercLib.Percolation.Bond.IntrinsicRenewal
+public import PercLib.Percolation.Bond.LargestClusterExpectation
+public import PercLib.Percolation.Bond.LargestClusterTail
 public import PercLib.Percolation.Bond.LocalConnectivity
 public import PercLib.Percolation.Bond.LocalConvergence
 public import PercLib.Percolation.Bond.LocalFiniteness
@@ -401,9 +404,12 @@ public import PercLib.Percolation.Bond.Tags.FiniteTriangle
 public import PercLib.Percolation.Bond.Tags.FiniteVolume
 public import PercLib.Percolation.Bond.Tags.FourthMoment
 public import PercLib.Percolation.Bond.Tags.GhostIntensity
+public import PercLib.Percolation.Bond.Tags.HomogeneousSharpness
 public import PercLib.Percolation.Bond.Tags.IncreasingEvents
 public import PercLib.Percolation.Bond.Tags.IndependentLayer
 public import PercLib.Percolation.Bond.Tags.IntensityFamilies
+public import PercLib.Percolation.Bond.Tags.LargestClusterExpectation
+public import PercLib.Percolation.Bond.Tags.LargestClusterTail
 public import PercLib.Percolation.Bond.Tags.LatticePathSusceptibility
 public import PercLib.Percolation.Bond.Tags.MarkedVolumeMoments
 public import PercLib.Percolation.Bond.Tags.OpenDegreeCounts
@@ -542,6 +548,7 @@ public import PercLib.Probability.Mixing
 public import PercLib.Probability.MomentConvergence
 public import PercLib.Probability.MomentDeterminacy
 public import PercLib.Probability.MomentRatioFromTail
+public import PercLib.Probability.NegDepCLT
 public import PercLib.Probability.OffspringTransform
 public import PercLib.Probability.OpenEventHarris
 public import PercLib.Probability.PaleyZygmund
@@ -601,6 +608,7 @@ public import PercLib.Probability.Tags.MassTransport
 public import PercLib.Probability.Tags.MeanFieldMoments
 public import PercLib.Probability.Tags.MonotoneCoupling
 public import PercLib.Probability.Tags.NearMisses
+public import PercLib.Probability.Tags.NegDepCLT
 public import PercLib.Probability.Tags.PartitionSizeMoments
 public import PercLib.Probability.Tags.PoissonTail
 public import PercLib.Probability.Tags.PredictableSwap
