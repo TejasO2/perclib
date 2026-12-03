@@ -14,7 +14,7 @@ order: collaborators' pull requests and fork branches, then `main`, then the tas
   first try `integrate-pc4b.log` failed on the 100-char lint) -> `56736cd` (log `integrate-pc4c.log`).
   Previous gated: `8fdc590`. `work/p-c-IU3W-fix` was pushed to origin by mistake (rule 1): see For ARCHITECT.
 - **`main` = `48050d3`** (#35, merged by us at the start of paced cycle 2 on green CI `gate`/kernel-replay/scripts/wiki on head `210ab08`;
-  integration fast-forwarded to it). **PR to `main` for `56736cd` opened cycle 4 (number below in the cycle-4 report): merge it FIRST next cycle if `gate` is green on its head (ruling 29).** Before it: nothing new was gated in cycle 2 (all finished prover branches carry tags
+  integration fast-forwarded to it). **PR to `main` for `56736cd` opened cycle 4 (#36, head `a53fe8c`+): merge it FIRST next cycle if `gate` is green on its head (ruling 29).** Before it: nothing new was gated in cycle 2 (all finished prover branches carry tags
   and wait on audit `061`). Before: `3dadc85` (#32), `dedc687` (#31).
 - Cycle 3: 7WHX task held out (possible overlap with Yujin's BFS exploration, now merged in #15/#16): re-check before re-adding.
 - **Kernel replay:** the run on `28c8877` is dead at 180/538 (`/home/user/wt/kreplay-28c8877`). Last passed: `a747905`.
