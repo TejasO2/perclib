@@ -191,6 +191,7 @@ public import PercLib.Models.Planar.Arms.MultiArmBounds
 public import PercLib.Models.Planar.Arms.OneArm
 public import PercLib.Models.Planar.Arms.QuadDuality
 public import PercLib.Models.Planar.Arms.Sectors
+public import PercLib.Models.Planar.Arms.Separation.Defs
 public import PercLib.Models.Planar.Arms.Separator
 public import PercLib.Models.Planar.Arms.ThreePoint
 public import PercLib.Models.Planar.Arms.TwoPoint
@@ -521,6 +522,7 @@ public import PercLib.Probability.LaplaceTail
 public import PercLib.Probability.LayerCake
 public import PercLib.Probability.LayerCakeProduct
 public import PercLib.Probability.LazyReturnKernel
+public import PercLib.Probability.Lindeberg
 public import PercLib.Probability.LocallyMonotone
 public import PercLib.Probability.LongRangeGreenBubble
 public import PercLib.Probability.MagnetizationLowerBound
