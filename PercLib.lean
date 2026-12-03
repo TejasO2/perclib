@@ -515,6 +515,7 @@ public import PercLib.Probability.GaltonWatsonCriticalSurvival
 public import PercLib.Probability.GaltonWatsonTotalProgeny
 public import PercLib.Probability.GaltonWatsonTotalProgenyTail
 public import PercLib.Probability.GeneratingFunction
+public import PercLib.Probability.GhostAsymptotics
 public import PercLib.Probability.GhostBinaryTree
 public import PercLib.Probability.GhostFieldDerivative
 public import PercLib.Probability.GhostTransform
@@ -587,6 +588,7 @@ public import PercLib.Probability.Tags.GaltonWatsonDwass
 public import PercLib.Probability.Tags.GaltonWatsonNearCritical
 public import PercLib.Probability.Tags.GaltonWatsonThinning
 public import PercLib.Probability.Tags.GaltonWatsonZeroTwo
+public import PercLib.Probability.Tags.GhostAsymptotics
 public import PercLib.Probability.Tags.GhostBinaryTree
 public import PercLib.Probability.Tags.GhostFieldDerivative
 public import PercLib.Probability.Tags.GhostTransform
