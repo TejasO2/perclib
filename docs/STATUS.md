@@ -17,7 +17,7 @@ order: collaborators' pull requests and fork branches, then `main`, then the tas
   first try `integrate-pc4b.log` failed on the 100-char lint) -> `56736cd` (log `integrate-pc4c.log`).
   Previous gated: `8fdc590`. `work/p-c-IU3W-fix` was pushed to origin by mistake (rule 1): see For ARCHITECT.
 - **`main` = `365cefd`** (#36, merged by us first in cycle 5 on green CI gate/kernel-replay/scripts/wiki on head `a77112e`; integration
-  fast-forwarded). **PR to `main` for `ad2c27a` opened cycle 5 (#NEWPR): merge it FIRST next cycle if `gate` is green on its head (ruling 29).**
+  fast-forwarded). **PR to `main` for `ad2c27a` opened cycle 5 (#37, head `1c002cf`+): merge it FIRST next cycle if `gate` is green on its head (ruling 29).**
   Before: `48050d3` (#35). In cycle 2: nothing new was gated in cycle 2 (all finished prover branches carry tags
   and wait on audit `061`). Before: `3dadc85` (#32), `dedc687` (#31).
 - Cycle 3: 7WHX task held out (possible overlap with Yujin's BFS exploration, now merged in #15/#16): re-check before re-adding.
