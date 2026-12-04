@@ -259,7 +259,7 @@ jobs:
     # and builds the library itself from scratch (only Mathlib comes from the cache), so
     # it never replays oleans that an earlier commit of the pull request wrote. The
     # hosted runner has about 16 GB; kernel_replay.sh replays one module per process
-    # (a few seconds and little memory each; this Lean version's checker crashes on several modules per process).
+    # (a few seconds and little memory each, see scripts/ReplayExact.lean).
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
