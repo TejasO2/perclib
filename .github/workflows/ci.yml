@@ -10,7 +10,7 @@
 #                  GitHub label: setting a label needs a token that can write to pull
 #                  requests, which this workflow never has. It is advisory; the
 #                  auto-merge workflow decides on its own from the API.
-#   kernel-replay  scripts/kernel_replay.sh 6 after a green gate, on every push and every
+#   kernel-replay  scripts/kernel_replay.sh after a green gate, on every push and every
 #                  pull request (ruling 9d); the auto-merge workflow requires it.
 #   A pull request from the integration branch of this repository does not build twice:
 #   its `gate` and `kernel-replay` take the result of the same job in the push run of
@@ -258,8 +258,8 @@ jobs:
     # restores the library build the gate saved; on a pull request it restores nothing
     # and builds the library itself from scratch (only Mathlib comes from the cache), so
     # it never replays oleans that an earlier commit of the pull request wrote. The
-    # hosted runner has about 16 GB; kernel_replay.sh 6 replays six modules per process
-    # (about 4 GB each batch).
+    # hosted runner has about 16 GB; kernel_replay.sh replays one module per process
+    # (a few seconds and little memory each; this Lean version's checker crashes on several modules per process).
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
@@ -354,7 +354,7 @@ jobs:
 
       - name: Kernel replay of every module
         if: (env.USE_PUSH_RUN != 'true' || steps.pushrun.outputs.fallback == 'true')
-        run: scripts/kernel_replay.sh 6
+        run: scripts/kernel_replay.sh
 
   scripts:
     runs-on: ubuntu-latest
