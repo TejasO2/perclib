@@ -115,7 +115,7 @@
 :::details Proof of transport from the triangle reference point
 <p>The <a href="/tag/1T2M/">finite inverse-field argument</a>, before converting the field to a root tail, gives</p>
 <div class="math-display">$$M(p,\gamma)\le\sqrt{48h}+96\varepsilon\le\sqrt{96\gamma}+96\varepsilon,\qquad h=-\log(1-\gamma)\le2\gamma.$$</div>
-<p>Thus $\chi_0\le M/\gamma$ gives the first two terms of the desired estimate. At $p_c$, the preceding moment bounds and $M(p_c,\gamma)^2\le48\gamma$ give</p>
+<p>Thus $\chi_0\le M/\gamma$ gives the first two terms of the desired estimate. At $p_c$, the preceding moment bounds and the <a href="/tag/KQN9/">finite field bound</a> $M(p_c,\gamma)^2\le48\gamma$ give</p>
 <div class="math-display">$$Q(p_c,\gamma)\le\gamma N(48N+H^3).$$</div>
 <p>Since $Q>0$, integrate its logarithmic derivative. The function $M(t,\gamma)/(1-t)$ is nondecreasing in $t$, so</p>
 <div class="math-display">$$Q(p,\gamma)\le Q(p_c,\gamma)\exp\!\left(\frac{3\varepsilon \zeta}{\gamma(1-p)}M(p,\gamma)\right)\le Q(p_c,\gamma)\exp\!\left(\frac{6\varepsilon}{\gamma}M(p,\gamma)\right).$$</div>
