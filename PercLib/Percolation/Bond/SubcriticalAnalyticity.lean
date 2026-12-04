@@ -9,8 +9,11 @@ public import PercLib.Percolation.Bond.ClusterLaw
 public import PercLib.Percolation.Bond.IntensityMonotone
 public import PercLib.Percolation.Bond.Sharpness
 public import PercLib.Percolation.Bond.Wiring.Collapse
+public import PercLib.Probability.ProductExpectation
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
@@ -67,8 +70,9 @@ theorem norm_openEdgeWeight_le (z : ℂ) {j b : ℝ} (hj : 0 ≤ j) (hb : ‖z�
     _ = 1 - Real.exp (-(b * j)) := by
       rw [mul_sub, mul_one, ← Real.exp_add, neg_add_cancel, Real.exp_zero]
 
+open Classical in
 /-- The comparison for a finite configuration costs only the sum of all edge intensities. -/
-theorem norm_finset_edgeWeight_prod_le {E : Type*} [DecidableEq E] (S A : Finset E)
+theorem norm_finset_edgeWeight_prod_le {E : Type*} [DecidableEq E] (S : Finset E) (A : Set E)
     (j : E → ℝ≥0) (z : ℂ) {b : ℝ} (hb : ‖z‖ ≤ b) :
     ‖∏ e ∈ S, if e ∈ A then 1 - Complex.exp (-(z * (j e : ℂ)))
       else Complex.exp (-(z * (j e : ℂ)))‖ ≤
@@ -82,10 +86,11 @@ theorem norm_finset_edgeWeight_prod_le {E : Type*} [DecidableEq E] (S A : Finset
   · simpa only [ite_eq_left he] using norm_openEdgeWeight_le z (j e).coe_nonneg hb
   · simpa only [ite_eq_right he] using (norm_closedEdgeWeight z (j e) b).le
 
+open Classical in
 /-- Summing over any family of internal configurations and imposing a closed boundary
 retains the same exponential penalty in the internal plus boundary intensity. -/
 theorem norm_edgeWeight_sum_mul_closed_le {E : Type*} [DecidableEq E] (S : Finset E)
-    (C : Finset (Finset E)) (j : E → ℝ≥0) (z : ℂ) (B : ℝ) {b : ℝ} (hb : ‖z‖ ≤ b) :
+    (C : Finset (Set E)) (j : E → ℝ≥0) (z : ℂ) (B : ℝ) {b : ℝ} (hb : ‖z‖ ≤ b) :
     ‖(∑ A ∈ C, ∏ e ∈ S, if e ∈ A then 1 - Complex.exp (-(z * (j e : ℂ)))
       else Complex.exp (-(z * (j e : ℂ)))) * Complex.exp (-(z * (B : ℂ)))‖ ≤
       Real.exp ((b - z.re) * ((∑ e ∈ S, (j e : ℝ)) + B)) *
@@ -106,10 +111,11 @@ theorem norm_edgeWeight_sum_mul_closed_le {E : Type*} [DecidableEq E] (S : Finse
       exact Finset.sum_le_sum fun A _ => norm_finset_edgeWeight_prod_le S A j z hb
     _ = _ := by rw [← Finset.mul_sum]; ring
 
+open Classical in
 /-- The polynomial in the internal edge weights times the closed-boundary exponential
 is holomorphic for every complex intensity. -/
 theorem differentiable_edgeWeight_sum_mul_closed {E : Type*} [DecidableEq E]
-    (S : Finset E) (C : Finset (Finset E)) (j : E → ℝ≥0) (B : ℝ) :
+    (S : Finset E) (C : Finset (Set E)) (j : E → ℝ≥0) (B : ℝ) :
     Differentiable ℂ (fun z =>
       (∑ A ∈ C, ∏ e ∈ S, if e ∈ A then 1 - Complex.exp (-(z * (j e : ℂ)))
         else Complex.exp (-(z * (j e : ℂ)))) * Complex.exp (-(z * (B : ℂ)))) := by
@@ -199,5 +205,137 @@ theorem exists_nnreal_bound_chi_of_lt_rootCriticalIntensity {V : Type*} [Countab
   have hfin := (chi_lt_top_of_lt_rootCriticalIntensity J hT hJ hb).ne
   refine ⟨(chi (intensityProfile J b) o).toNNReal, fun x => ?_⟩
   rw [chi_eq_of_transitive J hT b x o, ENNReal.coe_toNNReal hfin]
+
+/-- An exponential bound on the mass at each size gives a summable majorant even after
+multiplication by a polynomial and a smaller exponential. -/
+theorem summable_pow_mul_exp_mul_of_size_mass_le {ι : Type*} (size : ι → ℕ) (p : ι → ℝ)
+    (hp : Summable p) (hp₀ : ∀ i, 0 ≤ p i) {C α ε : ℝ} (hC : 0 ≤ C) (hε : ε < α)
+    (hmass : ∀ n, (∑' i : {i // size i = n}, p i) ≤ C * Real.exp (-α * n)) (m : ℕ) :
+    Summable fun i => ((size i : ℝ) + 1) ^ m * Real.exp (ε * size i) * p i := by
+  classical
+  let W : ℕ → ℝ := fun n => ((n : ℝ) + 1) ^ m * Real.exp (ε * n)
+  let S : ℕ → Set ι := fun n => {i | size i = n}
+  have hW (n : ℕ) : 0 ≤ W n := by dsimp [W]; positivity
+  have hS (i : ι) : ∃! n, i ∈ S n := ⟨size i, rfl, fun _ h => h.symm⟩
+  refine (summable_partition (fun i => mul_nonneg (hW (size i)) (hp₀ i)) hS).2 ⟨?_, ?_⟩
+  · intro n
+    have h (i : S n) : size i = n := i.2
+    simp only [h]
+    exact (hp.subtype (S n)).mul_left (W n)
+  · have hsum (n : ℕ) :
+        (∑' i : S n, W (size i) * p i) = W n * ∑' i : S n, p i := by
+      have h (i : S n) : size i = n := i.2
+      simp only [h, tsum_mul_left]
+    simp_rw [hsum]
+    refine Summable.of_nonneg_of_le
+      (fun n => mul_nonneg (hW n) (tsum_nonneg fun i : S n => hp₀ i))
+      (fun n => mul_le_mul_of_nonneg_left (hmass n) (hW n)) ?_
+    let q := Real.exp (ε - α)
+    have hq : 0 < q := Real.exp_pos _
+    have hq₁ : q < 1 := Real.exp_lt_one_iff.mpr (sub_neg.mpr hε)
+    have hgeom : Summable fun n : ℕ => ((n : ℝ) + 1) ^ m * q ^ n := by
+      have h := (summable_pow_mul_geometric_of_norm_lt_one m
+        (show ‖q‖ < 1 by rwa [Real.norm_eq_abs, abs_of_pos hq])).comp_injective Nat.succ_injective
+      have h' := h.mul_right q⁻¹
+      simpa only [Nat.cast_succ, pow_succ, mul_assoc, mul_inv_cancel₀ hq.ne', mul_one] using h'
+    apply (hgeom.mul_left C).congr
+    intro n
+    dsimp [W, q]
+    rw [← Real.exp_nat_mul, show (n : ℝ) * (ε - α) = ε * n + -α * n by ring,
+      Real.exp_add]
+    ring
+
+open Classical in
+/-- The probability of a finite cylinder in the exponential intensity family is a finite
+sum of products of its real open and closed edge weights. -/
+theorem real_law_intensity_cylinder {V : Type*} (J : Sym2 V → ℝ≥0) (β : ℝ≥0)
+    (S : Finset (Sym2 V)) (T : Set (Set S)) :
+    (law (intensityProfile J β)).real {ω | (Subtype.val ⁻¹' ω : Set S) ∈ T} =
+      ∑ η : Set S, if η ∈ T then
+        ∏ e : S, if e ∈ η then 1 - Real.exp (-(β : ℝ) * (J e : ℝ))
+          else Real.exp (-(β : ℝ) * (J e : ℝ))
+      else 0 := by
+  have hm : Measurable (fun ω : Config V => (Subtype.val ⁻¹' ω : Set S)) :=
+    Measurable.of_mem fun e => (PercLib.Probability.measurableSet_mem e.val).mem
+  have hT : MeasurableSet T := Set.Countable.measurableSet (Set.to_countable T)
+  rw [← integral_indicator_one (hT.preimage hm)]
+  change (∫ ω, T.indicator (fun _ => (1 : ℝ)) (Subtype.val ⁻¹' ω)
+    ∂PercLib.Probability.prodBernoulli (intensityProfile J β)) = _
+  rw [PercLib.Probability.integral_prodBernoulli_cylinder]
+  refine Finset.sum_congr rfl fun η _ => ?_
+  by_cases hη : η ∈ T
+  · simp only [Set.indicator_of_mem hη, one_mul, ite_eq_left hη]
+    refine Finset.prod_congr rfl fun e _ => ?_
+    by_cases he : e ∈ η
+    · simp [he, intensityProfile]
+    · simp [he, intensityProfile]
+  · simp [hη]
+
+open Classical in
+/-- The internal factor for a finite cluster is a finite cylinder on the pairs with
+both endpoints in the cluster. -/
+theorem real_law_internally_connected_eq_sum {V : Type*} (J : Sym2 V → ℝ≥0)
+    (β : ℝ≥0) (C : Finset V) {x : V} (hx : x ∈ C) :
+    let S := (C ×ˢ C).image (fun p => s(p.1, p.2))
+    let T : Set (Set S) := {η | ∀ y ∈ (C : Set V), Subtype.val '' η ∈ localConn C x y}
+    (law (intensityProfile J β)).real {ω | ∀ y ∈ (C : Set V), ω ∈ localConn C x y} =
+      ∑ η : Set S, if η ∈ T then
+        ∏ e : S, if e ∈ η then 1 - Real.exp (-(β : ℝ) * (J e : ℝ))
+          else Real.exp (-(β : ℝ) * (J e : ℝ))
+      else 0 := by
+  dsimp only
+  rw [← real_law_intensity_cylinder]
+  congr 1
+  ext ω
+  simp only [Set.mem_ofPred_eq]
+  refine forall_congr' fun y => forall_congr' fun hy => ?_
+  rw [mem_localConn_iff_reachable hx hy, mem_localConn_iff_reachable hx hy]
+  refine localConn_iff_of_agree (C : Set V) ⟨x, hx⟩ ⟨y, hy⟩ fun a ha b hb => ?_
+  have hab : s(a, b) ∈ (C ×ˢ C).image (fun p => s(p.1, p.2)) :=
+    Finset.mem_image.mpr ⟨(a, b), Finset.mem_product.mpr ⟨ha, hb⟩, rfl⟩
+  constructor
+  · intro h
+    exact ⟨⟨s(a, b), hab⟩, h, rfl⟩
+  · rintro ⟨e, he, rfl⟩
+    exact he
+
+open Classical in
+/-- For a prescribed finite cluster, the real cluster probability extends to an entire
+function with a comparison bound in terms of the total internal and boundary intensity. -/
+theorem exists_differentiable_clusterProbability {V : Type*} [Countable V]
+    (J : Sym2 V → ℝ≥0) (C : Finset V) {o : V} (ho : o ∈ C)
+    (hJ : Summable fun p : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C} =>
+      (J s(p.1.1, p.1.2) : ℝ)) :
+    let S := (C ×ˢ C).image (fun p => s(p.1, p.2))
+    let B := ∑' p : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C}, (J s(p.1.1, p.1.2) : ℝ)
+    ∃ F : ℂ → ℂ, Differentiable ℂ F ∧
+      (∀ β : ℝ≥0, F (β : ℂ) =
+        ((law (intensityProfile J β)).real {ω | cluster ω o = (C : Set V)} : ℂ)) ∧
+      ∀ (z : ℂ) (b : ℝ≥0), ‖z‖ ≤ b →
+        ‖F z‖ ≤ Real.exp (((b : ℝ) - z.re) * ((∑ e ∈ S, (J e : ℝ)) + B)) *
+          (law (intensityProfile J b)).real {ω | cluster ω o = (C : Set V)} := by
+  let S := (C ×ˢ C).image (fun p => s(p.1, p.2))
+  let B := ∑' p : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C}, (J s(p.1.1, p.1.2) : ℝ)
+  let T : Set (Set S) := {η | ∀ y ∈ (C : Set V), Subtype.val '' η ∈ localConn C o y}
+  let U : Finset (Set S) := Finset.univ.filter (· ∈ T)
+  let F : ℂ → ℂ := fun z =>
+    (∑ η ∈ U, ∏ e : S, if e ∈ η then 1 - Complex.exp (-(z * (J e : ℂ)))
+      else Complex.exp (-(z * (J e : ℂ)))) * Complex.exp (-(z * (B : ℂ)))
+  have hreal (β : ℝ≥0) :
+      (law (intensityProfile J β)).real {ω | cluster ω o = (C : Set V)} =
+        (∑ η ∈ U, ∏ e : S, if e ∈ η then 1 - Real.exp (-(β : ℝ) * (J e : ℝ))
+          else Real.exp (-(β : ℝ) * (J e : ℝ))) * Real.exp (-(β : ℝ) * B) := by
+    rw [measureReal_def, law_cluster_eq_mul_exponential_boundary J β ho hJ, ENNReal.toReal_mul]
+    rw [ENNReal.toReal_ofReal (Real.exp_pos _).le]
+    change (law (intensityProfile J β)).real _ * _ = _
+    rw [real_law_internally_connected_eq_sum J β C ho]
+    simp only [U, Finset.sum_filter]
+  refine ⟨F, differentiable_edgeWeight_sum_mul_closed Finset.univ U (fun e : S => J e) B,
+    fun β => ?_, fun z b hb => ?_⟩
+  · rw [hreal β]
+    simp [F, Complex.ofReal_exp]
+  · rw [hreal b]
+    have h := norm_edgeWeight_sum_mul_closed_le Finset.univ U (fun e : S => J e) z B hb
+    simpa only [F, Finset.sum_attach] using h
 
 end PercLib.Percolation.Bond
