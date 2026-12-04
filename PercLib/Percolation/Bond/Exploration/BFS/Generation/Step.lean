@@ -86,7 +86,8 @@ theorem unitInterval_toNNReal_coe [Countable V] (p : Sym2 V → unitInterval) (e
 /-- **The per-fresh-set one-step estimate.**  For a finite fresh set `t` of queried edges
 at a finite state `(Q,T)`, the integral over the state fibre of a history function times
 the fresh monomial is bounded by the history mass times `e^{(λ-1) m #T}`. -/
-theorem fibre_factor_bound [Countable V] {p : Sym2 V → unitInterval} {m : ℝ} (hrow : RowSum p m)
+theorem fibre_factor_bound [Countable V] {p : Sym2 V → unitInterval} {m : ℝ}
+    (hrow : UniformRowBound p m)
     {τ : ℝ} (hτ : 1 ≤ τ) (o : V) (k : ℕ) {Q T : Finset V}
     (hQT : Disjoint (Q : Set V) (T : Set V))
     (t : Finset (Sym2 V)) (ht : (t : Set (Sym2 V)) ⊆ freshEdges (some (Q, T)))
@@ -226,7 +227,8 @@ function `H` of the revealed block and any `1 ≤ τ`, the integral over the sta
 The finite fresh sets are taken from the state-level set `freshEdges (some (Q,T))`; the
 supremum over them is handled by monotone convergence, so no finiteness of the queried
 set is assumed. -/
-theorem fibre_step [Countable V] {p : Sym2 V → unitInterval} {m : ℝ} (hrow : RowSum p m)
+theorem fibre_step [Countable V] {p : Sym2 V → unitInterval} {m : ℝ}
+    (hrow : UniformRowBound p m)
     {τ : ℝ} (hτ : 1 ≤ τ) (o : V) (k : ℕ) (Q T : Finset V)
     (hQT : Disjoint (Q : Set V) (T : Set V))
     (H : Set (Sym2 V) → ℝ≥0∞) (hH : Measurable H) :
