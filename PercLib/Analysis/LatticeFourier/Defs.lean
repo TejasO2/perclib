@@ -23,4 +23,9 @@ noncomputable def latticeFourier {d : Type*} [Fintype d] (f : (d → ℤ) → �
     (θ : UnitAddTorus d) : ℂ :=
   ∑' x, f x • UnitAddTorus.mFourier x θ
 
+/-- The same transform in radians, where each coordinate has period `2π`. -/
+noncomputable def latticeFourierRadians {d : Type*} [Fintype d] (f : (d → ℤ) → ℂ)
+    (k : d → ℝ) : ℂ :=
+  latticeFourier f (fun i => ((k i / (2 * Real.pi) : ℝ) : UnitAddCircle))
+
 end PercLib.Analysis
