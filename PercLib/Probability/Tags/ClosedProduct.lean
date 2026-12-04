@@ -22,10 +22,10 @@ theorem prodBernoulli_sampling_blocks_closed_product {I B J : Type*} (q : I → 
     (∀ e : J → I, Function.Injective e →
       Measurable (fun ω : Set I => e ⁻¹' ω) ∧
         (prodBernoulli q).map (fun ω => e ⁻¹' ω) = prodBernoulli (q ∘ e)) ∧
-    (∀ S : B → Set I, Pairwise (Disjoint on S) →
+    (∀ S : B → Set I, Pairwise (fun b c => Disjoint (S b) (S c)) →
       iIndepFun (fun b (ω : Set I) => (Subtype.val : S b → I) ⁻¹' ω) (prodBernoulli q)) ∧
     (∀ (T : Set I) [Countable T], prodBernoulli q {ω | ω ∩ T = ∅} =
-      ∏' i : T, (1 : ℝ≥0∞) - unitInterval.toNNReal (q i)) ∧
+      ∏' i : T, ((1 : ℝ≥0∞) - unitInterval.toNNReal (q i))) ∧
     (∀ (T : Set I) [Countable T] (β : ℝ) (w : T → ℝ), 0 ≤ β → (∀ i, 0 ≤ w i) →
       Summable w → (∀ i : T, (q i : ℝ) = 1 - Real.exp (-β * w i)) →
         prodBernoulli q {ω | ω ∩ T = ∅} = ENNReal.ofReal (Real.exp (-β * ∑' i, w i))) :=

@@ -207,13 +207,14 @@ theorem prodBernoulli_sample {I J : Type*} (q : I → unitInterval) {e : J → I
 
 /-- Restrictions to a pairwise disjoint family of coordinate blocks are mutually independent. -/
 theorem iIndepFun_prodBernoulli_blocks {I B : Type*} (q : I → unitInterval)
-    (S : B → Set I) (hS : Pairwise (Disjoint on S)) :
+    (S : B → Set I) (hS : Pairwise (fun b c => Disjoint (S b) (S c))) :
     iIndepFun (fun b (ω : Set I) => (Subtype.val : S b → I) ⁻¹' ω) (prodBernoulli q) := by
   let e : (b : B) × S b → I := fun a => a.2
   have he : Function.Injective e := by
     rintro ⟨b, x⟩ ⟨c, y⟩ h
     have hbc : b = c := by
       by_contra hn
+      change (x : I) = (y : I) at h
       exact Set.disjoint_left.1 (hS hn) x.2 (h.symm ▸ y.2)
     subst c
     exact congrArg (Sigma.mk b) (Subtype.ext h)
@@ -228,32 +229,36 @@ theorem iIndepFun_prodBernoulli_blocks {I B : Type*} (q : I → unitInterval)
   let F (ω : I → Prop) (b : B) : Set (S b) := {j | ω j}
   have hm : (prodBernoulli q).map (fun ω b => R b ω) =
       (Measure.infinitePi m).map F := by
-    rw [prodBernoulli_eq_map, Measure.map_map (measurable_pi_iff.2
-      (fun b => measurable_preimage_set _)) MeasurableEquiv.setOfPred.measurable]
+    have hR : Measurable (fun ω b => R b ω) := measurable_pi_iff.2
+      fun b => measurable_preimage_set _
+    have hset : Measurable (fun f : I → Prop => {i | f i}) :=
+      MeasurableEquiv.setOfPred.measurable
+    rw [prodBernoulli_eq_map, Measure.map_map hR hset]
     rfl
   rw [hm]
   let pull (ω : I → Prop) (a : (b : B) × S b) := ω (e a)
   let curry := MeasurableEquiv.piCurry (fun b (_ : S b) => Prop)
   let lift (f : (b : B) → S b → Prop) (b : B) : Set (S b) :=
-    MeasurableEquiv.setOfPred (f b)
+    {j | f b j}
   have hmeas : Measurable lift := measurable_pi_iff.2 fun b =>
     MeasurableEquiv.setOfPred.measurable.comp (measurable_pi_apply b)
   have hpull : Measurable pull := measurable_pi_iff.2 fun a => measurable_pi_apply (e a)
   change (Measure.infinitePi m).map (lift ∘ curry ∘ pull) = _
   rw [← Measure.map_map hmeas (curry.measurable.comp hpull),
-    ← Measure.map_map curry.measurable hpull, infinitePi_map_comp_injective m he,
-    Measure.infinitePi_map_piCurry]
-  simpa only [lift, prodBernoulli_eq_map] using
+    ← Measure.map_map curry.measurable hpull, infinitePi_map_comp_injective m he]
+  dsimp only [curry]
+  rw [Measure.infinitePi_map_piCurry (μ := fun b (j : S b) => m j)]
+  simpa only [lift, m, Function.comp_def, prodBernoulli_eq_map] using
     (Measure.infinitePi_map_pi
       (μ := fun b => Measure.infinitePi (fun j : S b => m j))
-      (f := fun b => (MeasurableEquiv.setOfPred : (S b → Prop) ≃ᵐ Set (S b)))
+      (f := fun (b : B) (P : S b → Prop) => {j | P j})
       (fun _ => MeasurableEquiv.setOfPred.measurable))
 
 /-- The probability that all coordinates in a countable set are closed. -/
 theorem prodBernoulli_inter_eq_empty {I : Type*} (q : I → unitInterval)
     (T : Set I) [Countable T] :
     prodBernoulli q {ω | ω ∩ T = ∅} =
-      ∏' i : T, (1 : ℝ≥0∞) - unitInterval.toNNReal (q i) := by
+      ∏' i : T, ((1 : ℝ≥0∞) - unitInterval.toNNReal (q i)) := by
   have h : {ω : Set I | ω ∩ T = ∅} = {ω | ∀ i : T, (i : I) ∉ ω} := by
     ext ω
     simp only [Set.mem_ofPred_eq, Set.eq_empty_iff_forall_notMem, Set.mem_inter_iff]
@@ -283,7 +288,7 @@ theorem prodBernoulli_inter_eq_empty_exp {I : Type*} (q : I → unitInterval)
   have hprod := hsum.rexp
   apply HasProd.tprod_eq
   change Filter.Tendsto (fun s : Finset T => ∏ i ∈ s, ENNReal.ofReal (Real.exp (-β * J i)))
-    Filter.atTop (nhds _)
+    (SummationFilter.unconditional T).filter (nhds _)
   simpa only [Function.comp_def, ENNReal.ofReal_prod_of_nonneg (fun _ _ => Real.exp_nonneg _)]
     using ENNReal.continuous_ofReal.continuousAt.tendsto.comp hprod
 
