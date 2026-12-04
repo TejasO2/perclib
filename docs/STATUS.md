@@ -1,6 +1,6 @@
 # Status
 
-Handoff for the maintainer (LEAD role of D-34). Updated 3 December 2026, end of **paced cycle 5 of the new pace** (ruling 30: provers 2, others 1, wait 180; 27 Nov - 3 Dec stopped on a usage limit). Earlier cycles were numbered 1-9.
+Handoff for the maintainer (LEAD role of D-34). Updated 4 December 2026 (round on #20-#23 completed: see Collaborators, "4 Dec round"); before: 00:10 UTC, end of **paced cycle 1 of 4 Dec** (rulings 37, 39: provers 0, others 2, laneC 3, wait 180). Earlier: paced cycles 1-8 of 3 Dec, cycles 1-9 before.
 Older history: [STATUS_LOG.md](STATUS_LOG.md) (do not read by default; cycle 1 details are at its end).
 A maintainer with no memory resumes from this file and `/home/user/reports/ACTIVE.md` (ruling 25: 40 calls per round;
 order: collaborators' pull requests and fork branches, then `main`, then the task board, then our own work).
@@ -16,14 +16,13 @@ order: collaborators' pull requests and fork branches, then `main`, then the tas
   (b) `integrate.sh 8f510aa work/p-c-IU3W-fix` (`977f914`: helper renamed `_of_locallyFinite` + two lines wrapped; no statement change;
   first try `integrate-pc4b.log` failed on the 100-char lint) -> `56736cd` (log `integrate-pc4c.log`).
   Previous gated: `8fdc590`. `work/p-c-IU3W-fix` was pushed to origin by mistake (rule 1): see For ARCHITECT.
-- **`main` = `365cefd`** (#36, merged by us first in cycle 5 on green CI gate/kernel-replay/scripts/wiki on head `a77112e`; integration
-  fast-forwarded). **PR to `main` for `ad2c27a` opened cycle 5 (#37, head `1c002cf`+): merge it FIRST next cycle if `gate` is green on its head (ruling 29).**
-  Before: `48050d3` (#35). In cycle 2: nothing new was gated in cycle 2 (all finished prover branches carry tags
+- **`main` = `9852081`** (#37, `ad2c27a` + STATUS, merged by us first in cycle 6 on green CI gate/kernel-replay/scripts/wiki on head
+  `4b43972`; integration fast-forwarded). No PR to `main` open (cycle 6 gated nothing new). Before: `365cefd` (#36), `48050d3` (#35). In cycle 2: nothing new was gated in cycle 2 (all finished prover branches carry tags
   and wait on audit `061`). Before: `3dadc85` (#32), `dedc687` (#31).
 - Cycle 3: 7WHX task held out (possible overlap with Yujin's BFS exploration, now merged in #15/#16): re-check before re-adding.
 - **Kernel replay:** the run on `28c8877` is dead at 180/538 (`/home/user/wt/kreplay-28c8877`). Last passed: `a747905`.
   Restart niced when a cycle has room (`nice -n 15 scripts/kernel_replay.sh 2` in a fresh worktree of the tip); remove the old one.
-- **Actions (3 Dec, cycle 5):** CI `a77112e` success (all four jobs); CI/Pages on `main` `365cefd` queued. Cycle 2: CI on #35 `210ab08`: gate, kernel-replay, scripts, wiki all success. Earlier: CI on #32 `7d39848`, #33 `18d2977`, #34 `287cb4d`: gate, kernel-replay, scripts, wiki all success.
+- **Actions (3 Dec, cycle 8):** CI and Pages on `main` `9852081` success; CI on integration `4983db1` success, `c2df921` in progress, `0202dca` cancelled (superseded push). Cycle 5: CI `a77112e` success. Cycle 2: CI on #35 `210ab08`: gate, kernel-replay, scripts, wiki all success. Earlier: CI on #32 `7d39848`, #33 `18d2977`, #34 `287cb4d`: gate, kernel-replay, scripts, wiki all success.
 - integrate.sh refuses a branch cut from an unpushed commit: push a gated tip before integrating a fix branch cut from it.
 
 Commands (`/home/user/perclib`, `export PATH=$HOME/.elan/bin:$PATH`):
@@ -48,33 +47,35 @@ PR to `main`: POST `/pulls` (head `claude/zen-lovelace-rvlcw2`), then PUT `/pull
 |---|---|---|---|
 | #10, #11, #12 | yujinhkim / TejasO2 | merged (#10 by Tom; #11, #12 via #24/#25) | none |
 | #13-#19 | yujinhkim stack `aa1cf85`..`302759e` | **merged** (on `main` via #29, closed as merged) | follow-ups for him: A.4 `configWeight` bridge, C.1 `incidentEdges` refactor (not yet commented) |
-| #20 | yujinhkim `8acc3a8` | audit c3 A **REJECT (fixable)**: `RowSum` duplicates `rowSum`; **commented cycle 7** | wait for new tip |
-| #21 | yujinhkim `cd5ff5c` (P) | waits on #20; commented | gate after #20 |
-| #22 | yujinhkim `cc6eb18` | audit c3 B APPROVE WITH CHANGES (2 exact edits in the report; rename `N` is his); commented | merge after #20 + #21 |
-| #23 | yujinhkim `bf03542` (35 defs, 70 files; part 4a `audit-c8-yujin-23d.md`: 1 APPROVE, 4 WITH CHANGES, 7 exact edits ours at merge, changes 6-7 unbuilt lemmas: build first; **commented cycle 2**) | part 1 (`audit-c4-yujin-23a.md`): 4 APPROVE, 4 WITH CHANGES; part 2 (`audit-c6-yujin-23b.md`): 2 APPROVE, 6 WITH CHANGES (exact edits 1-8 ours at merge; 9-10 asked of him); part 3 (`audit-c7-yujin-23c.md`): 2 APPROVE, 7 WITH CHANGES, all exact edits ours at merge (change 7 = 4 bridge lemmas, build first); **part 3 commented 3 Dec**; part 4a done; part 4b (`audit-c9-yujin-23e.md`): 5 WITH CHANGES, docstring exact edits + 2 `@[simp]` ours, bridge lemma unbuilt (build first); **commented cycle 3**: all parts audited | merge after #20 (new tip needed), #21, #22; apply exact edits in a `-fix` commit |
+| #20 | yujinhkim `8acc3a8` + our `-fix` `2d52a2e` | **merged** (merge commit on the integration branch; gate green; APPROVE) | none |
+| #21 | yujinhkim `cd5ff5c` + our `-fix` `a17cfc9` | **merged** (same round; gate green) | none |
+| #22 | yujinhkim `cc6eb18` + our `-fix` `90e9448` | **merged** (same round; gate green) | none |
+| #23 | yujinhkim `bf03542` + our `-fix` `4e0ae7d`, `19dbbf1` | **merged** (same round; gate green; 44 audit exact edits applied by us) | none; two optional follow-ups dropped, see below |
 | #30 | TejasO2 `61e8d84` (planar separated arms) | **merged** (on `main` via #32) | none |
-| #33, #34 | TejasO2 `18d2977`, `287cb4d` (#34 stacked on #33; drafts; proof-only, no defs/tags; CI green) | merged into integration 3 Dec (`d06e12c`) while drafts, on `main` via #35. He pushed `e910c0e`/`91b7f8d` (rename `hφdef` -> `hφ_eq` + merges). **Ruling 31 comment posted cycle 2** (what is merged stays; asked whether to take the new commits now or when ready) | take nothing more until he marks ready or asks; then gate the new commits |
-| #2 | tomhutchcroft `af74d50` (moved again by 27 Nov; was `bfb66cf`; vs main 56 files +9.6k, Percolation + wiki, new defs; CI green) | new tip `af74d50` **acknowledged cycle 2** (asked whether to audit ahead of the Yujin stack or in parts) | D-35 audit after the Yujin stack, unless Tom merges or asks otherwise |
+| #33, #34 | TejasO2 (heads `e4d6117`, `bd03a55`; merged content on `main` via #35) | **closed 4 Dec at his request** (23:00 3 Dec: nothing more needed; the `hφdef` -> `hφ_eq` rename comes with his next planar PR) | none |
+| #2 | tomhutchcroft `af74d50` (Codex: INACTIVE, ruling 36.2d: **adopted by us**; vs main 182 files, 45 defs, ~50 tags; CI green) | definition parts 1-5 audited and commented (c10-c14; part 5 commented 4 Dec: 3 APPROVE, 5 WITH CHANGES docstring-only, 6 exact edits) | part c15 (brief `060p`), then tags t1-t5; apply all exact edits in a `-fix` commit, gate, merge |
 
-3 Dec cycle 5 check (15:05 UTC): same open set and tips (#2 `af74d50`, #20 `8acc3a8`, #21 `cd5ff5c`, #22 `cc6eb18`, #23 `bf03542`, drafts
-#33 `e4d6117`, #34 `bd03a55`); fork `work/yujin-*` tips unchanged; no new collaborator comments. **#2 part-1 verdict (audit c10) commented.**
-3 Dec cycle 4 check (11:15 UTC): same open set; #33 `e4d6117`, #34 `bd03a55` still drafts, new tips are only merges of `main` (`48050d3`), CI green; no reply to the ruling-31 comment: take nothing. No new comments from collaborators. Actions: CI `d5a4a60` success; Automerge on `main` skipped.
+**4 Dec round on Yujin's stack #20 < #21 < #22 < #23.** All audit edits were applied by us in `-fix` commits on top of his heads
+(`8acc3a8`, `cd5ff5c`, `cc6eb18`, `bf03542`); his authorship is kept and nothing was sent back. Local gate on base `4d31f32`, then
+each stack position in order: green at `2d52a2e`, `a17cfc9`, `90e9448`; at `4e0ae7d` the build failed (the audit edits deleted `UniformRowSum`,
+still used by an unused lemma in `Poisson/Assemble.lean`; a `genCardSum`/`cutoffKernel` elaboration issue in `DegreeCorner.lean`; docstring
+lines over 100 columns) and `19dbbf1` fixes that; gate green at `19dbbf1`. Dropped, not mechanical: bridge lemma `Corner.moment` to
+`rootMoment` (needs a.s. finiteness) and a source locator for the change event in `UnionChange/Defs.lean` (the wrong locator was removed).
+No tags in the stack.
+
+3 Dec cycles 7-8: #2 parts 3 and 4 commented. 4 Dec cycle 1 check: open set now #2, #20-#23 (heads unchanged: `af74d50`, `8acc3a8`, `cd5ff5c`,
+`cc6eb18`, `bf03542`; Yujin fork PR branches at the same tips); new comments: only Tejas on #33/#34 (closed, see table). **#2 part-5 verdict (audit c14) commented**.
 
 ## Progress (D-35 measure)
 
 Manifest regenerated at `ad2c27a`: **444 proved** (FRONTIER: 253 ready, 699 blocked).
-Paced cycle 5 (3 Dec) report: pull requests handled 2 (#36 merged to `main` = `365cefd`; #2 part-1 audit commented); merged to `main`: #36;
-PR to `main` opened for `ad2c27a`; assertions proved: 0 new (444; EH4L helpers merged, proof-only); agents started by me: 0;
-lane B finished `060k` (audit c10: 4 APPROVE, 3 WITH CHANGES docstring-only); brief queued: `060l-audit-c11-tom-2b` (PR #2 part 2, 8 defs).
-Queue unclaimed: `060l`, `062`.
-Paced cycle 4 (3 Dec) report: pull requests handled 2 (#33, #34 new tips checked: merges of `main` only, drafts, nothing taken);
-merged to `main`: none yet (PR for `56736cd` opened, see Tip); assertions proved: 6 merged (438 -> 444: 25Z0, JZ89, 3RIO, WM3D, IU3W, JQLC;
-audit r23-a); agents started by me: 0; lane B finished `061` (audit r23-a: 4 APPROVE, C WITH CHANGES); brief queued: `060k-audit-c10-tom-2a`
-(PR #2 part 1, 7 defs). Queue unclaimed: `060k`, `062`.
-Paced cycle 3 (3 Dec) report: pull requests handled 1 (#23 part-4b verdict commented; no other new or updated pull request or fork branch);
-merged to `main`: none (`main` = `48050d3`, unchanged; nothing gateable: every finished branch carries tags awaiting audit); assertions proved: 0 new (438);
-agents started by me: 0; lane B finished `060j` (audit c9); brief queued: `062-audit-r23-b` (CQYY, 2P4M). Queue unclaimed: `061`, `062`.
-Paced cycles 1-2 (3 Dec): see git history of this file. Cycles 2-9: see STATUS_LOG.md / git history of this file.
+Paced cycle 1 (4 Dec) report: pull requests handled 3 (#33, #34 closed at the author's request; #2 part-5 audit commented); merged to
+`main`: none (nothing gated; `main` = `9852081`); assertions proved: 0 new (444); agents started by me: 0; lane B finished `060o` (audit c14);
+brief queued: `060p-audit-c15-tom-2f` (#2 part 6, last 6 defs). Task board: `schur-test-l2` added (ruling 38). Queue unclaimed: `000z`, `060p`, `062`, `063a`.
+Paced cycle 8 (3 Dec) report: pull requests handled 1 (#2 part-4 audit commented); merged to `main`: none (nothing proof-only
+waiting; `main` = `9852081` current); assertions proved: 0 new (444); agents started by me: 0; lane B finished `060n` (audit c13);
+brief queued: `060o-audit-c14-tom-2e` (PR #2 part 5: last 6 defs of `Diagrams/Basic.lean` + 2 of `Diagrams/Defs.lean`). Queue unclaimed: `060o`, `062`.
+Paced cycles 1-5 (3 Dec): see git history of this file. Cycles 2-9: see STATUS_LOG.md / git history of this file.
 Lane B finished since cycle 1: `audit-c2-yujin-defs`, `audit-c3-yujin-defs` (cycle 7 intake), `audit-c1-planar` (report `/home/user/reports/audit-c1-planar.md`).
 
 ## Finished, not merged
@@ -85,7 +86,9 @@ Lane B finished since cycle 1: `audit-c2-yujin-defs`, `audit-c3-yujin-defs` (cyc
   one required change needing a prover: bridge `oneArmBond` to existing `armEvent` (`Models/Planar/Arms/Defs.lean`, Tejas's area: bridge
   lemma in our file only). Fix brief not yet written. Follow-up after C merges: restate IU3W/JQLC (merged) through `criticalProbBond`/`thetaBond` (up to rfl).
 - New audit requests (own tags, not yet briefed; next own batch after `062`): `p-b-OC4P` @ `6c1cfdc` (OC4P), `p-b-PMXD` @ `4851478`
-  (PMXD, F067; def `IsBalancedSeparator`), `p-c-4800` @ `6d7514f` (4800). `p-a-EH4L` helpers merged cycle 5; EH4L itself in `hard/EH4L.md`.
+  (PMXD, F067; def `IsBalancedSeparator`), `p-c-4800` @ `6d7514f` (4800); new since cycle 5: `p-a-9FO5` @ `d778bd8` (9FO5), `p-d-LO35` @ `dc5a237` (LO35; def `CorrelationLengthCondition`, J7SM);
+  new since cycle 6: `p-b-UQEG` @ `4438c96`, `p-a-F9QT` @ `7fd98c5`; since cycle 7: `p-c-7HP2` @ `1d1f92c` (7HP2), `p-d-QH7Q` @ `267dd1e` (QH7Q, D9KI) (contents not yet checked); since cycle 8: `p-a-54V4` @ `a7cb43a` (54V4; built on unmerged `p-a-Z960` @ `c27b68d`: merge Z960 first). Claims `tag-6X74`, `tag-E7N9` (3 Dec 18:5x) have no branch: release after 4 Dec 19:00 if still none.
+  `p-a-EH4L` helpers merged cycle 5; EH4L itself in `hard/EH4L.md`.
 - Briefed in `062-audit-r23-b` (cycle 3): `p-d-CQYY` (CQYY @ `526bde8`), `p-a-2P4M` (2P4M @ `aa0fab5`).
 - YXL0 set aside by prover slot a (`/home/user/reports/hard/YXL0.md`: needs new spin/Gaussian definitions; scoping only).
 - `work/p-b-Z4JP` @ `6d15a35` (Z4JP, WSKG): audit r20-b A APPROVE WITH CHANGES, change 1 blocking and needs judgement (move
@@ -93,16 +96,18 @@ Lane B finished since cycle 1: `audit-c2-yujin-defs`, `audit-c3-yujin-defs` (cyc
 
 ## In flight / claims
 
-- Lane B done: `060i`, `060j`, `061`, `060k`. Queued unclaimed, in order: `060l-audit-c11-tom-2b` (PR #2 part 2: `LatticeFourier/Defs`,
-  `Lace/Coefficients/Basic`, `Lace/Expansion/Basic`), `062-audit-r23-b` (2 own tags). Split of the rest of #2: `audit-c10-tom-2a.md` (c12-c15, t1-t5).
-- PR #2 `af74d50`: part 1 exact docstring edits (3) in `audit-c10-tom-2a.md`, ours at merge unless Tom applies them.
-- Task board 3 Dec cycle 5: `check_tasks.py` clean, 13 open (FRONTIER regenerated at `ad2c27a`).
-- Task board 3 Dec cycle 4: `largest-component-power-tail` -> done (JZ89 proved); `check_tasks.py` clean, 13 open.
+- Lane B done: `060i`-`060o`, `061`. Queued unclaimed, in order: `000z-tooling-toolchain-bump` (ruling 39, stays first until done; no session yet,
+  no `/home/user/bump`), `060p-audit-c15-tom-2f` (#2 part 6), `062-audit-r23-b` (2 own tags), `063a-scout-continuum-objects` (ruling 36.4).
+  Split of the rest of #2: `audit-c10-tom-2a.md` (c15, t1-t5).
+- PR #2 `af74d50` (local ref `refs/remotes/pr/2` re-fetched cycle 7): exact docstring edits, part 1 (3) `audit-c10-tom-2a.md`, part 2 (4)
+  `audit-c11-tom-2b.md`, part 3 (7; change 4 after Tom confirms the HvdH equation) `audit-c12-tom-2c.md`, part 4 (5; changes 2, 4 unbuilt) `audit-c13-tom-2d.md`; ours at merge unless Tom applies them.
+- Task board 4 Dec cycle 1: `tasks/open/schur-test-l2.md` added from `public-requests/` (ruling 38; file moved to `done/`); damped-ODE request
+  withdrawn (ruling 39.4), no task for it existed. `check_tasks.py` clean.
 - Launcher `tag-*` claims: self-directed provers (PROVER-CHARTER).
 
 ## Queue (`/home/user/reports/queue/`)
 
-Next lane-B briefs (ruling 30: one slot, collaborators first): queued `060l`, `062`; then PR #2 parts c12-c15, t1-t5; own tags OC4P/PMXD+F067/4800; U5MC bridge fix; then Tejas's tags PR when it comes; (3) Z4JP move fix (r20-b A.1, A.2);
+Next lane-B briefs (ruling 30: one slot, collaborators first): queued `000z`, `060p`, `062`, `063a`; then PR #2 tags t1-t5; own tags 54V4 (after Z960)/OC4P/PMXD+F067/4800/9FO5/LO35+J7SM/UQEG/F9QT/7HP2/QH7Q+D9KI; U5MC bridge fix; then Tejas's tags PR when it comes; (3) Z4JP move fix (r20-b A.1, A.2);
 (4) 0MK8 macro fix; (5) PR #2 definition audit; (6) ruling 27 wiki briefs; (7) restock, planar map, `tasks/areas/long-range.md`
 listing of the merged #13-#19, `docs/reviews/pr-{13,15,17,20,22}.md` from audits c2/c3, check_d35 label regex, integrate.sh culprit parsing.
 Prover drain only (ruling 21): `420`-`423` in queue. Held: `HOLD-060/205/210/220/230/371` (ruling 18b).
@@ -113,6 +118,9 @@ Prover drain only (ruling 21): `420`-`423` in queue. Held: `HOLD-060/205/210/220
   (`HierarchicalLayers.pairLevel` via `level`).
 
 ## For ARCHITECT
+
+- 3 Dec 21:00 UTC: ARCHITECT session and machine changed (ruling 33 in ACTIVE.md). Worktrees, `.lake/gate` extracts and integrate logs of the
+  old machine are gone; unmerged `work/*` branches are restored as local branches. First gate: run it on the base first. Claim `tag-AK2E` released.
 
 - Cycle 4: I pushed `work/p-c-IU3W-fix` (`3c633dd`) to origin against rule 1 (only the integration branch). It is merged via the gated batch; please delete the remote branch.
 
