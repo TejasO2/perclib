@@ -44,7 +44,8 @@ theorem sum_ncard_cluster_div_eq [Fintype V] (ω : Config V) :
     (∑ v, ((cluster ω v).ncard : ℝ)) / Fintype.card V =
       (∑' C : (openGraph ω).ConnectedComponent, (C.supp.ncard : ℝ) ^ 2) / Fintype.card V := by
   apply congrArg (fun n : ℝ => n / Fintype.card V)
-  rw [← tsum_fintype]
+  rw [← tsum_fintype (L := SummationFilter.unconditional V)
+    (fun v : V => ((cluster ω v).ncard : ℝ))]
   simpa only [pow_two] using tsum_cluster_real_function ω (fun n => (n : ℝ))
 
 end PercLib.Percolation.Bond
