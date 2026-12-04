@@ -89,7 +89,7 @@ theorem continuous_latticeFourierRadians (hf : Summable fun x => ‖f x‖) :
   apply (continuous_latticeFourier hf).comp
   apply continuous_pi
   intro i
-  exact AddCircle.continuous_mk'.comp ((continuous_apply i).div_const _)
+  exact (AddCircle.continuous_mk' 1).comp ((continuous_apply i).div_const _)
 
 theorem norm_latticeFourierRadians_le (hf : Summable fun x => ‖f x‖) (k : d → ℝ) :
     ‖latticeFourierRadians f k‖ ≤ ∑' x, ‖f x‖ :=
@@ -104,7 +104,8 @@ theorem latticeFourierRadians_add_period (k : d → ℝ) (m : d → ℤ) :
   funext i
   have hp : (2 * Real.pi : ℝ) ≠ 0 := Real.two_pi_pos.ne'
   rw [add_div, mul_div_cancel_right₀ _ hp, AddCircle.coe_add]
-  simp
+  rw [← mul_one (m i : ℝ), ← zsmul_eq_mul, AddCircle.coe_zsmul,
+    AddCircle.coe_period, smul_zero, add_zero]
 
 theorem latticeFourierRadians_eq_tsum (k : d → ℝ) :
     latticeFourierRadians f k =
@@ -121,7 +122,6 @@ theorem latticeFourierRadians_eq_tsum (k : d → ℝ) :
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   have hp : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  field_simp
-  ring
+  field_simp <;> ring
 
 end PercLib.Analysis
