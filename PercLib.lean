@@ -241,6 +241,7 @@ public import PercLib.Models.Planar.Arms.HalfCapGluing
 public import PercLib.Models.Planar.Arms.HalfFirstGluing
 public import PercLib.Models.Planar.Arms.HalfGluing
 public import PercLib.Models.Planar.Arms.HalfMotionPlan
+public import PercLib.Models.Planar.Arms.HalfOuterArmSeparation
 public import PercLib.Models.Planar.Arms.HalfOuterSeparation
 public import PercLib.Models.Planar.Arms.HalfPlaneAnnuli
 public import PercLib.Models.Planar.Arms.HalfPlaneExponents
