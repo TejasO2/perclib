@@ -80,7 +80,7 @@ theorem measure_iUnion_inter_le {α ι : Type*} [MeasurableSpace α] [Countable 
     (h : ∀ i, μ (X i ∩ F i) ≤ μ (X i) * r) :
     μ (⋃ i, X i ∩ F i) ≤ r :=
   calc μ (⋃ i, X i ∩ F i) ≤ ∑' i, μ (X i ∩ F i) := measure_iUnion_le _
-    _ ≤ ∑' i, μ (X i) * r := ENNReal.tsum_le_tsum h
+    _ ≤ ∑' i, μ (X i) * r := tsum_le_tsum h
     _ = μ (⋃ i, X i) * r := by rw [ENNReal.tsum_mul_right, measure_iUnion hdisj hX]
     _ ≤ 1 * r := mul_le_mul_left prob_le_one r
     _ = r := one_mul r
@@ -177,7 +177,7 @@ theorem measurableSet_exploration {g : Config (LatticeSite 2) → Config (Lattic
     intro w
     by_cases ha : (![lo 0 - 1, lo 1] : LatticeSite 2) ∈ A w
     · exact measurable_wired_comp hg _ (measurableSet_cluster_eq_finset _ _ ha)
-    · convert MeasurableSet.empty
+    · convert MeasurableSet.empty using 1
       ext ω
       simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
       intro h
