@@ -84,4 +84,44 @@ theorem hasSum_sq_norm_latticeFourier (hf : Summable fun x => ‖f x‖) :
     rw [hF]
   simpa only [hCoeff, hIntegral] using hasSum_sq_mFourierCoeff (F.toLp 2 volume ℂ)
 
+theorem continuous_latticeFourierRadians (hf : Summable fun x => ‖f x‖) :
+    Continuous (latticeFourierRadians f) := by
+  apply (continuous_latticeFourier hf).comp
+  apply continuous_pi
+  intro i
+  exact AddCircle.continuous_mk'.comp ((continuous_apply i).div_const _)
+
+theorem norm_latticeFourierRadians_le (hf : Summable fun x => ‖f x‖) (k : d → ℝ) :
+    ‖latticeFourierRadians f k‖ ≤ ∑' x, ‖f x‖ :=
+  norm_latticeFourier_le hf _
+
+/-- Shifting each coordinate by an integer multiple of `2π` leaves the transform unchanged. -/
+theorem latticeFourierRadians_add_period (k : d → ℝ) (m : d → ℤ) :
+    latticeFourierRadians f (fun i => k i + (m i : ℝ) * (2 * Real.pi)) =
+      latticeFourierRadians f k := by
+  unfold latticeFourierRadians
+  congr 1
+  funext i
+  have hp : (2 * Real.pi : ℝ) ≠ 0 := Real.two_pi_pos.ne'
+  rw [add_div, mul_div_cancel_right₀ _ hp, AddCircle.coe_add]
+  simp
+
+theorem latticeFourierRadians_eq_tsum (k : d → ℝ) :
+    latticeFourierRadians f k =
+      ∑' x, f x * Complex.exp (Complex.I * ∑ i, (k i : ℂ) * (x i : ℂ)) := by
+  classical
+  unfold latticeFourierRadians latticeFourier
+  congr 1
+  funext x
+  simp only [smul_eq_mul]
+  congr 1
+  simp only [mFourier, ContinuousMap.coe_mk, fourier_coe_apply, Complex.ofReal_one, div_one,
+    ← Complex.exp_sum, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_ofNat]
+  congr 1
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hp : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  field_simp
+  ring
+
 end PercLib.Analysis
