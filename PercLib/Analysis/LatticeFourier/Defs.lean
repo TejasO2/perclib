@@ -28,4 +28,13 @@ noncomputable def latticeFourierRadians {d : Type*} [Fintype d] (f : (d → ℤ)
     (k : d → ℝ) : ℂ :=
   latticeFourier f (fun i => ((k i / (2 * Real.pi) : ℝ) : UnitAddCircle))
 
+/-- The zeroth convolution power is unit mass at the origin. Successive powers convolve
+on the right with `f`. -/
+noncomputable def latticeConvolutionPow {d : Type*} (f : (d → ℤ) → ℂ) :
+    ℕ → (d → ℤ) → ℂ
+  | 0 => by
+      classical
+      exact fun x => if x = 0 then 1 else 0
+  | n + 1 => fun x => ∑' y, latticeConvolutionPow f n y * f (x - y)
+
 end PercLib.Analysis
