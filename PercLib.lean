@@ -414,6 +414,7 @@ public import PercLib.Percolation.Bond.Multipoint.ThreePartMultigraph
 public import PercLib.Percolation.Bond.Multipoint.TrivalentCount
 public import PercLib.Percolation.Bond.Multipoint.Ultrametric
 public import PercLib.Percolation.Bond.OptimizedClusterTail
+public import PercLib.Percolation.Bond.PartitionDerivative
 public import PercLib.Percolation.Bond.PathComparison
 public import PercLib.Percolation.Bond.PathCountSusceptibility
 public import PercLib.Percolation.Bond.PathLowerBounds
