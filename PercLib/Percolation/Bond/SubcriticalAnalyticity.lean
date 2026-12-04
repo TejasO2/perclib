@@ -7,6 +7,7 @@ module
 
 public import PercLib.Percolation.Bond.ClusterLaw
 public import PercLib.Percolation.Bond.IntensityMonotone
+public import PercLib.Percolation.Bond.Sharpness
 public import PercLib.Percolation.Bond.Wiring.Collapse
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
@@ -186,5 +187,17 @@ theorem tau_add_law_isolated_mul_le_tau_intensity_add {V : Type*} [Countable V]
       rcases hω with hω | hω
       · exact conn_mono subset_union_left hω.1
       · exact mem_conn_of_mem hxy (Or.inr hω.2)
+
+/-- At a subcritical intensity the common susceptibility of a transitive model supplies
+a uniform finite bound for all roots. -/
+theorem exists_nnreal_bound_chi_of_lt_rootCriticalIntensity {V : Type*} [Countable V]
+    (J : Sym2 V → ℝ≥0)
+    (hT : ∀ x y : V, ∃ σ : V ≃ V, σ x = y ∧ ∀ e, J (Sym2.map σ e) = J e)
+    (hJ : ∀ u, Summable fun v => (J s(u, v) : ℝ)) {o : V} {b : ℝ≥0}
+    (hb : (b : ℝ≥0∞) < rootCriticalIntensity J o) :
+    ∃ M : ℝ≥0, ∀ x, chi (intensityProfile J b) x ≤ M := by
+  have hfin := (chi_lt_top_of_lt_rootCriticalIntensity J hT hJ hb).ne
+  refine ⟨(chi (intensityProfile J b) o).toNNReal, fun x => ?_⟩
+  rw [chi_eq_of_transitive J hT b x o, ENNReal.coe_toNNReal hfin]
 
 end PercLib.Percolation.Bond
