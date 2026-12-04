@@ -217,4 +217,26 @@ theorem latticeFourier_convolution (hf : Summable fun x => ‖f x‖)
     _ = ∑' p : (d → ℤ) × (d → ℤ), a p.2 * b (p.1 - p.2) := hprod.tsum_prod.symm
     _ = ∑' p : (d → ℤ) × (d → ℤ), a p.1 * b p.2 := e.tsum_eq _
 
+/-- Equality almost everywhere on the radian box determines the lattice coefficients. -/
+theorem eq_of_latticeFourierRadians_ae_eq (hf : Summable fun x => ‖f x‖)
+    (hg : Summable fun x => ‖g x‖)
+    (h : latticeFourierRadians f =ᵐ[volume.restrict
+      (Set.pi Set.univ (fun _ => Set.Icc (-Real.pi) Real.pi))] latticeFourierRadians g) : f = g := by
+  funext x
+  rw [latticeFourierRadians_inversion hf x, latticeFourierRadians_inversion hg x]
+  congr 1
+  apply integral_congr_ae
+  filter_upwards [h] with k hk
+  rw [hk]
+
+theorem latticeFourierRadians_pairing (hf : Summable fun x => ‖f x‖)
+    (hg : Summable fun x => ‖g x‖) :
+    HasSum (fun x => f x * conj (g x))
+      (((2 * Real.pi) ^ Fintype.card d)⁻¹ •
+        ∫ k in Set.pi Set.univ (fun _ => Set.Icc (-Real.pi) Real.pi),
+          latticeFourierRadians f k * conj (latticeFourierRadians g k)) := by
+  have h := hasSum_latticeFourier_pairing hf hg
+  rw [integral_torus_eq_radian_box] at h
+  exact h
+
 end PercLib.Analysis
