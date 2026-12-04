@@ -80,7 +80,7 @@
 
 ## Consequences and applications {#section-applications}
 
-<p>For the full bond configuration law, a sufficient hypothesis is $q_{\{gx,gy\}}=q_{\{x,y\}}$ for every $g,x,y$, including $x=y$. Left multiplication induces a bijection of unordered pairs, with inverse induced by $g^{-1}$; its image map on configurations is measurable and preserves the product law by the relabelling identity. Apply the theorem to that map. The stronger requirement on diagonal coordinates is needed when a transport can read those coordinates. For a transport determined by the simple open graph, invariance of the off-diagonal profile suffices by <a href="/tag/6VY0/">vertex relabelling</a>.</p>
+<p>For the full bond configuration law, a sufficient hypothesis is $q_{\{gx,gy\}}=q_{\{x,y\}}$ for every $g,x,y$, including $x=y$. Left multiplication induces a bijection of unordered pairs, with inverse induced by $g^{-1}$; its image map on configurations is measurable and preserves the product law by the relabelling identity. Apply the <a href="/tag/X5NY/">measure-preserving-family theorem</a> to that map. The stronger requirement on diagonal coordinates is needed when a transport can read those coordinates. For a transport determined by the simple open graph, invariance of the off-diagonal profile suffices by <a href="/tag/6VY0/">vertex relabelling</a>.</p>
 
 ## Variants and generalisations {#section-measure-families}
 
@@ -108,4 +108,4 @@
 
 ## History and attribution {#section-history}
 
-<p>For the percolation applications of mass transport, see [@hutchcroft-book].</p>
+<p>The mass-transport principle was introduced into percolation by Häggström (1997) and developed for group-invariant percolation by Benjamini, Lyons, Peres and Schramm (1999).</p>
