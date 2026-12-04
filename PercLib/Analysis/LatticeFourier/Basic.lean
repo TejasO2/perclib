@@ -129,7 +129,8 @@ theorem latticeFourierRadians_eq_tsum (k : d → ℝ) :
 
 /-- Integrating a function of the radian coordinates over the dual torus is normalized
 Lebesgue integration over the box of side length `2π`. -/
-theorem integral_torus_eq_radian_box (F : UnitAddTorus d → ℂ) :
+theorem integral_torus_eq_radian_box {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (F : UnitAddTorus d → E) :
     (∫ θ, F θ) = ((2 * Real.pi) ^ Fintype.card d)⁻¹ •
       ∫ k in Set.pi Set.univ (fun _ => Set.Icc (-Real.pi) Real.pi),
         F (fun i => ((k i / (2 * Real.pi) : ℝ) : UnitAddCircle)) := by
@@ -137,7 +138,7 @@ theorem integral_torus_eq_radian_box (F : UnitAddTorus d → ℂ) :
   let R : ℝ := 2 * Real.pi
   have hR : 0 < R := Real.two_pi_pos
   let S : Set (d → ℝ) := {x | ∀ i, x i ∈ Set.Ioc (-1 / 2 : ℝ) (-1 / 2 + 1)}
-  let G : (d → ℝ) → ℂ := fun k => F (fun i => ((k i / R : ℝ) : UnitAddCircle))
+  let G : (d → ℝ) → E := fun k => F (fun i => ((k i / R : ℝ) : UnitAddCircle))
   have hG (x : d → ℝ) : G (R • x) = F (fun i => x i) := by
     unfold G
     congr 1
@@ -238,5 +239,20 @@ theorem latticeFourierRadians_pairing (hf : Summable fun x => ‖f x‖)
   have h := hasSum_latticeFourier_pairing hf hg
   rw [integral_torus_eq_radian_box] at h
   exact h
+
+theorem hasSum_sq_norm_latticeFourierRadians (hf : Summable fun x => ‖f x‖) :
+    HasSum (fun x => ‖f x‖ ^ 2)
+      (((2 * Real.pi) ^ Fintype.card d)⁻¹ •
+        ∫ k in Set.pi Set.univ (fun _ => Set.Icc (-Real.pi) Real.pi),
+          ‖latticeFourierRadians f k‖ ^ 2) := by
+  have h := hasSum_sq_norm_latticeFourier hf
+  rw [integral_torus_eq_radian_box] at h
+  exact h
+
+theorem latticeFourierRadians_convolution (hf : Summable fun x => ‖f x‖)
+    (hg : Summable fun x => ‖g x‖) (k : d → ℝ) :
+    latticeFourierRadians (fun x => ∑' y, f y * g (x - y)) k =
+      latticeFourierRadians f k * latticeFourierRadians g k :=
+  (latticeFourier_convolution hf hg).2 _
 
 end PercLib.Analysis
