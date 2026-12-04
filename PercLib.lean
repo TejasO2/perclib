@@ -544,6 +544,8 @@ public import PercLib.Probability.AdaptiveHarris
 public import PercLib.Probability.BKEndpoints
 public import PercLib.Probability.BKLowDensity
 public import PercLib.Probability.BernoulliDivergence
+public import PercLib.Probability.CountableDivergence
+public import PercLib.Probability.Tags.CountableDivergence
 public import PercLib.Probability.BranchingRandomWalkMoment
 public import PercLib.Probability.CapMoment
 public import PercLib.Probability.Characterization
