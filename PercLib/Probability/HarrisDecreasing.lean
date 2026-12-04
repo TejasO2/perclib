@@ -175,7 +175,7 @@ theorem lintegral_eq_setLIntegral_measure_ofReal_lt (μ : Measure Ω) [SFinite �
 
 /-- The layer function `t ↦ μ (t < f)` is antitone, hence measurable. -/
 theorem measurable_measure_ofReal_lt (μ : Measure Ω) (f : Ω → ℝ≥0∞) :
-    Measurable fun t : ℝ => μ {ω | ENNReal.ofReal t < f ω} := by
+    Measurable fun t : ℝ => μ {ω | ENNReal.ofReal t < f ω} :=
   MeasureTheory.Measure.measurable_measure_ofReal_lt μ f
 
 /-- **Layer cake for a product.** -/
