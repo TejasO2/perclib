@@ -6,6 +6,7 @@ Authors: PercLib contributors
 module
 
 public import PercLib.Percolation.Bond.ClusterLaw
+public import PercLib.Percolation.Bond.IntensityMonotone
 public import PercLib.Percolation.Bond.Wiring.Collapse
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
@@ -24,6 +25,7 @@ edge intensities.
 
 @[expose] public section
 
+open MeasureTheory Set
 open scoped NNReal ENNReal
 
 namespace PercLib.Percolation.Bond
@@ -150,5 +152,39 @@ theorem law_cluster_eq_mul_exponential_boundary {V : Type*} [Countable V]
     exact ⟨fun h p => h p.1.1 p.2.1 p.1.2 p.2.2,
       fun h u hu v hv => h ⟨(u, v), hu, hv⟩⟩
   rw [hset, law_all_closed_exponential _ (injective_sym2_mk_boundary C) J β hJ]
+
+/-- Sprinkling a single edge out of an isolated root gives a lower bound on the
+increase in the two-point function. -/
+theorem tau_add_law_isolated_mul_le_tau_intensity_add {V : Type*} [Countable V]
+    (J : Sym2 V → ℝ≥0) (β δ : ℝ≥0) {x y : V} (hxy : x ≠ y) :
+    tau (intensityProfile J β) x y +
+        law (intensityProfile J β) {ω | cluster ω x = {x}} *
+          law (intensityProfile J δ) {ω | s(x, y) ∈ ω} ≤
+      tau (intensityProfile J (β + δ)) x y := by
+  classical
+  let A : Set (Config V) := {ω | cluster ω x = {x}}
+  let B : Set (Config V) := {ω | s(x, y) ∈ ω}
+  have hB : MeasurableSet B := PercLib.Probability.measurableSet_mem _
+  have hA : MeasurableSet A := measurableSet_setOf_cluster_eq x {x}
+  have hdis : Disjoint (conn x y ×ˢ (Set.univ : Set (Config V))) (A ×ˢ B) := by
+    refine Set.disjoint_left.mpr fun ω hconn hiso => hxy.symm ?_
+    have hymem := (mem_cluster_iff ω.1 x y).2 hconn.1
+    rw [show cluster ω.1 x = {x} from hiso.1] at hymem
+    exact Set.mem_singleton_iff.mp hymem
+  have hUnion : Measurable (fun ω : Config V × Config V => ω.1 ∪ ω.2) :=
+    measurable_fst.union measurable_snd
+  unfold tau
+  rw [law_intensityProfile_add, Measure.map_apply hUnion (measurableSet_conn x y)]
+  let P := (law (intensityProfile J β)).prod (law (intensityProfile J δ))
+  calc
+    _ = P ((conn x y ×ˢ Set.univ) ∪ (A ×ˢ B)) := by
+      rw [measure_union hdis (hA.prod hB), Measure.prod_prod, Measure.prod_prod,
+        measure_univ, mul_one]
+    _ ≤ _ := by
+      apply measure_mono
+      intro ω hω
+      rcases hω with hω | hω
+      · exact conn_mono subset_union_left hω.1
+      · exact mem_conn_of_mem hxy (Or.inr hω.2)
 
 end PercLib.Percolation.Bond
