@@ -6,6 +6,7 @@ Authors: PercLib contributors
 module
 
 public import PercLib.Analysis.LatticeFourier.Defs
+public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Normed.Group.FunctionSeries
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
@@ -254,5 +255,30 @@ theorem latticeFourierRadians_convolution (hf : Summable fun x => ‖f x‖)
     latticeFourierRadians (fun x => ∑' y, f y * g (x - y)) k =
       latticeFourierRadians f k * latticeFourierRadians g k :=
   (latticeFourier_convolution hf hg).2 _
+
+/-- The transform of an absolutely summable real even function is its real cosine series. -/
+theorem latticeFourierRadians_eq_cosine_tsum {u : (d → ℤ) → ℝ}
+    (hu : Summable fun x => ‖u x‖) (heven : Function.Even u) (k : d → ℝ) :
+    latticeFourierRadians (fun x => (u x : ℂ)) k =
+      ((∑' x, u x * Real.cos (∑ i, k i * (x i : ℝ))) : ℂ) := by
+  classical
+  let t : (d → ℤ) → ℝ := fun x => ∑ i, k i * (x i : ℝ)
+  let a : (d → ℤ) → ℂ := fun x => (u x : ℂ) * Complex.exp (Complex.I * (t x : ℂ))
+  have ht (x : d → ℤ) : t (-x) = -t x := by
+    simp [t, mul_neg, Finset.sum_neg_distrib]
+  have ha : Summable a := Summable.of_norm (by simpa [a, norm_mul, Complex.norm_exp_I_mul_ofReal]
+    using hu)
+  have hneg : Summable (fun x => a (-x)) := (Equiv.neg (d → ℤ)).summable_iff.mpr ha
+  have havg (x : d → ℤ) :
+      ((u x * Real.cos (t x) : ℝ) : ℂ) = (a x + a (-x)) * (2 : ℂ)⁻¹ := by
+    rw [Complex.ofReal_mul, Complex.ofReal_cos]
+    simp only [a, ht, heven, Complex.ofReal_neg, Complex.cos, div_eq_mul_inv]
+    rw [mul_comm (Complex.I) (t x : ℂ), mul_comm (Complex.I) (-(t x : ℂ))]
+    ring
+  rw [latticeFourierRadians_eq_tsum, Complex.ofReal_tsum]
+  change (∑' x, a x) = ∑' x, ((u x * Real.cos (t x) : ℝ) : ℂ)
+  simp_rw [havg]
+  rw [(ha.add hneg).tsum_mul_right, ha.tsum_add hneg, (Equiv.neg (d → ℤ)).tsum_eq a]
+  ring
 
 end PercLib.Analysis
