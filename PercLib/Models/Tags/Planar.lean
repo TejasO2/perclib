@@ -6,14 +6,16 @@ Authors: PercLib contributors
 /-
 Correspondence wrappers for critical nearest-neighbour bond percolation on `ℤ²`, proved from
 `PercLib/Models/Planar/CriticalProbability.lean`, `PercLib/Models/Planar/RSW.lean`,
-`PercLib/Models/Planar/Arms/OneArm.lean`, `PercLib/Models/Planar/Arms/TwoPoint.lean` and
-`PercLib/Models/Planar/Arms/IncipientCluster.lean`. No new definitions.
+`PercLib/Models/Planar/Arms/OneArm.lean`, `PercLib/Models/Planar/Arms/TwoPoint.lean`,
+`PercLib/Models/Planar/Arms/IncipientCluster.lean` and
+`PercLib/Models/Planar/Arms/ThreePoint.lean`. No new definitions.
 -/
 module
 
 public import PercLib.Meta.Tag
 public import PercLib.Models.Planar.Arms.IncipientCluster
 public import PercLib.Models.Planar.Arms.OneArm
+public import PercLib.Models.Planar.Arms.ThreePoint
 public import PercLib.Models.Planar.Arms.TwoPoint
 public import PercLib.Models.Planar.CriticalProbability
 public import PercLib.Models.Planar.RSW
@@ -23,9 +25,10 @@ public import PercLib.Models.Planar.RSW
 
 Wiki correspondence for the planar results of the critical-exponents and size-biased-laws
 articles: the Harris–Kesten theorem with the RSW estimate, the one-arm scale bounds, the
-comparison of the two-point function with the square of the one-arm probability, and Kesten's
-incipient infinite cluster. Each theorem restates, as one conjunction, results proved under their
-own names in the imported modules; other code uses those results, not these conjunctions.
+comparison of the two-point function with the square of the one-arm probability, Kesten's
+incipient infinite cluster, and the logarithmic exponent of the three-point function. Each
+theorem restates, as one conjunction, results proved under their own names in the imported
+modules; other code uses those results, not these conjunctions.
 
 Conventions. A configuration is a set of open pairs and its law is `law q`. Nearest-neighbour
 bond percolation at `p = 1/2` is a profile `q` with `q e = 1/2` on the edges of `ℤ²`; events
@@ -42,6 +45,7 @@ parametrisation `p = 1 - e^{-β}` on the edges and `0` elsewhere, with kernel
 * `exists_armEvent_bounds_and_tendsto_law_armEvent_zero`
 * `exists_tau_comparable_armEvent_sq_and_exponents`
 * `exists_measure_tendsto_cond_armEvent_and_cond_cluster_infinite`
+* `tendsto_neg_log_law_conn_inter_conn_div_log_of_tendsto_log_div_log`
 -/
 
 @[expose] public section
@@ -178,5 +182,35 @@ theorem exists_measure_tendsto_cond_armEvent_and_cond_cluster_infinite :
         ∀ x, (cluster (ω ∩ (zdGraph 2).edgeSet) x).Infinite →
           cluster (ω ∩ (zdGraph 2).edgeSet) x = cluster (ω ∩ (zdGraph 2).edgeSet) 0} = 1 :=
   exists_incipientInfiniteCluster
+
+/-- **The three-point logarithmic exponent retains the smallest pair scale.** For critical
+nearest-neighbour bond percolation on `ℤ²` (every edge open with probability `1/2`, no other
+pair ever open), suppose that `A(r) = r^{-α+o(1)}`, written as `-log A(r) / log r → α`. Let
+`(aₙ, bₙ, cₙ)` be a sequence of distinct triples whose largest pair distance `Rₙ` tends to
+infinity and whose smallest pair distance `sₙ` satisfies `log sₙ / log Rₙ → λ`, all distances in
+`‖·‖∞`. Then `-log t(aₙ, bₙ, cₙ) / log Rₙ → α (2 + λ)`, that is
+`t(aₙ, bₙ, cₙ) = Rₙ^{-α(2+λ)+o(1)}`, where `t(a, b, c)` is the probability that `a`, `b`, `c` lie
+in one open cluster, the event `conn a b ∩ conn a c`. The condition `λ ∈ [0, 1]` is not assumed:
+it follows from `1 ≤ sₙ ≤ Rₙ`. -/
+@[tag "UQ4B"]
+theorem tendsto_neg_log_law_conn_inter_conn_div_log_of_tendsto_log_div_log :
+    ∀ q : Sym2 (LatticeSite 2) → unitInterval,
+      (∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2) → (∀ e ∉ (zdGraph 2).edgeSet, q e = 0) →
+      ∀ α lam : ℝ,
+      Tendsto (fun r : ℕ => -Real.log ((law q).real (armEvent 0 r)) / Real.log r) atTop
+        (𝓝 α) →
+      ∀ (a b c : ℕ → LatticeSite 2) (dab dac dbc : ℕ → ℕ),
+      (∀ n, dab n = max (a n 0 - b n 0).natAbs (a n 1 - b n 1).natAbs) →
+      (∀ n, dac n = max (a n 0 - c n 0).natAbs (a n 1 - c n 1).natAbs) →
+      (∀ n, dbc n = max (b n 0 - c n 0).natAbs (b n 1 - c n 1).natAbs) →
+      (∀ n, a n ≠ b n ∧ a n ≠ c n ∧ b n ≠ c n) →
+      Tendsto (fun n => max (max (dab n) (dac n)) (dbc n)) atTop atTop →
+      Tendsto (fun n => Real.log ((min (min (dab n) (dac n)) (dbc n) : ℕ) : ℝ) /
+        Real.log ((max (max (dab n) (dac n)) (dbc n) : ℕ) : ℝ)) atTop (𝓝 lam) →
+      Tendsto (fun n => -Real.log ((law q).real (conn (a n) (b n) ∩ conn (a n) (c n))) /
+        Real.log ((max (max (dab n) (dac n)) (dbc n) : ℕ) : ℝ)) atTop (𝓝 (α * (2 + lam))) :=
+  fun _ hq hq0 _ _ hα _ _ _ _ _ _ hdab hdac hdbc hne hRtop hlam =>
+    tendsto_neg_log_law_conn_inter_conn_div_log_of_distinct hq hq0 hα hdab hdac hdbc hne hRtop
+      hlam
 
 end PercLib.Models.Planar
