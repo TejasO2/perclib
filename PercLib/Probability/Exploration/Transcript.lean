@@ -13,6 +13,10 @@ module
 
 public import PercLib.Meta.Tag
 
+public import PercLib.Probability.ClosedProduct
+public import PercLib.Probability.Transport.Pullback
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Probability.Independence.InfinitePi
 public import PercLib.Probability.ProductExpectation
 public import PercLib.Probability.ProdBernoulliIndependence
 public import Mathlib.Data.Sym.Sym2
@@ -189,5 +193,98 @@ example (p : ι → unitInterval) (i : ι) (b : Fin 1 → Bool) :
   exact prodBernoulli_adaptive_answers p (fun _ _ => i)
     (fun ω _ => decide (i ∈ ω)) (by intro ω k; simp) b
     (fun _ _ _ => Subsingleton.elim _ _)
+
+end PercLib.Probability
+
+namespace PercLib.Probability
+
+/-- An injectively sampled configuration is measurable and has the corresponding product law. -/
+theorem prodBernoulli_sample {I J : Type*} (q : I → unitInterval) {e : J → I}
+    (he : Function.Injective e) :
+    Measurable (fun ω : Set I => e ⁻¹' ω) ∧
+      (prodBernoulli q).map (fun ω => e ⁻¹' ω) = prodBernoulli (q ∘ e) :=
+  ⟨measurable_preimage_set e, prodBernoulli_map_preimage q he⟩
+
+/-- Restrictions to a pairwise disjoint family of coordinate blocks are mutually independent. -/
+theorem iIndepFun_prodBernoulli_blocks {I B : Type*} (q : I → unitInterval)
+    (S : B → Set I) (hS : Pairwise (Disjoint on S)) :
+    iIndepFun (fun b (ω : Set I) => (Subtype.val : S b → I) ⁻¹' ω) (prodBernoulli q) := by
+  let e : (b : B) × S b → I := fun a => a.2
+  have he : Function.Injective e := by
+    rintro ⟨b, x⟩ ⟨c, y⟩ h
+    have hbc : b = c := by
+      by_contra hn
+      exact Set.disjoint_left.1 (hS hn) x.2 (h.symm ▸ y.2)
+    subst c
+    exact congrArg (Sigma.mk b) (Subtype.ext h)
+  let R (b : B) (ω : Set I) : Set (S b) := Subtype.val ⁻¹' ω
+  rw [iIndepFun_iff_map_fun_eq_infinitePi_map (fun b => measurable_preimage_set _)]
+  change (prodBernoulli q).map (fun ω b => R b ω) =
+    Measure.infinitePi (fun b => (prodBernoulli q).map (R b))
+  simp_rw [show ∀ b, (prodBernoulli q).map (R b) =
+    prodBernoulli (q ∘ (Subtype.val : S b → I)) from
+      fun b => prodBernoulli_map_preimage q Subtype.val_injective]
+  let m (i : I) := bernoulliMeasure True False (q i)
+  let F (ω : I → Prop) (b : B) : Set (S b) := {j | ω j}
+  have hm : (prodBernoulli q).map (fun ω b => R b ω) =
+      (Measure.infinitePi m).map F := by
+    rw [prodBernoulli_eq_map, Measure.map_map (measurable_pi_iff.2
+      (fun b => measurable_preimage_set _)) MeasurableEquiv.setOfPred.measurable]
+    rfl
+  rw [hm]
+  let pull (ω : I → Prop) (a : (b : B) × S b) := ω (e a)
+  let curry := MeasurableEquiv.piCurry (fun b (_ : S b) => Prop)
+  let lift (f : (b : B) → S b → Prop) (b : B) : Set (S b) :=
+    MeasurableEquiv.setOfPred (f b)
+  have hmeas : Measurable lift := measurable_pi_iff.2 fun b =>
+    MeasurableEquiv.setOfPred.measurable.comp (measurable_pi_apply b)
+  have hpull : Measurable pull := measurable_pi_iff.2 fun a => measurable_pi_apply (e a)
+  change (Measure.infinitePi m).map (lift ∘ curry ∘ pull) = _
+  rw [← Measure.map_map hmeas (curry.measurable.comp hpull),
+    ← Measure.map_map curry.measurable hpull, infinitePi_map_comp_injective m he,
+    Measure.infinitePi_map_piCurry]
+  simpa only [lift, prodBernoulli_eq_map] using
+    (Measure.infinitePi_map_pi
+      (μ := fun b => Measure.infinitePi (fun j : S b => m j))
+      (f := fun b => (MeasurableEquiv.setOfPred : (S b → Prop) ≃ᵐ Set (S b)))
+      (fun _ => MeasurableEquiv.setOfPred.measurable))
+
+/-- The probability that all coordinates in a countable set are closed. -/
+theorem prodBernoulli_inter_eq_empty {I : Type*} (q : I → unitInterval)
+    (T : Set I) [Countable T] :
+    prodBernoulli q {ω | ω ∩ T = ∅} =
+      ∏' i : T, (1 : ℝ≥0∞) - unitInterval.toNNReal (q i) := by
+  have h : {ω : Set I | ω ∩ T = ∅} = {ω | ∀ i : T, (i : I) ∉ ω} := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.eq_empty_iff_forall_notMem, Set.mem_inter_iff]
+    constructor
+    · intro H i hi
+      exact H i ⟨hi, i.2⟩
+    · rintro H i ⟨hi, hT⟩
+      exact H ⟨i, hT⟩ hi
+  rw [h, prodBernoulli_forall_notMem q Subtype.val Subtype.val_injective]
+  simp_rw [coe_toNNReal_symm_eq_one_sub]
+
+/-- The closed probability for a summable intensity profile. -/
+theorem prodBernoulli_inter_eq_empty_exp {I : Type*} (q : I → unitInterval)
+    (T : Set I) [Countable T] (β : ℝ) (J : T → ℝ)
+    (hs : Summable J) (hq : ∀ i : T, (q i : ℝ) = 1 - Real.exp (-β * J i)) :
+    prodBernoulli q {ω | ω ∩ T = ∅} = ENNReal.ofReal (Real.exp (-β * ∑' i, J i)) := by
+  rw [prodBernoulli_inter_eq_empty]
+  have hterm (i : T) : (1 : ℝ≥0∞) - unitInterval.toNNReal (q i) =
+      ENNReal.ofReal (Real.exp (-β * J i)) := by
+    have hq' : (q i : ℝ) = 1 - Real.exp (-β * J i) := hq i
+    rw [← ENNReal.ofReal_coe_nnreal, unitInterval.coe_toNNReal,
+      ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 (q i).2.1, hq']
+    congr 1
+    ring
+  simp_rw [hterm]
+  have hsum : HasSum (fun i => -β * J i) (-β * ∑' i, J i) := hs.hasSum.mul_left _
+  have hprod := hsum.rexp
+  apply HasProd.tprod_eq
+  change Filter.Tendsto (fun s : Finset T => ∏ i ∈ s, ENNReal.ofReal (Real.exp (-β * J i)))
+    Filter.atTop (nhds _)
+  simpa only [Function.comp_def, ENNReal.ofReal_prod_of_nonneg (fun _ _ => Real.exp_nonneg _)]
+    using ENNReal.continuous_ofReal.continuousAt.tendsto.comp hprod
 
 end PercLib.Probability
