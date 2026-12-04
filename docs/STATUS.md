@@ -1,6 +1,6 @@
 # Status
 
-Handoff for the maintainer (LEAD role of D-34). Updated 4 December 2026 00:10 UTC, end of **paced cycle 1 of 4 Dec** (rulings 37, 39: provers 0, others 2, laneC 3, wait 180). Earlier: paced cycles 1-8 of 3 Dec, cycles 1-9 before.
+Handoff for the maintainer (LEAD role of D-34). Updated 4 December 2026 (INTAKE round, interrupted: see Collaborators, "4 Dec INTAKE round"); before: 00:10 UTC, end of **paced cycle 1 of 4 Dec** (rulings 37, 39: provers 0, others 2, laneC 3, wait 180). Earlier: paced cycles 1-8 of 3 Dec, cycles 1-9 before.
 Older history: [STATUS_LOG.md](STATUS_LOG.md) (do not read by default; cycle 1 details are at its end).
 A maintainer with no memory resumes from this file and `/home/user/reports/ACTIVE.md` (ruling 25: 40 calls per round;
 order: collaborators' pull requests and fork branches, then `main`, then the task board, then our own work).
@@ -54,6 +54,27 @@ PR to `main`: POST `/pulls` (head `claude/zen-lovelace-rvlcw2`), then PUT `/pull
 | #30 | TejasO2 `61e8d84` (planar separated arms) | **merged** (on `main` via #32) | none |
 | #33, #34 | TejasO2 (heads `e4d6117`, `bd03a55`; merged content on `main` via #35) | **closed 4 Dec at his request** (23:00 3 Dec: nothing more needed; the `hφdef` -> `hφ_eq` rename comes with his next planar PR) | none |
 | #2 | tomhutchcroft `af74d50` (Codex: INACTIVE, ruling 36.2d: **adopted by us**; vs main 182 files, 45 defs, ~50 tags; CI green) | definition parts 1-5 audited and commented (c10-c14; part 5 commented 4 Dec: 3 APPROVE, 5 WITH CHANGES docstring-only, 6 exact edits) | part c15 (brief `060p`), then tags t1-t5; apply all exact edits in a `-fix` commit, gate, merge |
+
+**4 Dec INTAKE round (ARCHITECT order; handed to OPERATOR mid-round).** Yujin's stack #20 < #21 < #22 < #23 (each branch contains
+the previous; heads unchanged `8acc3a8`, `cd5ff5c`, `cc6eb18`, `bf03542`, nothing new from him since 3 Dec). Decision: all audit changes are
+done BY US in `-fix` commits (rulings 35.2, 43), nothing is sent back. Fix branches exist ONLY LOCALLY on the old maintainer machine
+(worktree `/home/user/wt/yujin-fix`, not pushed: rule 1; git bundle + edit JSONs saved in `/home/user/reports/handoff-yujin-fix/`), not gated, no reply posted yet:
+- `work/yujin-20-fix` `2d52a2e` (on `8acc3a8`): `RowSum` deleted; bridge `uniformRowBound_iff_rowSum_le` added in `Poisson/Rows/Defs.lean`
+  (unbuilt); audit c3 A exact edits 1-7. Verdict once built: APPROVE.
+- `work/yujin-21-fix` `a17cfc9` (merge of 20-fix into `cd5ff5c` + fix commit): `sum_le_rowSum`, `fibre_factor_bound`, `fibre_step` take
+  `UniformRowBound` (proof of `sum_le_rowSum` adjusted: charged edges join T to disjoint U, so `x ∉ image`; unbuilt);
+  `uniformRowBound_of_rowSum` dropped; RowCharge imports `Poisson.Rows.Defs`.
+- `work/yujin-22-fix` `90e9448`: audit c3 B edits; `N` renamed `genCardSum` (+ `_zero`, `_succ`, `_zero_left`,
+  `encard_horizon_eq_one_add_genCardSum`).
+- `work/yujin-23-fix` `4e0ae7d`: merged integration `4d31f32` (PercLib.lean import conflict resolved, closure ok); all 44 exact edits of
+  audits c4/c6/c7/c8/c9 applied (incl. the unbuilt bridge lemmas and `@[simp]`s); `genCardSum`/`measurable_genCardSum` downstream;
+  `*_inv_mul_rowSum` corollaries (Natural.lean, IntensityRpowMoments.lean) dropped. Open, non-blocking: c6 change 10
+  (`Corner.moment` bridge to `rootMoment`), c4 change 1 locator question: ask him.
+- No tags anywhere in the stack. Next (operator): if the local branches are unreachable, recreate them from the same edits (audit JSON blocks
+  + the changes listed above); `integrate.sh 4d31f32 work/yujin-20-fix work/yujin-21-fix work/yujin-22-fix work/yujin-23-fix`
+  (base extract: gate on `4d31f32` was run 4 Dec, log `/home/user/reports/gate-base-4d31f32.log`); fix build errors in the unbuilt
+  lemmas; push integration; PR to `main` on green `gate`; then one reply per PR (verdict, full sha, what we changed). #2 untouched
+  (`af74d50`, part c15 + tags pending).
 
 3 Dec cycles 7-8: #2 parts 3 and 4 commented. 4 Dec cycle 1 check: open set now #2, #20-#23 (heads unchanged: `af74d50`, `8acc3a8`, `cd5ff5c`,
 `cc6eb18`, `bf03542`; Yujin fork PR branches at the same tips); new comments: only Tejas on #33/#34 (closed, see table). **#2 part-5 verdict (audit c14) commented**.
