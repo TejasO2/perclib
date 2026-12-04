@@ -504,6 +504,7 @@ public import PercLib.Percolation.Bond.Tags.Tightness
 public import PercLib.Percolation.Bond.Tags.TreeGraph
 public import PercLib.Percolation.Bond.Tags.TriangleComparison
 public import PercLib.Percolation.Bond.Tags.TriangleInvariant
+public import PercLib.Percolation.Bond.Tags.UniformRootVolume
 public import PercLib.Percolation.Bond.Tags.WindowAndCorrelation
 public import PercLib.Percolation.Bond.Tags.WindowMassMoments
 public import PercLib.Percolation.Bond.Tags.WiredDerivative
@@ -528,6 +529,7 @@ public import PercLib.Percolation.Bond.TriangleComparison
 public import PercLib.Percolation.Bond.TriangleDecay
 public import PercLib.Percolation.Bond.TriangleInvariant
 public import PercLib.Percolation.Bond.TruncatedSusceptibility
+public import PercLib.Percolation.Bond.UniformRootVolume
 public import PercLib.Percolation.Bond.UniformVolumeTail
 public import PercLib.Percolation.Bond.VolumeTails
 public import PercLib.Percolation.Bond.WalkSum
