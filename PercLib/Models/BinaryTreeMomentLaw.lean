@@ -54,7 +54,7 @@ theorem setOf_ncard_eq_and_finite (n : ℕ) :
     exact_mod_cast this
 
 /-- `Cat(n) ≤ 4ⁿ`. -/
-theorem catalan_le_four_pow (n : ℕ) : catalan n ≤ 4 ^ n := by
+theorem catalan_le_four_pow (n : ℕ) : catalan n ≤ 4 ^ n :=
   Nat.catalan_le_four_pow n
 
 /-- The moment series converges for `p ∈ (0,1)`, `p ≠ 1/2`. -/
