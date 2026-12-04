@@ -22,7 +22,7 @@ takes the whole period.
 @[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
-open scoped BigOperators ENNReal
+open scoped BigOperators ENNReal Classical
 
 namespace PercLib.Probability
 
@@ -115,5 +115,91 @@ theorem measure_queue_empty_before_eq_zero {Ω : Type*} [MeasurableSpace Ω]
     have hnonneg : 0 ≤ ∑ i ∈ range k, (ξ i ω : ℤ) := sum_nonneg fun _ _ => by positivity
     omega
   rw [he, measure_empty]
+
+/-- Positive partial queues characterize the first empty time for a walk that
+can decrease by at most one in a step. -/
+private theorem isLeast_queue_zero_iff (Q : ℕ → ℤ) {k : ℕ}
+    (hk : 0 < k) (hQ₀ : 0 < Q 0) (hstep : ∀ n, Q n - 1 ≤ Q (n + 1)) :
+    IsLeast {j : ℕ | 1 ≤ j ∧ Q j = 0} k ↔ Q k = 0 ∧ ∀ j < k, 0 < Q j := by
+  refine ⟨fun h => ⟨h.1.2, ?_⟩, ?_⟩
+  · intro j hj
+    induction j with
+    | zero => exact hQ₀
+    | succ j ih =>
+      have hj' : 0 < Q j := ih (by omega)
+      have h₁ := hstep j
+      have h₂ : Q (j + 1) ≠ 0 := fun he => by
+        have := h.2 (show j + 1 ∈ {n : ℕ | 1 ≤ n ∧ Q n = 0} from ⟨by omega, he⟩)
+        omega
+      omega
+  · rintro ⟨hzero, hpos⟩
+    refine ⟨⟨by omega, hzero⟩, ?_⟩
+    intro j hj
+    by_contra hn
+    exact (hpos j (by omega)).ne' hj.2
+
+/-- A sum over a complete period is independent of the starting index. -/
+private theorem sum_range_periodic_shift (z : ℕ → ℤ) (k i : ℕ)
+    (hperiod : ∀ i, z (i + k) = z i) :
+    (∑ j ∈ range k, z (i + j)) = ∑ j ∈ range k, z j := by
+  let X (n : ℕ) : ℤ := ∑ t ∈ range n, z t
+  have hstep (n : ℕ) : X (n + 1) = X n + z n := sum_range_succ _ _
+  have hadd (n j : ℕ) : X (n + j) = X n + ∑ t ∈ range j, z (n + t) := by
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      rw [show n + (j + 1) = n + j + 1 by omega, hstep, ih, sum_range_succ]
+      ring
+  have hshift (n : ℕ) : X (n + k) = X n + X k := by
+    induction n with
+    | zero => simp [X]
+    | succ n ih =>
+      rw [show n + 1 + k = n + k + 1 by omega, hstep, hstep, ih, hperiod]
+      ring
+  have h := (hadd i k).symm.trans (hshift i)
+  exact add_left_cancel h
+
+/-- The cycle count in terms of periodic increments of the exploration queue. -/
+theorem sum_cycle_queue_empty (z : ℕ → ℤ) {k : ℕ} {m : ℤ}
+    (hk : 0 < k) (hm : 0 < m)
+    (hperiod : ∀ i, z (i + k) = z i) (hz : ∀ i, -1 ≤ z i)
+    (hsum : (∑ j ∈ range k, z j) = -m) :
+    (∑ i ∈ range k, if IsLeast {j : ℕ | 1 ≤ j ∧
+      m + ∑ t ∈ range j, z (i + t) = 0} k then (1 : ℤ) else 0) = m := by
+  classical
+  let X (n : ℕ) : ℤ := ∑ t ∈ range n, z t
+  have hXstep (i : ℕ) : X (i + 1) = X i + z i := sum_range_succ _ _
+  have hXadd (i j : ℕ) : X (i + j) = X i + ∑ t ∈ range j, z (i + t) := by
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      rw [show i + (j + 1) = i + j + 1 by omega, hXstep, ih, sum_range_succ]
+      ring
+  have hXperiod (i : ℕ) : X (i + k) = X i - m := by
+    rw [hXadd, sum_range_periodic_shift z k i hperiod, hsum, sub_eq_add_neg]
+  rw [← sum_cycle_firstDescent X hk hm hXperiod (fun i => by
+    rw [hXstep]; have := hz i; omega)]
+  apply sum_congr rfl
+  intro i _
+  congr 1
+  let Q (j : ℕ) := m + ∑ t ∈ range j, z (i + t)
+  have hQ₀ : 0 < Q 0 := by simpa [Q] using hm
+  have hQstep (j : ℕ) : Q j - 1 ≤ Q (j + 1) := by
+    dsimp only [Q]
+    rw [sum_range_succ]
+    have := hz (i + j)
+    omega
+  change IsLeast {j : ℕ | 1 ≤ j ∧ Q j = 0} k ↔ _
+  rw [isLeast_queue_zero_iff Q hk hQ₀ hQstep]
+  have hzero : Q k = 0 := by dsimp only [Q]; have := hXadd i k; rw [hXperiod] at this; omega
+  simp only [hzero, true_and]
+  apply forall_congr'
+  intro j
+  apply imp_congr_right
+  intro _
+  have h := hXadd i j
+  rw [hXperiod]
+  dsimp only [Q]
+  omega
 
 end PercLib.Probability
