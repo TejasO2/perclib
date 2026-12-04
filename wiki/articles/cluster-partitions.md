@@ -300,11 +300,11 @@ $$</div>
 
 <p><em>Idea.</em> Bound the exponential remainder in the <a href="/tag/WR5S/">ordered-discovery estimate</a> by a quadratic for a negative parameter and by a bounded-jump remainder for a positive parameter. Optimizing exponential Markov gives the Gaussian, Bennett and Bernstein estimates.</p>
 :::details Proof: Concentration of observed power sums
-<p>For $z\ge0$, $e^{-z}-1+z=\int_0^z(z-s)e^{-s}\,ds\le z^2/2$. Taking $z=ty$ and applying the <a href="/tag/WR5S/">ordered-discovery exponential bound</a> gives</p>
+<p>For $z\ge0$, $e^{-z}-1+z=\int_0^z(z-s)e^{-s}\,ds\le z^2/2$. Taking $z=t|A|^p$ with $t\ge0$ and applying the <a href="/tag/WR5S/">ordered-discovery exponential bound</a> gives</p>
 <div class="math-display">$$
 \log\mathbb E e^{-t(S_p-\mu)}\le vt^2/2.
 $$</div>
-<p>Exponential Markov with $t=u/v$ proves the lower-tail estimate. For $0\le y\le b$ and every integer $j\ge2$, $y^j\le y^2b^{j-2}$. Summing the nonnegative exponential series therefore gives</p>
+<p>Exponential Markov with $t=u/v$ proves the lower-tail estimate. For $t\ge0$, $0\le y\le b$ and every integer $j\ge2$, $y^j\le y^2b^{j-2}$. Summing the nonnegative exponential series gives the first inequality below; taking $y=|A|^p$ in the ordered-discovery exponential bound gives the second:</p>
 <div class="math-display">$$
 e^{ty}-1-ty
 \le\frac{y^2}{b^2}(e^{tb}-1-tb),
