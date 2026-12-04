@@ -34,7 +34,7 @@
 
 ## Definitions and setting {#section-setting}
 
-<p>Consider independent bond percolation with parameter $p$ on a finite connected simple vertex-transitive graph with $N$ vertices and degree $m$. The cluster of a root $o$ is $K_o$. Marks are independent of each other and of the bonds.</p>
+<p>Consider <a href="/articles/product-model/">independent bond percolation</a> with parameter $p$ on a finite connected simple vertex-transitive graph with $N$ vertices and degree $m$. The cluster of a root $o$ is $K_o$. The <a href="/articles/ghost-fields/">vertex marks</a> are independent of each other and of the bonds.</p>
 <p>Let $S=|K_o|$, $\chi(p)=\mathbb E_pS$, and mark each vertex independently with probability $\gamma\in(0,1)$. Write $\zeta=1-\gamma$, let $G$ be the set of marked vertices, and put</p>
 <div class="math-display">$$M=\mathbb P_{p,\gamma}(o\leftrightarrow G),\qquad Z=\sum_x\mathbf1_{\{x\leftrightarrow G\}},\qquad Q=\mathbb E_{p,\gamma}Z^2.$$</div>
 <p>The two parts of the susceptibility are</p>
@@ -48,7 +48,7 @@
 
 <h3 id="section-marked-volume">Marked volume and susceptibility</h3>
 <a id="tag-6AEH" data-assertion="proposition" data-title="Marked-volume and damped-cluster moment bounds on a finite transitive graph"></a>
-<p>Let independent bond percolation with parameter $p$ be defined on a finite connected simple vertex-transitive graph with degree $m$ and $N$ vertices. Mark each vertex independently, independently of the bonds, with probability $\gamma$. Write $S=|K_o|$, $\zeta=1-\gamma$, $M=\mathbb P_{p,\gamma}(o\leftrightarrow G)$, $Z=\sum_x\mathbf1_{\{x\leftrightarrow G\}}$, $Q=\mathbb E_{p,\gamma}Z^2$, $\chi=\mathbb E_pS$, $\chi_0=\mathbb E_p[S\zeta^S]$ and $\chi_1=\mathbb E_p[S(1-\zeta^S)]$, where $G$ is the marked vertex set. For every $p\in[0,1]$ and $0<\gamma<1$,</p>
+<p>Let <a href="/articles/product-model/">independent bond percolation</a> with parameter $p$ be defined on a finite connected simple vertex-transitive graph with degree $m$ and $N$ vertices. Mark each vertex independently, independently of the bonds, with probability $\gamma$. Write $S=|K_o|$, $\zeta=1-\gamma$, $M=\mathbb P_{p,\gamma}(o\leftrightarrow G)$, $Z=\sum_x\mathbf1_{\{x\leftrightarrow G\}}$, $Q=\mathbb E_{p,\gamma}Z^2$, $\chi=\mathbb E_pS$, $\chi_0=\mathbb E_p[S\zeta^S]$ and $\chi_1=\mathbb E_p[S(1-\zeta^S)]$, where $G$ is the marked vertex set. For every $p\in[0,1]$ and $0<\gamma<1$,</p>
 <div class="math-display">$$N\chi_1\le Q\le N^2M^2+N\chi_1,\qquad \chi_1\le\gamma\chi^3,$$</div>
 <div class="math-display">$$\chi_0\le\frac \zeta\gamma M,\qquad B:=\mathbb E_p[S^2\zeta^S]\le\frac \zeta\gamma\chi_1.$$</div>
 
@@ -151,7 +151,7 @@
 
 <h3 id="section-total-squared-mass-moments">Moments of the total squared component mass</h3>
 <a id="tag-YN7V" data-assertion="theorem" data-title="A uniform susceptibility bound controls every polynomial moment of the total squared component mass"></a>
-<p>Consider independent bond percolation on a finite nonempty vertex set of size $N$. Put $\chi_*=\max_v\mathbb E|K_v|$, and let $\mathcal P_m$ denote the set of partitions of $\{1,\ldots,m\}$. For every integer $m\ge1$,</p>
+<p>Consider <a href="/articles/product-model/">independent bond percolation</a> on a finite nonempty vertex set of size $N$. Put $\chi_*=\max_v\mathbb E|K_v|$, and let $\mathcal P_m$ denote the set of partitions of $\{1,\ldots,m\}$. For every integer $m\ge1$,</p>
 <div class="math-display">$$\mathbb E\left(\sum_C|C|^2\right)^m
 \le\sum_{\pi\in\mathcal P_m}
 N^{|\pi|}\chi_*^{4m-3|\pi|}
