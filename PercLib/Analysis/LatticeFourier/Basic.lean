@@ -332,12 +332,12 @@ theorem latticeFourier_tsum {ι : Type*} {F : ι → (d → ℤ) → ℂ}
   have hnorm : Summable fun p : ι × (d → ℤ) => ‖F p.1 p.2 * mFourier p.2 θ‖ := by
     simpa only [norm_mul, norm_mFourier_apply, mul_one] using hF
   simp only [latticeFourier, smul_eq_mul]
-  simp_rw [tsum_mul_right]
+  simp_rw [← tsum_mul_right]
   exact hnorm.of_norm.tsum_comm
 
 /-- At zero frequency the transform is the sum of the coefficients. -/
 theorem latticeFourier_zero : latticeFourier f 0 = ∑' x, f x := by
-  simp [latticeFourier, mFourier_eval_zero]
+  simp [latticeFourier, mFourier, fourier_eval_zero]
 
 /-- A geometric sum of convolution powers of a probability law is absolutely summable.
 Its mass and Fourier transform are the geometric sums at zero and at the given frequency. -/
@@ -401,6 +401,24 @@ theorem latticeFourier_resolvent {D : (d → ℤ) → ℝ} (hD : Summable D)
     rw [← Complex.ofReal_tsum, hD₁, Complex.ofReal_one]
   have hmass := hFreq 0
   rw [latticeFourier_zero (f := fun x => ∑' n, F n x), hzero, mul_one] at hmass
-  exact hmass.trans (by push_cast; rfl)
+  exact hmass.trans (by push_cast <;> rfl)
+
+/-- The lattice resolvent is the inverse Fourier coefficient of the geometric multiplier. -/
+theorem latticeFourierRadians_resolvent_inversion {D : (d → ℤ) → ℝ} (hD : Summable D)
+    (hD₀ : ∀ x, 0 ≤ D x) (hD₁ : ∑' x, D x = 1) {μ : ℝ} (hμ₀ : 0 ≤ μ) (hμ₁ : μ < 1)
+    (x : d → ℤ) :
+    let f : (d → ℤ) → ℂ := fun x => D x
+    (∑' n, (μ : ℂ) ^ n * latticeConvolutionPow f n x) =
+      ((2 * Real.pi) ^ Fintype.card d)⁻¹ •
+      ∫ k in Set.pi Set.univ (fun _ => Set.Icc (-Real.pi) Real.pi),
+        Complex.exp (-Complex.I * ∑ i, (k i : ℂ) * (x i : ℂ)) /
+          (1 - (μ : ℂ) * latticeFourierRadians f k) := by
+  dsimp only
+  obtain ⟨hG, -, htransform⟩ := latticeFourier_resolvent hD hD₀ hD₁ hμ₀ hμ₁
+  rw [latticeFourierRadians_inversion hG x]
+  congr 1
+  apply integral_congr_ae
+  filter_upwards with k
+  rw [latticeFourierRadians, htransform, div_eq_mul_inv, mul_comm]
 
 end PercLib.Analysis
