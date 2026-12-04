@@ -11,6 +11,7 @@ theorem.
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import TauCeti.MeasureTheory.Integral.LayerCake
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import PercLib.Probability.Harris
 
@@ -175,8 +176,7 @@ theorem lintegral_eq_setLIntegral_measure_ofReal_lt (μ : Measure Ω) [SFinite �
 /-- The layer function `t ↦ μ (t < f)` is antitone, hence measurable. -/
 theorem measurable_measure_ofReal_lt (μ : Measure Ω) (f : Ω → ℝ≥0∞) :
     Measurable fun t : ℝ => μ {ω | ENNReal.ofReal t < f ω} := by
-  refine Antitone.measurable fun s t hst => measure_mono fun ω hω => ?_
-  exact lt_of_le_of_lt (ENNReal.ofReal_le_ofReal hst) hω
+  MeasureTheory.Measure.measurable_measure_ofReal_lt μ f
 
 /-- **Layer cake for a product.** -/
 theorem lintegral_mul_eq_lintegral_measure_inter (μ : Measure Ω) [SFinite μ]
