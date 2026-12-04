@@ -90,7 +90,7 @@ theorem prodBernoulli_setOf_diff_singleton_mem_le {ι : Type*} [Countable ι]
         rw [← h1]; gcongr
     _ ≤ prodBernoulli p M := by
         conv_rhs => rw [h2]
-        simp only [Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+        simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
           ENNReal.smul_def]
         exact le_add_self
     _ = prodBernoulli p F := measure_toMeasurable F
@@ -713,7 +713,7 @@ theorem sum_range_pow_succ_le_inv {l β : ℝ≥0∞} (hβ : β ≤ 1) (hl : l �
         calc l ^ (k + 1) = l ^ k * l := pow_succ _ _
           _ ≤ l ^ k * 1 := mul_le_mul_right hl1 _
           _ = l ^ k := mul_one _
-    _ ≤ ∑' k, l ^ k := ENNReal.sum_le_tsum _
+    _ ≤ ∑' k, l ^ k := sum_le_tsum _
     _ = (1 - l)⁻¹ := ENNReal.tsum_geometric l
     _ ≤ β⁻¹ := by
         refine ENNReal.inv_le_inv.2 (ENNReal.le_sub_of_add_le_left (ne_top_of_le_ne_top
