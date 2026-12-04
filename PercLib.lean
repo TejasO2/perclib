@@ -59,6 +59,7 @@ public import PercLib.Analysis.SchurTest
 public import PercLib.Analysis.SelfDiagramODE
 public import PercLib.Analysis.SignedDrivenODE
 public import PercLib.Analysis.SqrtLowerBound
+public import PercLib.Analysis.SpreadOutWalk.Defs
 public import PercLib.Analysis.Tags.BlockPositivity
 public import PercLib.Analysis.Tags.CriticalExponents
 public import PercLib.Analysis.Tags.HadamardOperator
