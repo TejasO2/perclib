@@ -23,12 +23,26 @@ public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-! # Subcritical analyticity
 
+For a summable kernel with uniformly bounded row sums and uniformly bounded susceptibility
+at an intensity `b`, cluster functionals are real-analytic in the intensity on `(0, b)`.
+The proof extends the law of each finite cluster to complex intensities and controls the
+complex open and closed edge weights by the real Bernoulli weights at intensity `b ≥ ‖z‖`.
+
 ## Main results
 
-The complex open and closed edge weights are controlled by the real Bernoulli weights
-at intensity `b ≥ ‖z‖`, with the same factor `exp ((b - z.re) * j)` for both states.
-Consequently, the product of the comparison factors is controlled by the sum of the
-edge intensities.
+* `analyticOnNhd_integral_clusterCard_pow`: every moment of the root cluster size is
+  real-analytic on `(0, b)`.
+* `analyticOnNhd_integral_cluster_functional`: the same for every cluster functional with a
+  polynomial bound in the cluster size.
+* `analyticOnNhd_tsum_spatial_moment`: spatial moments of a finite-range kernel are
+  real-analytic on `(0, b)`.
+* `analyticOnNhd_integral_clusterCard_pow_of_transitive`,
+  `analyticOnNhd_integral_cluster_functional_of_transitive`,
+  `analyticOnNhd_tsum_spatial_moment_of_transitive`: for a transitive kernel these hold
+  below the critical intensity.
+* `strictMonoOn_and_deriv_pos_toReal_chi_of_transitive`: for a nonzero transitive kernel the
+  susceptibility is strictly increasing below the critical intensity, with positive
+  derivative.
 -/
 
 @[expose] public section
