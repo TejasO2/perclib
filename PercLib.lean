@@ -251,6 +251,7 @@ public import PercLib.Models.Planar.Arms.HalfPlaneThreeArms
 public import PercLib.Models.Planar.Arms.HalfRotationGluing
 public import PercLib.Models.Planar.Arms.HalfSeparationSides
 public import PercLib.Models.Planar.Arms.HalfTurnCorridors
+public import PercLib.Models.Planar.Arms.HalfTwoSidedGluing
 public import PercLib.Models.Planar.Arms.HalfWindows
 public import PercLib.Models.Planar.Arms.IncipientCluster
 public import PercLib.Models.Planar.Arms.InnerArmSeparation
