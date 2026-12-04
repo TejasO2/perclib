@@ -22,7 +22,7 @@ takes the whole period.
 @[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
-open scoped BigOperators ENNReal Classical
+open scoped BigOperators ENNReal
 
 namespace PercLib.Probability
 
@@ -84,7 +84,7 @@ theorem sum_cycle_firstDescent (X : ℕ → ℤ) {k : ℕ} {m : ℤ}
         obtain ⟨j, hj, he⟩ := hMattain i
         exact (h j hj).trans_eq he
       · exact fun h j hj => h.trans_le (hMle i j hj)
-    rw [hiff, hmove]
+    simp only [hiff, hmove]
     split_ifs with h
     · rw [min_eq_right h.le]
       have h₁ := hMle i (k - 1) (by omega)
@@ -159,6 +159,7 @@ private theorem sum_range_periodic_shift (z : ℕ → ℤ) (k i : ℕ)
   have h := (hadd i k).symm.trans (hshift i)
   exact add_left_cancel h
 
+open Classical in
 /-- The cycle count in terms of periodic increments of the exploration queue. -/
 theorem sum_cycle_queue_empty (z : ℕ → ℤ) {k : ℕ} {m : ℤ}
     (hk : 0 < k) (hm : 0 < m)
@@ -177,11 +178,14 @@ theorem sum_cycle_queue_empty (z : ℕ → ℤ) {k : ℕ} {m : ℤ}
       ring
   have hXperiod (i : ℕ) : X (i + k) = X i - m := by
     rw [hXadd, sum_range_periodic_shift z k i hperiod, hsum, sub_eq_add_neg]
-  rw [← sum_cycle_firstDescent X hk hm hXperiod (fun i => by
-    rw [hXstep]; have := hz i; omega)]
+  refine Eq.trans ?_ (sum_cycle_firstDescent X hk hm hXperiod (fun i => by
+    rw [hXstep]
+    have := hz i
+    omega))
   apply sum_congr rfl
   intro i _
   congr 1
+  apply propext
   let Q (j : ℕ) := m + ∑ t ∈ range j, z (i + t)
   have hQ₀ : 0 < Q 0 := by simpa [Q] using hm
   have hQstep (j : ℕ) : Q j - 1 ≤ Q (j + 1) := by
