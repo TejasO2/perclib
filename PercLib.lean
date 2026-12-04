@@ -319,6 +319,7 @@ public import PercLib.Percolation.Bond.ConsistentGeodesics
 public import PercLib.Percolation.Bond.ConvolutionBound
 public import PercLib.Percolation.Bond.CorrelationLength
 public import PercLib.Percolation.Bond.CrossEdge
+public import PercLib.Percolation.Bond.CutoffLocalization.Defs
 public import PercLib.Percolation.Bond.Degree
 public import PercLib.Percolation.Bond.Degree.Defs
 public import PercLib.Percolation.Bond.DegreeGenerating
