@@ -76,10 +76,10 @@
 :::
 
 :::details Proof of intensity coefficients
-<p>The finite-profile formula <a href="/tag/7WIO/">finite-profile derivative formula</a> gives the summand $J_e e^{-\beta J_e}\mathbb E_\beta[\Delta_e f]$. For positive $J_e$, substitute the coordinate covariance identity and cancel $q_\beta(e)(1-q_\beta(e))$. A zero-weight coordinate is deterministically closed and contributes zero to the derivative and to the covariance; the sum runs over positive weights. Finally, $1-e^{-\beta J_e}\leq\beta J_e$ gives the first coefficient bound, and multiplying numerator and denominator by $e^{\beta J_e}$ gives the second.</p>
+<p>The <a href="/tag/7WIO/">finite-profile derivative formula</a> gives the summand $J_e e^{-\beta J_e}\mathbb E_\beta[\Delta_e f]$. For positive $J_e$, substitute the coordinate covariance identity and cancel $q_\beta(e)(1-q_\beta(e))$. A zero-weight coordinate is deterministically closed and contributes zero to the derivative and to the covariance; the sum runs over positive weights. Finally, $1-e^{-\beta J_e}\leq\beta J_e$ gives the first coefficient bound, and multiplying numerator and denominator by $e^{\beta J_e}$ gives the second.</p>
 :::
 
-:::details Proof of from a covariance bound to a derivative
+:::details Proof of the derivative bound
 <p>Zero-weight coordinates have zero covariance, and all remaining covariances are nonnegative. Hence</p>
 <div class="math-display">$$C\leq\sum_{e\in E_+}\delta_e\operatorname{Cov}_\beta(\mathbf1_A,X_e)\leq R\sum_{e\in E_+}c_\beta(e)\operatorname{Cov}_\beta(\mathbf1_A,X_e)=RF'(\beta).$$</div>
 <p>This proves both alternatives for $R$. Since $c_\beta(e)\geq1/\beta$, the bound $\delta_e\leq D$ also gives $C\leq\beta D F'(\beta)$ directly, including the case $R=0$.</p>
@@ -100,4 +100,4 @@
 
 ## History and attribution {#section-history}
 
-<p>For the intensity parametrisation and its percolation applications, see [@hutchcroft-book].</p>
+<p>The derivative formula is due to Russo (1981) and Margulis (1974). Revealment bounds on covariances go back to O’Donnell, Saks, Schramm and Servedio (2005); Duminil-Copin, Raoufi and Tassion (2019) used them to prove sharpness of phase transitions.</p>
