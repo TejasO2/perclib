@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { wikiRoot, readArticles, assertionsIn, leadHtml } from "../scripts/articles.mjs";
 import { prepareSection, linkGraph, assertNoDeadLinks } from "../src/wiki-features.mjs";
 import { prepareBodies, aboutPage, applyBasePath, bodyTitle } from "../src/build.mjs";
-import { transform, document } from "../src/render.mjs";
+import { document } from "../src/render.mjs";
 import {
   catalogue,
   expandCitations,
@@ -178,20 +178,26 @@ test("site bibliography lists every catalogue entry with its citing articles, un
   assert.match(art.get("a/index.html"), /href="#ref-dct-sharpness"/);
 });
 
-test("existing articles without citation markup are unchanged", () => {
-  const { bodies } = setup();
-  const pages = new Map(real.map((p) => [p.id, p]));
-  for (const id of ["bk-inequality", "triangle-condition"]) {
-    const p = pages.get(id);
-    const expected = [
-      ...(p.lead === undefined ? [] : [{ id: "lead", html: leadHtml(p.lead) }]),
-      ...p.sections,
-    ].map((s) => ({ id: s.id, html: prepareSection(s.html, pages, `${id}/${s.id}`).html }));
-    const got = bodies.get(id);
-    assert.deepEqual(got.map((s) => s.id), expected.map((s) => s.id), id);
-    got.forEach((s, i) => {
-      assert.equal(s.html, expected[i].html, `${id}/${s.id}`);
-      assert.equal(transform(s.html, pages, baseline), transform(expected[i].html, pages, baseline));
-    });
-  }
+test("articles without citation markup preserve their bodies", () => {
+  const uncited = {
+    ...fixture,
+    id: "uncited-fixture",
+    lead: "<p>An introduction to independent percolation.</p>",
+    sections: [{
+      id: "statement",
+      title: "Statement",
+      html: '<p>See <a href="/articles/product-model/">the product model</a>.</p>',
+    }],
+  };
+  const pages = new Map([...real, uncited].map((p) => [p.id, p]));
+  const { bodies, citedBy } = prepareBodies([uncited], pages, sources);
+  const expected = [
+    { id: "lead", title: "", html: leadHtml(uncited.lead), lead: true },
+    ...uncited.sections,
+  ].map((s) => ({
+    ...s,
+    html: prepareSection(s.html, pages, `${uncited.id}/${s.id}`).html,
+  }));
+  assert.deepEqual(bodies.get(uncited.id), expected);
+  assert.equal(citedBy.size, 0);
 });
