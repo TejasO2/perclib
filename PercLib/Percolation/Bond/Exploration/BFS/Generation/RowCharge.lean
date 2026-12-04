@@ -15,6 +15,7 @@ forbidden section-option commands. Mathematical reference: the exploration outli
 module
 
 public import PercLib.Percolation.Bond.Exploration.BFS.Generation.History.Defs
+public import PercLib.Percolation.Bond.Exploration.BFS.Poisson.Rows.Defs
 
 /-!
 # Average intensity per discovered vertex
@@ -40,7 +41,8 @@ variable {V : Type*}
 it, and a finite set `S` of edges of `E(T,U)`, the intensities of `S` sum to at most
 `m * #T`.  Each edge is charged to its unique endpoint in `T`, and the row of that endpoint
 bounds the charged sum by `m`. -/
-theorem sum_le_rowSum [Countable V] {p : Sym2 V → unitInterval} {m : ℝ} (hrow : RowSum p m)
+theorem sum_le_rowSum [Countable V] {p : Sym2 V → unitInterval} {m : ℝ}
+    (hrow : UniformRowBound p m)
     {T : Finset V} {U : Set V} (hTU : Disjoint (T : Set V) U) (S : Finset (Sym2 V))
     (hS : (S : Set (Sym2 V)) ⊆ edgeSet (T : Set V) U) :
     ∑ e ∈ S, ((p e : ℝ)) ≤ m * (T.card : ℝ) := by
@@ -84,7 +86,14 @@ theorem sum_le_rowSum [Countable V] {p : Sym2 V → unitInterval} {m : ℝ} (hro
           rw [Finset.sum_image]
           intro e he e' he' hgg
           rw [hge e he, hge e' he', hgg]
-      _ ≤ m := hrow x _
+      _ ≤ m := hrow x _ (by
+          intro hx
+          obtain ⟨e, he, hgx⟩ := Finset.mem_image.mp hx
+          have hee := hge e he
+          rw [hgx] at hee
+          obtain ⟨x0, hx0T, y0, hy0U, rfl⟩ := hex e (Finset.mem_filter.mp he).1
+          rcases Sym2.eq_iff.mp hee with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+            exact Set.disjoint_left.mp hTU hx0T hy0U)
   calc ∑ e ∈ S, ((p e : ℝ))
       = ∑ e ∈ S, ∑ x ∈ T, (if x ∈ e then ((p e : ℝ)) else 0) := by
         refine Finset.sum_congr rfl (fun e he => ?_)

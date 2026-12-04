@@ -7,10 +7,7 @@ Authors: PercLib contributors
 Adapted from repository `yujinhkim/lrp`, file
 `PercLib/CriticalLRP/Exploration/BFS/Generation/History/Defs.lean`; added at source revision
 `81ff4de74a4eae0fd87ce59ebb2b09933fd9da95`,
-supplied under its Apache-2.0 header. This module contains the reviewed definitions and their
-constructor/evaluation API. The canonical BFS prefix is
-`PercLib.Percolation.Bond.Exploration.BFS`; no alternate configuration model
-is introduced. Forbidden options and task labels were not imported.
+supplied under its Apache-2.0 header.
 -/
 module
 
@@ -19,9 +16,9 @@ public import PercLib.Percolation.Bond.Exploration.BFS.BFSProduct.Defs
 public import PercLib.Probability.Exploration.Poisson.Scalar
 
 /-!
-# BFS history observables and row sums
+# BFS history observables
 
-The finite-partial-sum row charge, the revealed block as an actual coordinate restriction, and
+The revealed block as an actual coordinate restriction, and
 the class of measurable history observables at a step. Monotonicity of revelation across steps
 allows history observables to be reused one step later without assuming a finite frontier.
 The compressed state is exactly a function of the current revealed block.
@@ -38,15 +35,6 @@ open scoped ENNReal BigOperators Topology
 namespace PercLib.Percolation.Bond.Exploration.BFS
 
 variable {V : Type*}
-
-/-! ### The uniform real row-sum hypothesis -/
-
-/-- **(R_m): uniform real row sum.**  Every finite partial row sum of the edge
-intensities is at most `m`.  For a nonnegative kernel this is the same as
-`∑_y p(x,y) ≤ m`; the finite-partial-sum form avoids any junk value and is what the
-row-sum charging of the queried set uses. -/
-def RowSum (p : Sym2 V → unitInterval) (m : ℝ) : Prop :=
-  ∀ x : V, ∀ t : Finset V, ∑ y ∈ t, ((p (s(x, y)) : ℝ)) ≤ m
 
 /-! ### The revealed block and history functions -/
 
