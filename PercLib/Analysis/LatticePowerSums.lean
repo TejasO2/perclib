@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Analysis.Asymptotics.Basic
 public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SumIntegralComparisons
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Pi.Interval
 public import Mathlib.Algebra.Order.Floor.Ring
@@ -113,5 +115,153 @@ theorem lattice_norm_le_of_mem_box {d : ℕ} {x : Fin d → ℤ} {R : ℝ}
         exact h j
       _ = _ := by simp [nsmul_eq_mul]
   nlinarith [norm_nonneg (toLp 2 (fun j => (x j : ℝ))), Real.sqrt_nonneg (d : ℝ)]
+
+private theorem sum_succ_rpow_le {α : ℝ} (hα : 0 < α) (n : ℕ) :
+    (∑ k ∈ range n, ((k + 1 : ℕ) : ℝ) ^ (α - 1)) ≤
+      max 1 α⁻¹ * (n : ℝ) ^ α := by
+  by_cases h : 1 ≤ α
+  · have hb : (∑ k ∈ range n, ((k + 1 : ℕ) : ℝ) ^ (α - 1)) ≤
+        ∑ _ ∈ range n, (n : ℝ) ^ (α - 1) := by
+      apply sum_le_sum
+      intro k hk
+      exact Real.rpow_le_rpow (by positivity)
+        (by exact_mod_cast Nat.succ_le_of_lt (mem_range.mp hk)) (by linarith)
+    refine hb.trans ?_
+    by_cases hn : n = 0
+    · simp [hn]
+    rw [sum_const, card_range, nsmul_eq_mul]
+    calc
+      (n : ℝ) * (n : ℝ) ^ (α - 1) = (n : ℝ) ^ 1 * (n : ℝ) ^ (α - 1) := by
+        rw [Real.rpow_one]
+      _ = (n : ℝ) ^ α := by
+        rw [← Real.rpow_add (by positivity), show (1 : ℝ) + (α - 1) = α by ring]
+      _ ≤ _ := by
+        simpa only [one_mul] using
+          mul_le_mul_of_nonneg_right (le_max_left 1 α⁻¹) (Real.rpow_nonneg (by positivity) _)
+
+  · have hin : IntervalIntegrable (fun x : ℝ => x ^ (α - 1)) MeasureTheory.volume 0 n :=
+      intervalIntegral.intervalIntegrable_rpow' (by linarith)
+    have hanti : AntitoneOn (fun x : ℝ => x ^ (α - 1)) (Set.Ioc 0 (0 + (n : ℝ))) := by
+      intro x hx y _ hxy
+      exact Real.rpow_le_rpow_of_nonpos hx.1 hxy (by linarith)
+    have hb := hanti.sum_le_integral_of_integrableOn
+      ((intervalIntegrable_iff_integrableOn_Icc_of_le (by positivity)).mp hin)
+    simp only [zero_add] at hb
+    have hi : (∫ x in (0 : ℝ)..n, x ^ (α - 1)) = (n : ℝ) ^ α / α := by
+      rw [integral_rpow (Or.inl (by linarith)),
+        show α - 1 + 1 = α by ring, Real.zero_rpow hα.ne', sub_zero]
+    refine hb.trans ?_
+    rw [hi, div_eq_mul_inv, mul_comm]
+    exact mul_le_mul_of_nonneg_right (le_max_right 1 α⁻¹) (Real.rpow_nonneg (by positivity) _)
+
+/-- The sum of the model power over the integer box has an upper bound of
+order `n ^ α`. -/
+theorem sum_lattice_rpow_box_le {d : ℕ} (hd : 1 ≤ d) {α : ℝ} (hα : 0 < α)
+    (hαd : α < d) (n : ℕ) :
+    (∑ x ∈ Icc (fun _ : Fin d => -(n : ℤ)) (fun _ => (n : ℤ)),
+      ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)) ≤
+      (2 * d * 3 ^ (d - 1) * max 1 α⁻¹) * (n : ℝ) ^ α := by
+  classical
+  let B (k : ℕ) := Icc (fun _ : Fin d => -(k : ℤ)) (fun _ => (k : ℤ))
+  let f (x : Fin d → ℤ) := ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)
+  let C : ℝ := 2 * d * 3 ^ (d - 1)
+  have hp : -(d : ℝ) + α < 0 := by linarith
+  have hmono {k l : ℕ} (hkl : k ≤ l) : B k ⊆ B l :=
+    Icc_subset_Icc (fun _ => by exact_mod_cast (neg_le_neg (Int.ofNat_le.mpr hkl)))
+      (fun _ => by exact_mod_cast hkl)
+  have hzero : B 0 = {0} := by ext x; simp [B, funext_iff]
+  have hcard (k : ℕ) :
+      ((B (k + 1) \ B k).card : ℝ) ≤ C * ((k + 1 : ℕ) : ℝ) ^ (d - 1) := by
+    have hle : (2 * k + 1) ^ d ≤ (2 * (k + 1) + 1) ^ d := by gcongr; omega
+    rw [show (B (k + 1) \ B k).card =
+      (2 * (k + 1) + 1) ^ d - (2 * k + 1) ^ d from card_lattice_box_shell d k,
+      Nat.cast_sub hle]
+    push_cast
+    have hdiff := abs_pow_sub_pow_le (α := ℝ)
+      (a := 2 * ((k : ℝ) + 1) + 1) (b := 2 * (k : ℝ) + 1) (n := d)
+    have hmax : max |2 * ((k : ℝ) + 1) + 1| |2 * (k : ℝ) + 1| =
+        2 * ((k : ℝ) + 1) + 1 := by
+      rw [abs_of_nonneg (by positivity), abs_of_nonneg (by positivity), max_eq_left (by linarith)]
+    have h₂ : 2 * ((k : ℝ) + 1) + 1 - (2 * (k : ℝ) + 1) = 2 := by ring
+    rw [hmax, h₂, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at hdiff
+    calc
+      _ ≤ _ := (le_abs_self _).trans hdiff
+      _ ≤ _ := by
+        dsimp [C]
+        rw [mul_assoc, ← mul_pow]
+        gcongr
+        linarith
+  have hshell (k : ℕ) (x : Fin d → ℤ) (hx : x ∈ B (k + 1) \ B k) :
+      f x ≤ ((k + 1 : ℕ) : ℝ) ^ (-(d : ℝ) + α) := by
+    have hx₀ : x ∉ B k := (mem_sdiff.mp hx).2
+    have hcoord : ∃ i, (k : ℤ) < |x i| := by
+      by_contra! hn
+      exact hx₀ (mem_Icc.mpr
+        ⟨fun i => (abs_le.mp (hn i)).1, fun i => (abs_le.mp (hn i)).2⟩)
+    obtain ⟨i, hi⟩ := hcoord
+    have hlow : ((k + 1 : ℕ) : ℝ) ≤ |(x i : ℝ)| := by
+      rw [← Int.cast_abs]
+      exact_mod_cast (show (k : ℤ) + 1 ≤ |x i| by omega)
+    exact Real.rpow_le_rpow_of_nonpos (by positivity)
+      (hlow.trans (abs_coord_le_lattice_norm x i)) hp.le
+  change (∑ x ∈ B n, f x) ≤ _
+  calc
+    _ = ∑ k ∈ range n, ∑ x ∈ B (k + 1) \ B k, f x := by
+      simp [Finset.sum_eq_sum_range_sdiff _ @hmono, hzero, f, hp.ne]
+    _ ≤ ∑ k ∈ range n, (C * ((k + 1 : ℕ) : ℝ) ^ (d - 1)) *
+        ((k + 1 : ℕ) : ℝ) ^ (-(d : ℝ) + α) := by
+      apply sum_le_sum
+      intro k _
+      calc
+        _ ≤ ∑ x ∈ B (k + 1) \ B k, ((k + 1 : ℕ) : ℝ) ^ (-(d : ℝ) + α) :=
+          sum_le_sum (hshell k)
+        _ ≤ _ := by
+          rw [sum_const, nsmul_eq_mul]
+          exact mul_le_mul_of_nonneg_right (hcard k) (by positivity)
+    _ = C * ∑ k ∈ range n, ((k + 1 : ℕ) : ℝ) ^ (α - 1) := by
+      rw [mul_sum]
+      apply sum_congr rfl
+      intro k _
+      rw [mul_assoc, ← Real.rpow_natCast, ← Real.rpow_add (by positivity), Nat.cast_sub hd]
+      congr 2
+      ring
+    _ ≤ _ := by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (sum_succ_rpow_le hα n) (by positivity)
+
+/-- The positive-coordinate subbox gives a lower bound of order `n ^ α`. -/
+theorem le_sum_lattice_rpow_box {d : ℕ} (hd : 1 ≤ d) {α : ℝ} (hαd : α < d)
+    {n : ℕ} (hn : 1 ≤ n) :
+    (Real.sqrt d) ^ (-(d : ℝ) + α) * (n : ℝ) ^ α ≤
+      ∑ x ∈ Icc (fun _ : Fin d => -(n : ℤ)) (fun _ => (n : ℤ)),
+        ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α) := by
+  let B := Icc (fun _ : Fin d => -(n : ℤ)) (fun _ => (n : ℤ))
+  let P := Icc (fun _ : Fin d => (1 : ℤ)) (fun _ => (n : ℤ))
+  let f (x : Fin d → ℤ) := ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)
+  have hP : P ⊆ B := Icc_subset_Icc (fun _ => by simp) le_rfl
+  have hcard : P.card = n ^ d := by
+    rw [show P = Icc (fun _ : Fin d => (1 : ℤ)) (fun _ => (n : ℤ)) from rfl, Pi.card_Icc]
+    simp [Int.card_Icc]
+  have hb (x : Fin d → ℤ) (hx : x ∈ P) : (Real.sqrt d * n) ^ (-(d : ℝ) + α) ≤ f x := by
+    have hnrm : 0 < ‖toLp 2 (fun j => (x j : ℝ))‖ := by
+      let i : Fin d := ⟨0, hd⟩
+      have hi : (1 : ℝ) ≤ (x i : ℝ) := by exact_mod_cast (mem_Icc.mp hx).1 i
+      have h := abs_coord_le_lattice_norm x i
+      rw [abs_of_nonneg (by linarith)] at h
+      linarith
+    have hx' : x ∈ Icc (fun _ : Fin d => -⌊(n : ℝ)⌋) (fun _ => ⌊(n : ℝ)⌋) := by
+      simpa [B] using hP hx
+    have hub := lattice_norm_le_of_mem_box (by positivity) hx'
+    exact Real.rpow_le_rpow_of_nonpos hnrm hub (by linarith)
+  change _ ≤ ∑ x ∈ B, f x
+  calc
+    _ = ∑ _ ∈ P, (Real.sqrt d * n) ^ (-(d : ℝ) + α) := by
+      rw [sum_const, nsmul_eq_mul, hcard, Nat.cast_pow,
+        Real.mul_rpow (by positivity) (by positivity)]
+      rw [mul_left_comm, ← Real.rpow_natCast, ← Real.rpow_add (by positivity)]
+      congr 2
+      ring
+    _ ≤ ∑ x ∈ P, f x := sum_le_sum hb
+    _ ≤ _ := sum_le_sum_of_subset_of_nonneg hP (fun _ _ _ => by dsimp [f]; positivity)
 
 end PercLib.Analysis
