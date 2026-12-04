@@ -8,6 +8,10 @@ The default build and the rooted axiom audit only see modules reachable from
 ROOT.lean. A file under ROOT/ that is not reachable is never compiled, so it
 could contain anything. This check reads import headers only and needs no Lean
 toolchain. It uses the Python standard library only.
+
+It also fails if a module imports anything outside ROOT and the allowed upstreams
+(`UPSTREAMS`): Lean's own libraries, Mathlib and its dependencies, and Tau Ceti, which
+PercLib requires at a pinned tag (Tau Ceti's README: "Pin a tagged commit").
 """
 from __future__ import annotations
 
@@ -41,6 +45,14 @@ def strip_comments(text: str) -> str:
     return "".join(out)
 
 
+# Top-level module roots a library file may import besides ROOT itself.
+UPSTREAMS = frozenset({
+    "Init", "Std", "Lean", "Lake",                       # Lean
+    "Mathlib", "Batteries", "Aesop", "Qq", "ProofWidgets",  # Mathlib and its dependencies
+    "Plausible", "ImportGraph", "LeanSearchClient",
+    "TauCeti",                                           # Tau Ceti (pinned tag)
+})
+
 IMPORT = re.compile(r"^(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(\S+)\s*$")
 
 
@@ -73,7 +85,7 @@ def main() -> int:
     def file_of(module: str) -> pathlib.Path:
         return repo / (module.replace(".", "/") + ".lean")
 
-    reached, todo, missing = set(), [root], []
+    reached, todo, missing, foreign = set(), [root], [], []
     while todo:
         module = todo.pop()
         if module in reached:
@@ -81,7 +93,9 @@ def main() -> int:
         reached.add(module)
         for imported in imports_of(file_of(module)):
             if imported != root and not imported.startswith(root + "."):
-                continue  # a dependency such as Mathlib
+                if imported.split(".", 1)[0] not in UPSTREAMS:
+                    foreign.append((module, imported))
+                continue  # an allowed upstream such as Mathlib or TauCeti
             if not file_of(imported).is_file():
                 missing.append((module, imported))
                 continue
@@ -97,7 +111,9 @@ def main() -> int:
         print(f"error: {module} imports {imported}, which has no source file")
     for module in unimported:
         print(f"error: {module.replace('.', '/')}.lean is not in the import closure of {root}.lean")
-    if missing or unimported:
+    for module, imported in foreign:
+        print(f"error: {module} imports {imported}, which is not {root} or an allowed upstream")
+    if missing or unimported or foreign:
         print(f"\nAdd each new module to {root}.lean, or to a module that {root}.lean imports.")
         return 1
     print(f"ok: all {len(on_disk)} modules of {root} are in the import closure of {root}.lean")
