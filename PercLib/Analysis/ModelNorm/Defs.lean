@@ -194,9 +194,10 @@ theorem exists_le_mul_norm (N : ModelNorm E) : ∃ C, 0 < C ∧ ∀ v : E, N v �
 /-- **Equivalence of norms**: on a finite-dimensional normed space, a model norm dominates a
 positive multiple of the ambient norm. -/
 theorem exists_pos_mul_norm_le (N : ModelNorm E) : ∃ κ, 0 < κ ∧ ∀ v : E, κ * ‖v‖ ≤ N v := by
+  have hhom (c : ℝ) (hc : 0 ≤ c) (v : E) : N (c • v) = c • N v := by
+    simpa only [smul_eq_mul, Real.norm_eq_abs, abs_of_nonneg hc] using map_smul_eq_mul N c v
   obtain ⟨κ, hκ, hle⟩ := Continuous.exists_pos_mul_norm_le N.continuous
-    (fun _ hv => fun h => hv (N.map_eq_zero_iff.mp h))
-    (fun c _ v => by simpa only [smul_eq_mul] using map_smul_eq_mul N c v)
+    (fun _ hv => fun h => hv (N.map_eq_zero_iff.mp h)) hhom
   refine ⟨κ, hκ, fun v => ?_⟩
   simpa only [Real.norm_eq_abs, abs_of_nonneg (apply_nonneg N v)] using hle v
 
