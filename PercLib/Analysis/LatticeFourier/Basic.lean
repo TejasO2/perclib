@@ -7,6 +7,7 @@ module
 
 public import PercLib.Analysis.LatticeFourier.Defs
 public import Mathlib.Analysis.Normed.Group.FunctionSeries
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import TauCeti.Analysis.Fourier.Torus.Decay
 
@@ -175,5 +176,45 @@ theorem latticeFourierRadians_inversion (hf : Summable fun x => ‖f x‖) (x : 
   change mFourier (-x) _ * latticeFourierRadians f k = _
   rw [mul_comm, mFourier_radians]
   simp only [Pi.neg_apply, Int.cast_neg, mul_neg, Finset.sum_neg_distrib, mul_neg, neg_mul]
+
+/-- Convolution preserves absolute summability and transforms to pointwise multiplication. -/
+theorem latticeFourier_convolution (hf : Summable fun x => ‖f x‖)
+    (hg : Summable fun x => ‖g x‖) :
+    (Summable fun x => ‖∑' y, f y * g (x - y)‖) ∧
+      ∀ θ, latticeFourier (fun x => ∑' y, f y * g (x - y)) θ =
+        latticeFourier f θ * latticeFourier g θ := by
+  let e : ((d → ℤ) × (d → ℤ)) ≃ ((d → ℤ) × (d → ℤ)) :=
+    { toFun := fun p => (p.2, p.1 - p.2)
+      invFun := fun p => (p.1 + p.2, p.1)
+      left_inv := fun p => Prod.ext (by abel) rfl
+      right_inv := fun p => Prod.ext rfl (by abel) }
+  have hsum : Summable fun p : (d → ℤ) × (d → ℤ) => ‖f p.2 * g (p.1 - p.2)‖ :=
+    e.summable_iff.mpr (hf.mul_norm hg)
+  refine ⟨Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun x => ?_) hsum.prod, ?_⟩
+  · exact norm_tsum_le_tsum_norm (hsum.prod_factor x)
+  intro θ
+  let a : (d → ℤ) → ℂ := fun x => f x * mFourier x θ
+  let b : (d → ℤ) → ℂ := fun x => g x * mFourier x θ
+  have ha : Summable fun x => ‖a x‖ := by simpa [a, norm_mul] using hf
+  have hb : Summable fun x => ‖b x‖ := by simpa [b, norm_mul] using hg
+  have hprod : Summable fun p : (d → ℤ) × (d → ℤ) => a p.2 * b (p.1 - p.2) :=
+    e.summable_iff.mpr (summable_mul_of_summable_norm ha hb)
+  simp only [latticeFourier, smul_eq_mul]
+  change (∑' x, (∑' y, f y * g (x - y)) * mFourier x θ) = (∑' x, a x) * ∑' y, b y
+  rw [tsum_mul_tsum_of_summable_norm ha hb]
+  calc
+    (∑' x, (∑' y, f y * g (x - y)) * mFourier x θ) =
+        ∑' x, ∑' y, a y * b (x - y) := by
+      congr 1
+      funext x
+      rw [((hsum.prod_factor x).of_norm).tsum_mul_right]
+      congr 1
+      funext y
+      dsimp [a, b]
+      rw [show mFourier x θ = mFourier y θ * mFourier (x - y) θ by
+        rw [← mFourier_add, show y + (x - y) = x by abel]]
+      ring
+    _ = ∑' p : (d → ℤ) × (d → ℤ), a p.2 * b (p.1 - p.2) := hprod.tsum_prod.symm
+    _ = ∑' p : (d → ℤ) × (d → ℤ), a p.1 * b p.2 := e.tsum_eq _
 
 end PercLib.Analysis
