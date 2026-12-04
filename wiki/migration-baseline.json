@@ -46,22 +46,45 @@
       "prototypeId": "PC-000103",
       "metadataSha256": "d34a76ea26c5823c73625bd018755c0fb3f8561347b9a0a025af523dcb4454cb",
       "sections": {
+        "setting": {
+          "title": "Definitions and setting",
+          "sha256": "de6cbf7b8bcf53e0023547e037c8daae730ec229265211ff4d02b8e8a107ec0a"
+        },
         "definition": {
-          "title": "Definition and the sum identity",
-          "sha256": "31660cd545f0949a9eafaeadaa4536fa2e0177fed9cc933282b9a77347721a38"
+          "title": "Statements",
+          "sha256": "335c821737c0e5f330f9220398d88334e025a099ef57dd478ac169ac7d360467"
         },
-        "tails": {
-          "title": "The same quantity through tails",
-          "sha256": "9b89ad2403a3444312f1976ace48fa59d491093c176772a016b5cc3577a68d9a"
+        "examples": {
+          "title": "Examples and non-examples",
+          "sha256": "62af3f3454bf17bce40b472013a8ec39e5a5874c7a1e233b28192ec4d7b62d7a"
         },
-        "variants": {
-          "title": "Related quantities with different meanings",
-          "sha256": "f30a1ec1c2a9c1a67e3fabca21cfe0d9c0225dd39b201514ba6a58de387859c6"
+        "idea": {
+          "title": "Idea of the proofs",
+          "sha256": "7e7c47cc1e11d3f78163c4d3a2a309875ffbbec3efb963588a1a074269d9c85d"
+        },
+        "proof": {
+          "title": "Proofs",
+          "sha256": "69c0fb571a6da798f47ad1a6af736a3acd01311dd054f214bc03414abc5edae7"
         },
         "uses": {
-          "title": "Why susceptibility is a central interface",
-          "sha256": "e4372b1b9e1e3b649122db641a62249ece83e329945651ff2d8aae10009f0f52"
+          "title": "Consequences and applications",
+          "sha256": "e0dffb9789c85f5e6ceafee728e8cd0fc9982ad8baf85fc1e1dd3656d5b5b428"
+        },
+        "variants": {
+          "title": "Variants and generalisations",
+          "sha256": "1b926955f881c2d05465911781f3aee7be950a882767069c6a5ed5fd02959336"
+        },
+        "history": {
+          "title": "History and attribution",
+          "sha256": "8c6eef4065e07aa8e98ed898f16c5322aa9c94c8b5941cb92de288a3b822da8b"
+        },
+        "references": {
+          "title": "References",
+          "sha256": "5afdd4358f795a354a8f63832823e5987eb5723f0472ddd14e9709261b4b457c"
         }
+      },
+      "lead": {
+        "sha256": "e913f6a9671aaaf0e64a658dcde00e9f10b179f381bb95074ffa16658963729d"
       }
     },
     "subcritical-bound": {
