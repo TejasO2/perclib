@@ -17,6 +17,8 @@ map over an unordered pair of distinct blocks contains each crossing bond exactl
 
 * `hasDerivAt_expectation_partition`: the derivative is the expected sum of merger increments
   weighted by the total intensity derivative across each pair of blocks.
+* `partition_powerSum_derivative_eq_card_mul_moment`: agreement with the existing rooted
+  moment derivative for transitive intensities.
 -/
 
 @[expose] public section
@@ -67,12 +69,12 @@ theorem hasDerivAt_expectation_partition [Fintype V] [DecidableEq V]
         ∂law (intensityProfile (lam u) 1))
       (∫ ω,
         let G := openGraph ω
-        letI : Fintype G.ConnectedComponent := Fintype.ofFinite _
+        let : Fintype G.ConnectedComponent := Fintype.ofFinite _
         let blocks := Sym2.map G.connectedComponentMk
+        let mergeEdge := Sym2.map (fun C : G.ConnectedComponent => C.nonempty_supp.some)
         ∑ AB ∈ Finset.univ.filter (fun AB : Sym2 G.ConnectedComponent => ¬ AB.IsDiag),
           (∑ e ∈ Finset.univ.filter (fun e => blocks e = AB), w e) *
-            (f (openGraph (insert (Sym2.map (fun C : G.ConnectedComponent => Quot.out C) AB)
-              ω)).reachableSetoid - f G.reachableSetoid)
+            (f (openGraph (insert (mergeEdge AB) ω)).reachableSetoid - f G.reachableSetoid)
         ∂law (intensityProfile (lam t) 1)) t := by
   have h := hasDerivAt_integral_intensityProfile lam w t hlam
     (fun ω => f (openGraph ω).reachableSetoid)
@@ -81,21 +83,24 @@ theorem hasDerivAt_expectation_partition [Fintype V] [DecidableEq V]
   rw [← integral_finsetSum _ (fun _ _ => Integrable.of_finite)]
   apply integral_congr_ae
   filter_upwards with ω
-  dsimp only
   let G := openGraph ω
-  letI : Fintype G.ConnectedComponent := Fintype.ofFinite _
+  let : Fintype G.ConnectedComponent := Fintype.ofFinite _
   let blocks := Sym2.map G.connectedComponentMk
-  let mergeEdge := Sym2.map (fun C : G.ConnectedComponent => Quot.out C)
+  let mergeEdge := Sym2.map (fun C : G.ConnectedComponent => C.nonempty_supp.some)
   have hmerge (e : Sym2 V) :
       (openGraph (insert (mergeEdge (blocks e)) ω)).reachableSetoid =
         (openGraph (insert e ω)).reachableSetoid := by
     induction e using Sym2.ind with
     | _ a b =>
-      change (openGraph (insert s(Quot.out (G.connectedComponentMk a),
-        Quot.out (G.connectedComponentMk b)) ω)).reachableSetoid = _
+      have hcluster (v : V) :
+          cluster ω (G.connectedComponentMk v).nonempty_supp.some = cluster ω v :=
+        (cluster_eq_iff_conn ω _ _).2
+          (ConnectedComponent.exact ((ConnectedComponent.mem_supp_iff _ _).mp
+            (G.connectedComponentMk v).nonempty_supp.some_mem))
+      change (openGraph (insert s((G.connectedComponentMk a).nonempty_supp.some,
+        (G.connectedComponentMk b).nonempty_supp.some) ω)).reachableSetoid = _
       apply reachableSetoid_insert_eq_of_union_eq
-      congr 1 <;> apply (cluster_eq_iff_conn ω _ _).2 <;>
-        exact ConnectedComponent.exact (Quot.out_eq _)
+      simp only [hcluster]
   have hterm (e : Sym2 V) :
       (if e ∈ ω then 0 else f (openGraph (insert e ω)).reachableSetoid -
           f G.reachableSetoid) =
@@ -107,29 +112,35 @@ theorem hasDerivAt_expectation_partition [Fintype V] [DecidableEq V]
     | _ a b =>
       change (if s(a, b) ∈ ω then 0 else _) = if s(G.connectedComponentMk a,
         G.connectedComponentMk b).IsDiag then 0 else _
-      rw [Sym2.mk_isDiag_iff, ConnectedComponent.eq]
+      have hdiag : s(G.connectedComponentMk a, G.connectedComponentMk b).IsDiag ↔
+          ω ∈ conn a b := Sym2.mk_isDiag_iff.trans ConnectedComponent.eq
       by_cases hc : ω ∈ conn a b
-      · simp [show G.Reachable a b from hc, reachableSetoid_insert_eq_of_conn ω a b hc]
-      · have he : s(a, b) ∉ ω := fun he =>
-          hc (mem_conn_of_mem (fun hab => hc (hab ▸ SimpleGraph.Reachable.refl _)) he)
-        simp [he, show ¬ G.Reachable a b from hc]
-  simp_rw [hterm]
+      · simp only [G, ite_eq_left (hdiag.mpr hc), reachableSetoid_insert_eq_of_conn ω a b hc,
+          sub_self, ite_self]
+      · have hab : a ≠ b := by
+          rintro rfl
+          exact hc (SimpleGraph.Reachable.refl a)
+        have he : s(a, b) ∉ ω := fun he => hc (mem_conn_of_mem hab he)
+        rw [ite_eq_right he, ite_eq_right (fun h => hc (hdiag.mp h))]
+  trans ∑ e, w e * (if (blocks e).IsDiag then 0 else
+    f (openGraph (insert (mergeEdge (blocks e)) ω)).reachableSetoid - f G.reachableSetoid)
+  · exact Finset.sum_congr rfl (fun e _ => congrArg (w e * ·) (hterm e))
   rw [← Finset.sum_fiberwise Finset.univ blocks]
-  rw [Finset.sum_filter]
+  rw [Finset.sum_filter (fun AB : Sym2 G.ConnectedComponent => ¬ AB.IsDiag)]
   apply Finset.sum_congr rfl
   intro AB _
   simp only [Finset.sum_mul]
   have hfiber (e : Sym2 V) (he : e ∈ Finset.univ.filter (fun e => blocks e = AB)) :
       blocks e = AB := (Finset.mem_filter.1 he).2
   by_cases hAB : AB.IsDiag
-  · simp only [hAB, not_true_eq_false, if_false]
+  · simp only [hAB, not_true_eq_false, ite_false]
     apply Finset.sum_eq_zero
     intro e he
-    rw [hfiber e he, if_pos hAB, mul_zero]
-  · simp only [hAB, not_false_eq_true, if_true]
+    rw [hfiber e he, ite_eq_left hAB, mul_zero]
+  · simp only [hAB, not_false_eq_true, ite_true]
     apply Finset.sum_congr rfl
     intro e he
-    rw [hfiber e he, if_neg hAB]
+    rw [hfiber e he, ite_eq_right hAB]
 
 open Classical in
 /-- For transitive intensities, the partition functional summing the `(k + 1)`st powers of
