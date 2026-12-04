@@ -5,9 +5,10 @@ Authors: PercLib contributors
 -/
 module
 
-public import Mathlib.Analysis.Asymptotics.Basic
+public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Analysis.SumIntegralComparisons
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Pi.Interval
@@ -28,38 +29,55 @@ open scoped BigOperators
 
 namespace PercLib.Analysis
 
-/-- A pointwise upper bound outside a finite set transfers to finite sums when
-the sums of the nonnegative reference function tend to infinity. -/
-theorem isBigO_sum_of_cofinite {ι R : Type*} (l : Filter R) (s : R → Finset ι)
-    {a b : ι → ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a =O[cofinite] b)
-    (hdiv : Tendsto (fun r => ∑ x ∈ s r, b x) l atTop) :
-    (fun r => ∑ x ∈ s r, a x) =O[l] (fun r => ∑ x ∈ s r, b x) := by
+private theorem exists_sum_le_of_isBigO_cofinite {ι : Type*}
+    {a b : ι → ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a =O[cofinite] b) :
+    ∃ C > 0, ∃ D : ℝ, ∀ s : Finset ι, (∑ x ∈ s, a x) ≤ C * (∑ x ∈ s, b x) + D := by
   classical
   obtain ⟨C, hC, hbound⟩ := h.exists_pos
   have hev : ∀ᶠ x in cofinite, a x ≤ C * b x := hbound.bound.mono fun x hx => by
     simpa only [Real.norm_eq_abs, abs_of_nonneg (ha x), abs_of_nonneg (hb x)] using hx
   let bad := (eventually_cofinite.mp hev).toFinset
-  let D := ∑ x ∈ bad, a x
+  refine ⟨C, hC, ∑ x ∈ bad, a x, fun s => ?_⟩
   have hpoint (x : ι) : a x ≤ C * b x + if x ∈ bad then a x else 0 := by
     by_cases hx : x ∈ bad
     · simpa only [hx, ite_true, le_add_iff_nonneg_left] using mul_nonneg hC.le (hb x)
     · have hh : a x ≤ C * b x := by
         simpa [bad, Set.Finite.mem_toFinset] using hx
       simpa only [hx, ite_false, add_zero] using hh
+  calc
+    _ ≤ ∑ x ∈ s, (C * b x + if x ∈ bad then a x else 0) :=
+      sum_le_sum fun x _ => hpoint x
+    _ ≤ _ := by
+      rw [sum_add_distrib, ← mul_sum, ← sum_filter]
+      gcongr
+      exact sum_le_sum_of_subset_of_nonneg
+        (fun x hx => (mem_filter.mp hx).2) (fun x _ _ => ha x)
+
+/-- A cofinite upper bound transfers to sums when the reference sums diverge. -/
+theorem isBigO_sum_of_cofinite {ι R : Type*} (l : Filter R) (s : R → Finset ι)
+    {a b : ι → ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a =O[cofinite] b)
+    (hdiv : Tendsto (fun r => ∑ x ∈ s r, b x) l atTop) :
+    (fun r => ∑ x ∈ s r, a x) =O[l] (fun r => ∑ x ∈ s r, b x) := by
+  obtain ⟨C, _, D, hsum⟩ := exists_sum_le_of_isBigO_cofinite ha hb h
   apply IsBigO.of_bound (C + 1)
   filter_upwards [tendsto_atTop.mp hdiv D] with r hr
   have hA : 0 ≤ ∑ x ∈ s r, a x := sum_nonneg fun x _ => ha x
   have hB : 0 ≤ ∑ x ∈ s r, b x := sum_nonneg fun x _ => hb x
   rw [Real.norm_eq_abs, abs_of_nonneg hA, Real.norm_eq_abs, abs_of_nonneg hB]
   calc
-    _ ≤ ∑ x ∈ s r, (C * b x + if x ∈ bad then a x else 0) :=
-      sum_le_sum fun x _ => hpoint x
-    _ ≤ C * (∑ x ∈ s r, b x) + D := by
-      rw [sum_add_distrib, ← mul_sum, ← sum_filter]
-      gcongr
-      exact sum_le_sum_of_subset_of_nonneg
-        (fun x hx => (mem_filter.mp hx).2) (fun x _ _ => ha x)
+    _ ≤ _ := hsum (s r)
     _ ≤ _ := by rw [add_mul, one_mul]; linarith
+
+/-- Divergence of the sums transfers through a cofinite lower bound. -/
+theorem tendsto_sum_atTop_of_isBigO_cofinite {ι R : Type*} (l : Filter R)
+    (s : R → Finset ι) {a b : ι → ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (h : a =O[cofinite] b) (hdiv : Tendsto (fun r => ∑ x ∈ s r, a x) l atTop) :
+    Tendsto (fun r => ∑ x ∈ s r, b x) l atTop := by
+  obtain ⟨C, hC, D, hsum⟩ := exists_sum_le_of_isBigO_cofinite ha hb h
+  apply tendsto_atTop.mpr
+  intro M
+  filter_upwards [tendsto_atTop.mp hdiv (C * M + D)] with r hr
+  exact le_of_mul_le_mul_left (by linarith [hsum (s r)]) hC
 
 /-- The coordinate description of the integer points of a real box. -/
 theorem mem_lattice_box_iff {d : ℕ} {R : ℝ} {x : Fin d → ℤ} :
@@ -263,5 +281,75 @@ theorem le_sum_lattice_rpow_box {d : ℕ} (hd : 1 ≤ d) {α : ℝ} (hαd : α <
       ring
     _ ≤ ∑ x ∈ P, f x := sum_le_sum hb
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg hP (fun _ _ _ => by dsimp [f]; positivity)
+
+private theorem isTheta_latticePower_boxSum {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
+    (hα : 0 < α) (hαd : α < d) :
+    (fun R : ℝ => ∑ x ∈ Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋),
+      ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)) =Θ[atTop]
+      (fun R : ℝ => R ^ α) := by
+  let F (R : ℝ) :=
+    ∑ x ∈ Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋),
+      ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)
+  let U : ℝ := 2 * d * 3 ^ (d - 1) * max 1 α⁻¹
+  let L : ℝ := (Real.sqrt d) ^ (-(d : ℝ) + α) * (1 / 2) ^ α
+  have hL : 0 < L := by dsimp [L]; positivity
+  have hU : 0 ≤ U := by dsimp [U]; positivity
+  have hF (R : ℝ) : 0 ≤ F R := sum_nonneg fun _ _ => by positivity
+  have hbounds : ∀ᶠ R : ℝ in atTop, L * R ^ α ≤ F R ∧ F R ≤ U * R ^ α := by
+    filter_upwards [eventually_ge_atTop (2 : ℝ)] with R hR
+    let n := (⌊R⌋ : ℤ).toNat
+    have hcast : (n : ℤ) = ⌊R⌋ := Int.toNat_of_nonneg (Int.floor_nonneg.mpr (by linarith))
+    have hlo : R / 2 ≤ (n : ℝ) := by
+      have hfloor := Int.lt_floor_add_one R
+      have hn : (n : ℝ) = (⌊R⌋ : ℤ) := by exact_mod_cast hcast
+      linarith
+    have hup : (n : ℝ) ≤ R := by exact_mod_cast (hcast ▸ Int.floor_le R)
+    have hn : 1 ≤ n := by exact_mod_cast (show (1 : ℝ) ≤ n by linarith)
+    have hF' : F R = ∑ x ∈ Icc (fun _ : Fin d => -(n : ℤ)) (fun _ => (n : ℤ)),
+        ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α) := by simp only [F, hcast]
+    constructor
+    · rw [hF']
+      refine le_trans ?_ (le_sum_lattice_rpow_box hd hαd hn)
+      dsimp [L]
+      rw [mul_assoc, ← Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 1 / 2) (by linarith)]
+      exact mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow (by positivity) (by linarith) hα.le) (by positivity)
+    · rw [hF']
+      exact (sum_lattice_rpow_box_le hd hα hαd n).trans
+        (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) hup hα.le) hU)
+  refine ⟨IsBigO.of_bound U ?_, IsBigO.of_bound L⁻¹ ?_⟩
+  · filter_upwards [hbounds, eventually_ge_atTop (0 : ℝ)] with R h hR
+    simpa only [Real.norm_eq_abs, abs_of_nonneg (hF R),
+      abs_of_nonneg (Real.rpow_nonneg hR _)] using h.2
+  · filter_upwards [hbounds, eventually_ge_atTop (0 : ℝ)] with R h hR
+    rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hR _), Real.norm_eq_abs,
+      abs_of_nonneg (hF R), le_inv_mul_iff₀ hL]
+    exact h.1
+
+/-- A pointwise two-sided lattice power law gives the two-sided box-mass power law. -/
+theorem isTheta_boxSum_of_isTheta {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
+    (hα : 0 < α) (hαd : α < d) (a : (Fin d → ℤ) → ℝ) (ha : 0 ≤ a)
+    (h : a =Θ[cofinite] fun x => ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)) :
+    (fun R : ℝ => ∑ x ∈ Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋), a x) =Θ[atTop]
+      (fun R : ℝ => R ^ α) := by
+  let s (R : ℝ) := Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋)
+  let b (x : Fin d → ℤ) := ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)
+  have hb : 0 ≤ b := fun _ => by dsimp [b]; positivity
+  have hmodel := isTheta_latticePower_boxSum hd hα hαd
+  have hpower : Tendsto (fun R : ℝ => R ^ α) atTop atTop := Real.tendsto_rpow_atTop hα
+  have hbdiv : Tendsto (fun R => ∑ x ∈ s R, b x) atTop atTop := by
+    obtain ⟨C, hC, hbound⟩ := hmodel.2.exists_pos
+    apply tendsto_atTop.mpr
+    intro M
+    filter_upwards [hpower.eventually_ge_atTop (C * M), hbound.bound,
+      eventually_ge_atTop (0 : ℝ)] with R hR hc hp
+    have hnonneg : 0 ≤ ∑ x ∈ s R, b x := sum_nonneg fun x _ => hb x
+    rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hp _), Real.norm_eq_abs,
+      abs_of_nonneg hnonneg] at hc
+    exact le_of_mul_le_mul_left (hR.trans hc) hC
+  have hadiv := tendsto_sum_atTop_of_isBigO_cofinite atTop s hb ha h.2 hbdiv
+  exact (show (fun R => ∑ x ∈ s R, a x) =Θ[atTop] (fun R => ∑ x ∈ s R, b x) from
+    ⟨isBigO_sum_of_cofinite atTop s ha hb h.1 hbdiv,
+      isBigO_sum_of_cofinite atTop s hb ha h.2 hadiv⟩).trans hmodel
 
 end PercLib.Analysis
