@@ -281,4 +281,28 @@ theorem latticeFourierRadians_eq_cosine_tsum {u : (d → ℤ) → ℝ}
   rw [(ha.add hneg).tsum_mul_right, ha.tsum_add hneg, (Equiv.neg (d → ℤ)).tsum_eq a]
   ring
 
+/-- Convolution powers remain absolutely summable, and their transforms are ordinary powers. -/
+theorem latticeFourier_convolutionPow (hf : Summable fun x => ‖f x‖) (n : ℕ) :
+    (Summable fun x => ‖latticeConvolutionPow f n x‖) ∧
+      ∀ θ, latticeFourier (latticeConvolutionPow f n) θ = latticeFourier f θ ^ n := by
+  classical
+  induction n with
+  | zero =>
+      constructor
+      · apply summable_of_hasFiniteSupport
+        refine (Set.finite_singleton (0 : d → ℤ)).subset ?_
+        intro x hx
+        by_contra hn
+        exact hx (by simp [latticeConvolutionPow, fun hz : x = 0 => hn (Set.mem_singleton_iff.mpr hz)])
+      · intro θ
+        rw [pow_zero, latticeFourier, tsum_eq_single 0]
+        · simp [latticeConvolutionPow, mFourier_zero]
+        · intro x hx
+          simp [latticeConvolutionPow, hx]
+  | succ n ih =>
+      have h := latticeFourier_convolution ih.1 hf
+      refine ⟨h.1, fun θ => ?_⟩
+      change latticeFourier (fun x => ∑' y, latticeConvolutionPow f n y * f (x - y)) θ = _
+      rw [h.2 θ, ih.2 θ, pow_succ]
+
 end PercLib.Analysis
