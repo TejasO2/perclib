@@ -149,7 +149,7 @@ end SizeBias
 /-! ### The Laplace transform of the Gamma law -/
 
 /-- Every Gamma law is carried by `(0,∞)`. -/
-theorem ae_pos_gammaMeasure (a r : ℝ) : ∀ᵐ x ∂gammaMeasure a r, 0 < x := by
+theorem ae_pos_gammaMeasure (a r : ℝ) : ∀ᵐ x ∂gammaMeasure a r, 0 < x :=
   TauCeti.Probability.ae_pos_gammaMeasure a r
 
 /-- **The Laplace transform of the Gamma law.** `∫ e^{-tx} dΓ(a, r)(x) = (r / (r + t))^a` for
