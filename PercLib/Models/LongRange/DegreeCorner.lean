@@ -172,7 +172,7 @@ theorem edgeProb_zero {d : ℕ} {α : ℝ} {β : ℝ≥0} {r : ℝ} : edgeProb d
 profile of the cut-off model at the origin. -/
 theorem expDegree_eq_toReal_rowSum (d : ℕ) (α : ℝ) (β : ℝ≥0) (r : ℝ) :
     expDegree d α β r =
-      (rowSum (fun e => unitInterval.toENNReal (intensityProfile (cutoffKernel
+      (rowSum (fun e => unitInterval.toENNReal (intensityProfile (cutoffKernel (d := d)
         (ModelNorm.ofNorm (Fin d → ℝ)) (powerLawProfile 1 ((d : ℝ) + α)) r) β e)) 0).toReal := by
   classical
   rw [rowSum_toENNReal, ENNReal.tsum_toReal_eq (fun w => by split_ifs <;> simp)]
@@ -181,6 +181,7 @@ theorem expDegree_eq_toReal_rowSum (d : ℕ) (α : ℝ) (β : ℝ≥0) (r : ℝ)
   · subst h
     simp [edgeProb_zero]
   · simp [edgeProb, unitInterval.toNNReal]
+    rfl
 
 /-- Off the diagonal the open probability of `{0, z}` is `1 - exp (-(β (J_r (‖z‖))))`. -/
 theorem edgeProb_eq {d : ℕ} {α : ℝ} (hα : 0 < α) {β : ℝ≥0} {r : ℝ} {z : Fin d → ℤ}

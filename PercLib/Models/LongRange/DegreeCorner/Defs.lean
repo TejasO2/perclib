@@ -66,7 +66,8 @@ variable {d : ℕ}
 /-! ## The sup-norm box and the punctured box -/
 
 /-- The closed sup-norm box of radius `n` in `ℤ^d`, as a finset:
-`{z : ℤ^d : ‖z‖ ≤ n}`. For `n = 0` it is `{0}`; for `d = 0` it is the single point of `Fin 0 → ℤ`. -/
+`{z : ℤ^d : ‖z‖ ≤ n}`. For `n = 0` it is `{0}`; for `d = 0` it is the single point of `Fin 0 → ℤ`.
+-/
 def boxFinset (d n : ℕ) : Finset (Fin d → ℤ) :=
   Finset.Icc (fun _ : Fin d => -(n : ℤ)) (fun _ : Fin d => (n : ℤ))
 
@@ -79,17 +80,19 @@ def ballPt (d n : ℕ) : Finset (Fin d → ℤ) := (boxFinset d n).erase 0
 
 /-- The open probability of the pair `{0, z}` in the sup-norm power-law cut-off bond model on the
 infinite lattice `ℤ^d` at scale `r`: the intensity-profile value
-`1 - exp (-(β * J_r ‖z‖))` of Definition I.1.5, with `J_r` the cut-off power law. It is `0` at `z = 0` (the kernel vanishes on
-the diagonal, `edgeProb_zero`) and whenever `r < ‖z‖`. The kernel value is truncated at `0`
-(`toNNReal`), so the displayed formula is the value for `0 < α` (`edgeProb_eq`). -/
+`1 - exp (-(β * J_r ‖z‖))` of Definition I.1.5, with `J_r` the cut-off power law. It is
+`0` at `z = 0` (the kernel vanishes on the diagonal, `edgeProb_zero`) and whenever `r < ‖z‖`. The
+kernel value is truncated at `0` (`toNNReal`), so the displayed formula is the value for `0 < α`
+(`edgeProb_eq`).
+-/
 noncomputable def edgeProb (d : ℕ) (α : ℝ) (β : ℝ≥0) (r : ℝ) (z : Fin d → ℤ) : ℝ :=
   (intensityProfile (cutoffKernel (ModelNorm.ofNorm (Fin d → ℝ))
     (powerLawProfile 1 ((d : ℝ) + α)) r) β s(0, z) : ℝ)
 
 /-- The expected degree of a vertex of the sup-norm power-law cut-off bond model on `ℤ^d` at scale
-`r`: the sum over all `z : ℤ^d` of the open probability of the pair `{0, z}`. The vertex is the origin (by translation invariance
-every vertex has the same expected degree). Only finitely many terms are nonzero, so the `tsum`
-is never a junk value; it is the real form of the library row sum
+`r`: the sum over all `z : ℤ^d` of the open probability of the pair `{0, z}`. The vertex is the
+origin (by translation invariance every vertex has the same expected degree). Only finitely many
+terms are nonzero, so the `tsum` is never a junk value; it is the real form of the library row sum
 (`expDegree_eq_toReal_rowSum`). -/
 noncomputable def expDegree (d : ℕ) (α : ℝ) (β : ℝ≥0) (r : ℝ) : ℝ :=
   ∑' z : Fin d → ℤ, edgeProb d α β r z
@@ -97,8 +100,8 @@ noncomputable def expDegree (d : ℕ) (α : ℝ) (β : ℝ≥0) (r : ℝ) : ℝ 
 /-! ## The local model -/
 
 /-- The finite sum over the punctured closed box: the values of the expected degree on the
-interval `[n, n + 1)`, written out with the corner resolved into the difference `K ‖z‖ - K r`. It is defined for every
-`r`, but equals `expDegree d α β r` only for `r ∈ [n, n + 1)` and `0 < α`
+interval `[n, n + 1)`, written out with the corner resolved into the difference `K ‖z‖ - K r`. It is
+defined for every `r`, but equals `expDegree d α β r` only for `r ∈ [n, n + 1)` and `0 < α`
 (`expDegree_eq_sum_ballPt`); elsewhere its terms need not be probabilities. For `n = 0` it is
 `0` (`localDegree_zero`). -/
 noncomputable def localDegree (d : ℕ) (α : ℝ) (β : ℝ≥0) (n : ℕ) (r : ℝ) : ℝ :=

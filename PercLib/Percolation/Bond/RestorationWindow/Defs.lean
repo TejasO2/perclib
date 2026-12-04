@@ -43,7 +43,8 @@ variable {d : ℕ}
 open Classical in
 /-- The vertex mass of the root `l`-th monomial at the vertex `x`:
 `E_μ[1{x ∈ K_o} · |K_o| ^ l]` with `|K_o| = (cluster ω o).encard`, which is `⊤` on an infinite
-cluster (so the integrand is `⊤` there when `l ≥ 1`). For `l = 0` it is `μ {ω | x ∈ cluster ω o}`. -/
+cluster (so the integrand is `⊤` there when `l ≥ 1`). For `l = 0` it is `μ {ω | x ∈ cluster ω o}`.
+-/
 noncomputable def rootWeight (μ : Measure (Config (Fin d → ℤ))) (o : Fin d → ℤ) (l : ℕ)
     (x : Fin d → ℤ) : ℝ≥0∞ :=
   ∫⁻ ω, (if x ∈ cluster ω o then (1 : ℝ≥0∞) else 0) * ((cluster ω o).encard : ℝ≥0∞) ^ l ∂μ

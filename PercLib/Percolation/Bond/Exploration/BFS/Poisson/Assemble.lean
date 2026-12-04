@@ -89,14 +89,6 @@ theorem lintegral_bfs_epow_gen_le_rowBound [Countable V] (p : Sym2 V → unitInt
   rw [hQT]
   exact mul_le_mul' le_rfl (epow_mono t ht (encard_gen_le_encard_freshEdgeSet_inter hQT))
 
-/-- The committed `ExplorationEnvelope.UniformRowSum` (the repository's (R_m), in the same
-finite-partial-sum form) implies `UniformRowBound` for the edge index. -/
-theorem uniformRowBound_of_uniformRowSum {p : Sym2 V → unitInterval} {M : ℝ}
-    (h : PercLib.Probability.ExplorationEnvelope.UniformRowSum
-      (fun x y : V => (p (s(x, y)) : ℝ)) M) :
-    UniformRowBound p M :=
-  fun x t _ => h x t
-
 /-- **The one-step estimate with the committed envelope step as state weight.**  Instantiating
 `lintegral_bfs_epow_le_rowBound_pow` at `t = λ u` shows that the weight of a state with frontier
 `T` is exactly `envelopeStep m λ u ^ |T|`, i.e. the recursion `u_{n+1} = exp (m (λ u_n - 1))`
