@@ -6,6 +6,7 @@ Authors: PercLib contributors
 module
 
 public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Data.NNReal.Basic
 
 /-! # Subcritical analyticity
 
@@ -56,5 +57,20 @@ theorem norm_openEdgeWeight_le (z : ℂ) {j b : ℝ} (hj : 0 ≤ j) (hb : ‖z�
         (Real.exp_pos _).le
     _ = 1 - Real.exp (-(b * j)) := by
       rw [mul_sub, mul_one, ← Real.exp_add, neg_add_cancel, Real.exp_zero]
+
+/-- The comparison for a finite configuration costs only the sum of all edge intensities. -/
+theorem norm_finset_edgeWeight_prod_le {E : Type*} [DecidableEq E] (S A : Finset E)
+    (j : E → ℝ≥0) (z : ℂ) {b : ℝ} (hb : ‖z‖ ≤ b) :
+    ‖∏ e ∈ S, if e ∈ A then 1 - Complex.exp (-(z * (j e : ℂ)))
+      else Complex.exp (-(z * (j e : ℂ)))‖ ≤
+      Real.exp ((b - z.re) * ∑ e ∈ S, (j e : ℝ)) *
+        ∏ e ∈ S, if e ∈ A then 1 - Real.exp (-(b * (j e : ℝ)))
+          else Real.exp (-(b * (j e : ℝ))) := by
+  classical
+  rw [norm_prod, Finset.mul_sum, Real.exp_sum, ← Finset.prod_mul_distrib]
+  refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun e _ => ?_
+  by_cases he : e ∈ A
+  · simpa only [if_pos he] using norm_openEdgeWeight_le z (j e).coe_nonneg hb
+  · simpa only [if_neg he] using (norm_closedEdgeWeight z (j e) b).le
 
 end PercLib.Percolation.Bond
