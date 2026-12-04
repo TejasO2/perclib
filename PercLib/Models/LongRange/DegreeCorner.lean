@@ -79,12 +79,12 @@ variable {d : ℕ}
 
 /-! ## The sup-norm box, the punctured box and their cardinalities -/
 
-theorem mem_boxFinset {d n : ℕ} {z : Fin d → ℤ} :
+@[simp] theorem mem_boxFinset {d n : ℕ} {z : Fin d → ℤ} :
     z ∈ boxFinset d n ↔ ‖z‖ ≤ (n : ℝ) :=
   mem_Icc_iff_norm_le z n
 
 
-theorem mem_ballPt {d n : ℕ} {z : Fin d → ℤ} :
+@[simp] theorem mem_ballPt {d n : ℕ} {z : Fin d → ℤ} :
     z ∈ ballPt d n ↔ z ≠ 0 ∧ ‖z‖ ≤ (n : ℝ) := by
   rw [ballPt, Finset.mem_erase, mem_boxFinset, and_comm]
 
@@ -167,6 +167,20 @@ theorem ofNorm_intCast_comp_zero_sub {d : ℕ} (z : Fin d → ℤ) :
 /-- The diagonal term of the expected degree vanishes. -/
 theorem edgeProb_zero {d : ℕ} {α : ℝ} {β : ℝ≥0} {r : ℝ} : edgeProb d α β r 0 = 0 := by
   simp [edgeProb, coe_intensityProfile_eq, cutoffKernel_def]
+
+/-- The expected degree is the real form of the library row sum (D-2) of the open-probability
+profile of the cut-off model at the origin. -/
+theorem expDegree_eq_toReal_rowSum (d : ℕ) (α : ℝ) (β : ℝ≥0) (r : ℝ) :
+    expDegree d α β r =
+      (rowSum (fun e => unitInterval.toENNReal (intensityProfile (cutoffKernel
+        (ModelNorm.ofNorm (Fin d → ℝ)) (powerLawProfile 1 ((d : ℝ) + α)) r) β e)) 0).toReal := by
+  classical
+  rw [rowSum_toENNReal, ENNReal.tsum_toReal_eq (fun w => by split_ifs <;> simp)]
+  refine tsum_congr fun w => ?_
+  split_ifs with h
+  · subst h
+    simp [edgeProb_zero]
+  · simp [edgeProb, unitInterval.toNNReal]
 
 /-- Off the diagonal the open probability of `{0, z}` is `1 - exp (-(β (J_r (‖z‖))))`. -/
 theorem edgeProb_eq {d : ℕ} {α : ℝ} (hα : 0 < α) {β : ℝ≥0} {r : ℝ} {z : Fin d → ℤ}

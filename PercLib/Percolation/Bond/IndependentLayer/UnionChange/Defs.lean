@@ -6,8 +6,8 @@ Authors: PercLib contributors
 /-
 New proof-only results, derived here; no old-source code is copied.
 Mathematical reference: T. Hutchcroft, *Critical long-range percolation I*, arXiv:2508.18807v1,
-Definition I.1.5 (the change event used in the softened-edge coupling). The results below are
-measurability statements only; they assert no continuity or probability estimate.
+the change event used in the softened-edge coupling. This file contains definitions only; it
+asserts no continuity or probability estimate.
 -/
 module
 
@@ -20,6 +20,12 @@ The boundary event joins a vertex in the old cluster to a vertex outside it, alo
 the second configuration. The change event compares the root cluster after adding that second
 configuration. They concern arbitrary bond configurations and are exact, not finite-graph
 substitutes or approximate events.
+
+## Main definitions
+
+* `crossingPair o p`: `p.1` is in the `ω`-cluster of `o`, `p.2` is not, and `s(p.1, p.2)` is
+  open in `D`.
+* `unionChange o`: the cluster of `o` in `ω ∪ D` differs from that in `ω`.
 -/
 
 @[expose] public section

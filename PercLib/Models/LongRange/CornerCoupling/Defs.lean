@@ -31,29 +31,37 @@ namespace PercLib.Models.LongRange
 
 variable {d : ℕ}
 
-/-- The supremum-norm model norm on `ℤ^d`. -/
+/-- The supremum-norm model norm `‖·‖∞` on `ℝ^d`, i.e. `ModelNorm.ofNorm (Fin d → ℝ)`; lattice
+points enter through the cast `ℤ^d → ℝ^d` (see `supModelNorm_intCast_comp_sub`). -/
 noncomputable abbrev supModelNorm (d : ℕ) : PercLib.Analysis.ModelNorm (Fin d → ℝ) :=
   PercLib.Analysis.ModelNorm.ofNorm (Fin d → ℝ)
 
-/-- The length of a pair of lattice points under the supremum norm. -/
+/-- The sup-norm length `‖x - y‖∞` of the unordered pair `{x, y}` of lattice points. It is `0`
+on the diagonal `s(x, x)` and always a natural number (`exists_nat_edgeLen`). -/
 noncomputable def edgeLen (e : Sym2 (Fin d → ℤ)) : ℝ :=
   Sym2.lift ⟨fun x y => ‖x - y‖, fun x y => norm_sub_rev x y⟩ e
 
-/-- The edge set of the cut-off at integer scale `n`: pairs of distinct points of length at
-most `n`. At every scale `r ∈ [n, n+1)` the kernel is supported exactly on this set. -/
+/-- The edge set of the cut-off at integer scale `n`: pairs of distinct points of sup-norm
+length at most `n` (empty for `n = 0`). For every `r ∈ [n, n+1)` the support of the cut-off
+kernel `J_r` is contained in this set; edges of length exactly `n` carry `J_n = 0` at `r = n`,
+and equality of supports also needs `K` strictly decreasing. -/
 def scaleSupport (n : ℕ) : Set (Sym2 (Fin d → ℤ)) :=
   {e | 0 < edgeLen e ∧ edgeLen e ≤ (n : ℝ)}
 
 open Classical in
 /-- The **softening factor** of the cut-off at integer scale `n`: `1` off the scale-`n` support
-and the retention probability `exp (-(β (K n - K r)))` of a closed edge on it. -/
+and `exp (-(β (K n - K r)))` on it, the probability that an edge closed at scale `n` is still
+closed at scale `r`. No hypothesis on `r` or `K` is built in: the value is a probability only
+when `K r ≤ K n` (e.g. `K` antitone and `n ≤ r`), and the coupling lemmas assume
+`r ∈ [n, n+1)`. -/
 noncomputable def softenFactor (K : ℝ → ℝ) (β : ℝ≥0) (n : ℕ) (r : ℝ)
     (e : Sym2 (Fin d → ℤ)) : ℝ :=
   if e ∈ scaleSupport n then Real.exp (-(β : ℝ) * (K (n : ℝ) - K r)) else 1
 
 open Classical in
 /-- The **reopening profile**: a closed edge of the scale-`n` support is reopened
-independently with probability `ρ`. -/
+independently with probability `ρ`; edges off the support (including the diagonal) get `0`.
+The coupling uses `ρ = 1 - exp (-(β (K n - K r)))`. -/
 noncomputable def reopenProfile (n : ℕ) (ρ : unitInterval) :
     Sym2 (Fin d → ℤ) → unitInterval :=
   fun e => if e ∈ scaleSupport n then ρ else 0

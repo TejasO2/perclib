@@ -216,23 +216,4 @@ theorem lintegral_rpow_encard_cluster_le {V : Type*} [Countable V]
   exact hforall o
 
 
-/-! ### Interoperability with the diagonal-inclusive `RowSum` -/
-
-/-- `RowSum`-flavoured exponential moment (row sums including the diagonal). -/
-theorem lintegral_epow_encard_cluster_le_inv_mul_rowSum {p : Sym2 V → unitInterval} {m : ℝ}
-    (hrow : RowSum p m) (o : V) {lam : ℝ} (hlam : 1 ≤ lam) (hm : 0 < m) (hm1 : m ≤ 1)
-    (hcond : m * lam ≤ Real.exp (m - 1)) :
-    ∫⁻ ω, epow (ENNReal.ofReal lam) ((cluster ω o).encard) ∂(prodBernoulli p)
-      ≤ ENNReal.ofReal (1 / m) :=
-  lintegral_epow_encard_cluster_le_inv_mul (uniformRowBound_of_rowSum hrow) o hlam hm hm1 hcond
-
-/-- `RowSum`-flavoured natural moments (row sums including the diagonal). -/
-theorem lintegral_pow_encard_cluster_le_inv_mul_rowSum {p : Sym2 V → unitInterval} {m : ℝ}
-    (hrow : RowSum p m) (o : V) {lam : ℝ} (hlam : 1 < lam) (hm : 0 < m) (hm1 : m ≤ 1)
-    (hcond : m * lam ≤ Real.exp (m - 1)) (k : ℕ) :
-    ∫⁻ ω, ENNReal.ofReal (((cluster ω o).encard.toNat : ℝ) ^ k) ∂(prodBernoulli p)
-      ≤ ENNReal.ofReal ((1 / m) * ((k.factorial : ℝ) / (Real.log lam) ^ k)) :=
-  lintegral_pow_encard_cluster_le_inv_mul (uniformRowBound_of_rowSum hrow) o hlam hm hm1 hcond k
-
-
 end PercLib.Percolation.Bond.Exploration.BFS

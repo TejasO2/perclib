@@ -104,7 +104,7 @@ theorem gen_moment_induction {p : Sym2 V → unitInterval} {m : ℝ} (hrow : Uni
 V)
     {lam : ℝ} (hlam : 1 ≤ lam) :
     ∀ n k, ∀ G : Config V → ℝ≥0∞, IsHistFun o k G →
-      ∫⁻ ω, G ω * epow (ENNReal.ofReal lam) (N o k n ω) ∂(prodBernoulli p)
+      ∫⁻ ω, G ω * epow (ENNReal.ofReal lam) (genCardSum o k n ω) ∂(prodBernoulli p)
         ≤ ∫⁻ ω, G ω * epow (ENNReal.ofReal (envelope m lam n)) ((A ω o k).encard)
             ∂(prodBernoulli p) := by
   have hm : 0 ≤ m := by
@@ -119,8 +119,8 @@ V)
   induction n with
   | zero =>
       intro k G _
-      have h1 : ∀ ω : Config V, epow (ENNReal.ofReal lam) (N o k 0 ω) = 1 :=
-        fun ω => by rw [N_zero, epow_zero]
+      have h1 : ∀ ω : Config V, epow (ENNReal.ofReal lam) (genCardSum o k 0 ω) = 1 :=
+        fun ω => by rw [genCardSum_zero, epow_zero]
       have h2 : ∀ ω : Config V,
           epow (ENNReal.ofReal (envelope m lam 0)) ((A ω o k).encard) = 1 := by
         intro ω
@@ -139,22 +139,22 @@ V)
       have hGm : Measurable G := hG.measurable
       -- the induction hypothesis at step `k+1`, applied to `G · λ^{|G_k|}`
       have hstep : ∫⁻ ω, (G ω * epow (ENNReal.ofReal lam) ((gen ω o k).encard))
-            * epow (ENNReal.ofReal lam) (N o (k + 1) n ω) ∂(prodBernoulli p)
+            * epow (ENNReal.ofReal lam) (genCardSum o (k + 1) n ω) ∂(prodBernoulli p)
           ≤ ∫⁻ ω, (G ω * epow (ENNReal.ofReal lam) ((gen ω o k).encard))
             * epow (ENNReal.ofReal u) ((A ω o (k + 1)).encard) ∂(prodBernoulli p) :=
         ih (k + 1) _
           (hG.succ.mul (isHistFun_epow_encard_A o (k + 1) (ENNReal.ofReal lam)))
-      calc ∫⁻ ω, G ω * epow (ENNReal.ofReal lam) (N o k (n + 1) ω) ∂(prodBernoulli p)
+      calc ∫⁻ ω, G ω * epow (ENNReal.ofReal lam) (genCardSum o k (n + 1) ω) ∂(prodBernoulli p)
           = ∫⁻ ω, G ω * epow (ENNReal.ofReal lam)
-              ((gen ω o k).encard + N o (k + 1) n ω) ∂(prodBernoulli p) := by
+              ((gen ω o k).encard + genCardSum o (k + 1) n ω) ∂(prodBernoulli p) := by
             refine lintegral_congr (fun ω => ?_)
-            rw [N_succ]
+            rw [genCardSum_succ]
         _ ≤ ∫⁻ ω, G ω * (epow (ENNReal.ofReal lam) ((gen ω o k).encard)
-              * epow (ENNReal.ofReal lam) (N o (k + 1) n ω)) ∂(prodBernoulli p) := by
+              * epow (ENNReal.ofReal lam) (genCardSum o (k + 1) n ω)) ∂(prodBernoulli p) := by
             refine lintegral_mono (fun ω => ?_)
             exact mul_le_mul' le_rfl (epow_add_le hL1 hL0 hLtop _ _)
         _ = ∫⁻ ω, (G ω * epow (ENNReal.ofReal lam) ((gen ω o k).encard))
-              * epow (ENNReal.ofReal lam) (N o (k + 1) n ω) ∂(prodBernoulli p) := by
+              * epow (ENNReal.ofReal lam) (genCardSum o (k + 1) n ω) ∂(prodBernoulli p) := by
             refine lintegral_congr (fun ω => ?_)
             ring
         _ ≤ ∫⁻ ω, (G ω * epow (ENNReal.ofReal lam) ((gen ω o k).encard))

@@ -40,7 +40,8 @@ variable {V : Type*} [Countable V]
 
 /-! ### Measurability of the remaining-generation count -/
 
-theorem measurable_N (o : V) (k n : ℕ) : Measurable fun ω : Config V => N o k n ω := by
+theorem measurable_genCardSum (o : V) (k n : ℕ) :
+    Measurable fun ω : Config V => genCardSum o k n ω := by
   refine Finset.measurable_sum _ (fun j _ => ?_)
   exact measurable_encard_A o (k + j + 1)
 
@@ -75,21 +76,21 @@ theorem lintegral_epow_horizon_le {p : Sym2 V → unitInterval} {m : ℝ} (hrow 
       ∂(prodBernoulli p) = ENNReal.ofReal (envelope m lam n) := by
     rw [lintegral_const, measure_univ, mul_one]
   rw [hconst] at hind
-  have hmeas : Measurable fun ω : Config V => epow (ENNReal.ofReal lam) (N o 0 n ω) :=
-    (measurable_epow _).comp (measurable_N o 0 n)
+  have hmeas : Measurable fun ω : Config V => epow (ENNReal.ofReal lam) (genCardSum o 0 n ω) :=
+    (measurable_epow _).comp (measurable_genCardSum o 0 n)
   calc ∫⁻ ω, epow (ENNReal.ofReal lam) ((horizon ω o n).encard) ∂(prodBernoulli p)
-      = ∫⁻ ω, epow (ENNReal.ofReal lam) (1 + N o 0 n ω) ∂(prodBernoulli p) := by
+      = ∫⁻ ω, epow (ENNReal.ofReal lam) (1 + genCardSum o 0 n ω) ∂(prodBernoulli p) := by
         refine lintegral_congr (fun ω => ?_)
-        rw [encard_horizon_eq_one_add_N]
+        rw [encard_horizon_eq_one_add_genCardSum]
     _ ≤ ∫⁻ ω, epow (ENNReal.ofReal lam) (1 : ℕ∞)
-          * epow (ENNReal.ofReal lam) (N o 0 n ω) ∂(prodBernoulli p) := by
+          * epow (ENNReal.ofReal lam) (genCardSum o 0 n ω) ∂(prodBernoulli p) := by
         refine lintegral_mono (fun ω => ?_)
-        exact epow_add_le hL1 hL0 hLtop 1 (N o 0 n ω)
-    _ = ∫⁻ ω, ENNReal.ofReal lam * epow (ENNReal.ofReal lam) (N o 0 n ω)
+        exact epow_add_le hL1 hL0 hLtop 1 (genCardSum o 0 n ω)
+    _ = ∫⁻ ω, ENNReal.ofReal lam * epow (ENNReal.ofReal lam) (genCardSum o 0 n ω)
           ∂(prodBernoulli p) := by
         rw [epow_one hL1]
     _ = ENNReal.ofReal lam
-          * ∫⁻ ω, epow (ENNReal.ofReal lam) (N o 0 n ω) ∂(prodBernoulli p) :=
+          * ∫⁻ ω, epow (ENNReal.ofReal lam) (genCardSum o 0 n ω) ∂(prodBernoulli p) :=
         lintegral_const_mul _ hmeas
     _ ≤ ENNReal.ofReal lam * ENNReal.ofReal (envelope m lam n) := mul_le_mul' le_rfl hind
     _ = ENNReal.ofReal (lam * envelope m lam n) := (ENNReal.ofReal_mul hlam0).symm

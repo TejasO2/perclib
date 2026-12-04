@@ -44,7 +44,8 @@ namespace PercLib.Models.LongRange.CornerMoment
 variable {d : ℕ}
 
 /-- The real change-probability factor of the softened union coupling: the number `(2n+1)^d` of
-lattice points of the sup-norm ball of radius `n` times the real susceptibility at scale `n`. -/
+lattice points of the sup-norm ball of radius `n` times the real susceptibility at cutoff scale
+`(n : ℝ)`. If the susceptibility is infinite the value is `0` (`ENNReal.toReal ⊤ = 0`). -/
 noncomputable def chiFactor (β : ℝ≥0) (K : ℝ → ℝ) (n : ℕ) (o : Fin d → ℤ) : ℝ :=
   (((2 * n + 1) ^ d : ℕ) : ℝ) *
     (chi (intensityProfile (cutoffKernel (supModelNorm d).toSeminorm K (n : ℝ)) β) o).toReal

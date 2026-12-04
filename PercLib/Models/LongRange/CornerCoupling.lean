@@ -39,8 +39,13 @@ namespace PercLib.Models.LongRange
 
 variable {d : ℕ}
 
-theorem edgeLen_mk (x y : Fin d → ℤ) : edgeLen (s(x, y)) = ‖x - y‖ :=
+@[simp] theorem edgeLen_mk (x y : Fin d → ℤ) : edgeLen (s(x, y)) = ‖x - y‖ :=
   Sym2.lift_mk _ x y
+
+/-- The cut-off kernel's norm of a lattice difference is the edge length. -/
+theorem supModelNorm_intCast_comp_sub (x y : Fin d → ℤ) :
+    (supModelNorm d) (Int.cast ∘ (x - y)) = edgeLen s(x, y) := by
+  simp only [PercLib.Analysis.ModelNorm.coe_ofNorm, norm_intCast_comp, edgeLen_mk]
 
 theorem exists_nat_edgeLen (e : Sym2 (Fin d → ℤ)) : ∃ m : ℕ, edgeLen e = m := by
   induction e using Sym2.ind with
@@ -81,6 +86,15 @@ theorem reopenProfile_of_mem {n : ℕ} {ρ : unitInterval} {e : Sym2 (Fin d → 
 theorem reopenProfile_of_notMem {n : ℕ} {ρ : unitInterval} {e : Sym2 (Fin d → ℤ)}
     (h : e ∉ scaleSupport n) : reopenProfile n ρ e = 0 := by
   simp [reopenProfile, h]
+
+theorem softenFactor_of_mem {K : ℝ → ℝ} {β : ℝ≥0} {n : ℕ} {r : ℝ} {e : Sym2 (Fin d → ℤ)}
+    (h : e ∈ scaleSupport n) :
+    softenFactor K β n r e = Real.exp (-(β : ℝ) * (K (n : ℝ) - K r)) := by
+  simp [softenFactor, h]
+
+theorem softenFactor_of_notMem {K : ℝ → ℝ} {β : ℝ≥0} {n : ℕ} {r : ℝ} {e : Sym2 (Fin d → ℤ)}
+    (h : e ∉ scaleSupport n) : softenFactor K β n r e = 1 := by
+  simp [softenFactor, h]
 
 /-- **The uniform-softening identity of the cut-off intensities.** For an integer scale `n` and
 any `r ≥ n`, the open probability of the pair `{x, y}` at scale `r` is obtained from its open

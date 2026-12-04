@@ -43,6 +43,25 @@ as the moment itself is right-continuous at `n`.
 
 /-! ### Bridge lemmas: the named definitions are the landed raw expressions -/
 
+/-- The strict selector is mathlib's indicator of `Set.Iio r`. -/
+theorem kernelSelStrict_eq_indicator (r : ℝ) : kernelSelStrict r = (Set.Iio r).indicator 1 := by
+  funext s; simp [kernelSelStrict, Set.indicator_apply]
+
+/-- The closed selector is mathlib's indicator of `Set.Iic n`. -/
+theorem kernelSelClosed_eq_indicator (n : ℝ) : kernelSelClosed n = (Set.Iic n).indicator 1 := by
+  funext s; simp [kernelSelClosed, Set.indicator_apply]
+
+/-- `CapFlux.plWeight` is the strict-selector pivotal weight. -/
+theorem plWeight_eq_pivotalWeight {d : ℕ} (α : ℝ) (β : ℝ≥0) (r : ℝ) (e : Sym2 (Fin d → ℤ)) :
+    CapFlux.plWeight α β r e = pivotalWeight d α β (kernelSelStrict r) r e := rfl
+
+/-- The pivotal defect is the integral of the uncapped increment `CapFlux.capIncLim`. -/
+theorem pivotalDefect_eq_integral_capIncLim {d : ℕ} (α : ℝ) (β : ℝ≥0) (p : ℕ) (r : ℝ)
+    (e : Sym2 (Fin d → ℤ)) :
+    pivotalDefect d α β p r e = ∫ ω, CapFlux.capIncLim 0 e p ω
+      ∂(law (intensityProfile (cutoffKernel (normSeminorm ℝ (Fin d → ℝ))
+        (powerLawProfile 1 ((d : ℝ) + α)) r) β)) := rfl
+
 theorem fluxOpen_eq_raw {d : ℕ} (α : ℝ) {β : ℝ≥0} (p : ℕ) (r : ℝ) :
     fluxOpen d α β p r = ∑' e : Sym2 (Fin d → ℤ),
         (radialKernel (normSeminorm ℝ (Fin d → ℝ)) (fun s => if s < r then 1 else 0) e : ℝ) *

@@ -66,7 +66,7 @@ The two ingredients are, in order,
 * `rpow_le_mul_rpow_of_one_lt`, `lintegral_rpow_le_mul_lintegral_rpow`: the scalar and integrated
   real-power transfers;
 * `lintegral_rpow_encard_cluster_le_of_epow`, `..._le_of_epow_toNat`, `..._le_inv_mul`,
-  `..._le_zero`, `..._le_inv_mul_rowSum`, `exists_lam_forall_lintegral_rpow_encard_cluster_le`:
+  `..._le_zero`, `exists_lam_forall_lintegral_rpow_encard_cluster_le`:
   explicit moment bounds from an exponential cluster moment, uniformly in the root;
 * `lintegral_rpow_encard_cluster_ne_top`, `forall_lintegral_rpow_encard_cluster_ne_top`: every
   real moment of order `q ≥ 0` is finite;
@@ -297,16 +297,6 @@ theorem lintegral_rpow_encard_cluster_le_of_epow_toNat {p : Sym2 V → unitInter
     conv_lhs => rw [← ENat.natCast_toNat hω]
     rw [epow_ofReal_pow hlam.le, Real.rpow_natCast]
   exact lintegral_rpow_encard_cluster_le_of_epow o hlam hint hq
-
-/-- `RowSum`-flavoured real moments (row sums including the diagonal), the `ℝ`-exponent
-counterpart of `lintegral_pow_encard_cluster_le_inv_mul_rowSum`. -/
-theorem lintegral_rpow_encard_cluster_le_inv_mul_rowSum {p : Sym2 V → unitInterval} {m : ℝ}
-    (hrow : RowSum p m) (o : V) {lam : ℝ} (hlam : 1 < lam) (hm : 0 < m) (hm1 : m ≤ 1)
-    (hcond : m * lam ≤ Real.exp (m - 1)) {q : ℝ} (hq : 0 ≤ q) :
-    ∫⁻ ω, ((cluster ω o).encard : ℝ≥0∞) ^ q ∂(prodBernoulli p)
-      ≤ ENNReal.ofReal ((q / (Real.exp 1 * Real.log lam)) ^ q * (1 / m)) :=
-  lintegral_rpow_encard_cluster_le_of_epow o hlam
-    (lintegral_epow_encard_cluster_le_inv_mul_rowSum hrow o hlam.le hm hm1 hcond) hq
 
 /-- **One admissible `λ` bounds every real moment at every root.**  The real-exponent
 counterpart of `exists_lam_forall_lintegral_pow_encard_cluster_le`, with the same single `λ` for
