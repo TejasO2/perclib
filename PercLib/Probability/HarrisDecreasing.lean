@@ -191,14 +191,12 @@ theorem lintegral_mul_eq_lintegral_measure_inter (μ : Measure Ω) [SFinite μ]
       (hf.comp measurable_fst)).inter
       (measurableSet_lt (ENNReal.measurable_ofReal.comp (measurable_snd.comp measurable_snd))
         (hg.comp measurable_fst))
-  have h1 := Measure.prod_apply (μ := μ) (ν := ν.prod ν) hE
-  have h2 := Measure.prod_apply_symm (μ := μ) (ν := ν.prod ν) hE
-  refine Eq.trans ?_ (h1.symm.trans h2)
-  refine lintegral_congr fun ω => ?_
-  have : Prod.mk ω ⁻¹' {x : Ω × (ℝ × ℝ) |
-      ENNReal.ofReal x.2.1 < f x.1 ∧ ENNReal.ofReal x.2.2 < g x.1} =
-      {t : ℝ | ENNReal.ofReal t < f ω} ×ˢ {t : ℝ | ENNReal.ofReal t < g ω} := rfl
-  rw [this, Measure.prod_prod, volume_Ioi_setOf_ofReal_lt, volume_Ioi_setOf_ofReal_lt]
+  have hm : Measurable fun z : ℝ × ℝ =>
+      μ ({ω | ENNReal.ofReal z.1 < f ω} ∩ {ω | ENNReal.ofReal z.2 < g ω}) :=
+    measurable_measure_prodMk_right hE
+  rw [lintegral_prod _ (hm.aemeasurable (μ := ν.prod ν))]
+  simpa only [mul_comm (g _), Set.inter_comm] using
+    TauCeti.lintegral_mul_eq_lintegral_lintegral_measure_inter μ hg.aemeasurable hf.aemeasurable
 
 /-- **Layer cake for a product of integrals.** -/
 theorem lintegral_mul_lintegral_eq_lintegral_measure_mul (μ : Measure Ω) [SFinite μ]
