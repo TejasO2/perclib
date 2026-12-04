@@ -108,15 +108,10 @@ theorem latticeFourierRadians_add_period (k : d → ℝ) (m : d → ℤ) :
   rw [← mul_one (m i : ℝ), ← zsmul_eq_mul, AddCircle.coe_zsmul,
     AddCircle.coe_period, smul_zero, add_zero]
 
-theorem latticeFourierRadians_eq_tsum (k : d → ℝ) :
-    latticeFourierRadians f k =
-      ∑' x, f x * Complex.exp (Complex.I * ∑ i, (k i : ℂ) * (x i : ℂ)) := by
+theorem mFourier_radians (x : d → ℤ) (k : d → ℝ) :
+    mFourier x (fun i => ((k i / (2 * Real.pi) : ℝ) : UnitAddCircle)) =
+      Complex.exp (Complex.I * ∑ i, (k i : ℂ) * (x i : ℂ)) := by
   classical
-  unfold latticeFourierRadians latticeFourier
-  congr 1
-  funext x
-  simp only [smul_eq_mul]
-  congr 1
   simp only [mFourier, ContinuousMap.coe_mk, fourier_coe_apply, Complex.ofReal_one, div_one,
     ← Complex.exp_sum, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_ofNat]
   congr 1
@@ -124,6 +119,12 @@ theorem latticeFourierRadians_eq_tsum (k : d → ℝ) :
   refine Finset.sum_congr rfl fun i _ => ?_
   have hp : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   field_simp <;> ring
+
+
+theorem latticeFourierRadians_eq_tsum (k : d → ℝ) :
+    latticeFourierRadians f k =
+      ∑' x, f x * Complex.exp (Complex.I * ∑ i, (k i : ℂ) * (x i : ℂ)) := by
+  simp only [latticeFourierRadians, latticeFourier, smul_eq_mul, mFourier_radians]
 
 /-- Integrating a function of the radian coordinates over the dual torus is normalized
 Lebesgue integration over the box of side length `2π`. -/
@@ -160,5 +161,19 @@ theorem integral_torus_eq_radian_box (F : UnitAddTorus d → ℂ) :
     _ = _ := by
       rw [hS, setIntegral_congr_set (Measure.pi_Ioc_ae_eq_pi_Icc (μ := fun _ : d => volume))]
       rfl
+
+theorem latticeFourierRadians_inversion (hf : Summable fun x => ‖f x‖) (x : d → ℤ) :
+    f x = ((2 * Real.pi) ^ Fintype.card d)⁻¹ •
+      ∫ k in Set.pi Set.univ (fun _ => Set.Icc (-Real.pi) Real.pi),
+        latticeFourierRadians f k * Complex.exp (-Complex.I * ∑ i, (k i : ℂ) * (x i : ℂ)) := by
+  rw [← mFourierCoeff_latticeFourier hf x]
+  unfold mFourierCoeff
+  rw [integral_torus_eq_radian_box]
+  congr 1
+  apply integral_congr_ae
+  filter_upwards with k
+  change mFourier (-x) _ * latticeFourierRadians f k = _
+  rw [mul_comm, mFourier_radians]
+  simp only [Pi.neg_apply, Int.cast_neg, mul_neg, Finset.sum_neg_distrib, mul_neg, neg_mul]
 
 end PercLib.Analysis
