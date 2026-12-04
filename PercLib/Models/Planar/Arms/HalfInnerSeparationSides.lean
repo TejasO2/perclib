@@ -6,8 +6,8 @@ Authors: PercLib contributors
 /-
 New proofs, written on 2026-12-04. No upstream proof is copied.
 Mathematical reference: P. Nolin, Near-critical percolation in two dimensions, Electron. J.
-Probab. 13 (2008), paper no. 55, Section 4.3, Theorem 11 (separation at the internal extremities
-of the arms), and Section 4.6 (the half-plane versions).
+Probab. 13 (2008), paper no. 55, Section 4.4, proof of Theorem 11 (separation at the internal
+extremities of the arms), and Section 4.6 (the half-plane versions).
 -/
 module
 
