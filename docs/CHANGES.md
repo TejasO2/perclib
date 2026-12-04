@@ -54,9 +54,8 @@ names, `Nat.strong_induction_on`'s case is named `ind`, `Matrix.mul_apply` and
 (or bridged) in separate pull requests; see `tasks/open/tau-ceti-ports.md`. Tagged
 declarations are never changed or deleted: they are deprecated with a bridge lemma instead.
 
-**When this reaches `main`.** This change merges to `main` no earlier than 2026-12-08 00:00 UTC
-(announced 2026-12-04, plus three full days). Open pull requests will be brought onto the new
-pin by the maintainers; contributors need not rebase them for this change.
+**When this reached `main`.** This change reached `main` on 2026-12-04. Open pull requests will
+be brought onto the new pin by the maintainers; contributors need not rebase them for this change.
 
 **What to do with a local branch.** After merging `main`, run `lake exe cache get` (it
 downloads Mathlib's build for the new pin; do not build Mathlib from source), then
