@@ -19,6 +19,8 @@ map over an unordered pair of distinct blocks contains each crossing bond exactl
   weighted by the total intensity derivative across each pair of blocks.
 * `partition_powerSum_derivative_eq_card_mul_moment`: agreement with the existing rooted
   moment derivative for transitive intensities.
+* `partition_powerSum_mergerSum_eq_card_mul_moment`: the merger formula for that functional
+  equals the number of vertices times the rooted moment derivative.
 -/
 
 @[expose] public section
@@ -181,5 +183,31 @@ theorem partition_powerSum_derivative_eq_card_mul_moment [Fintype V] [DecidableE
   have hm := hasDerivAt_moment_of_transitive lam w t hlam hT o k
   rw [hm.deriv]
   exact hD.unique (hm.const_mul _)
+
+open Classical in
+/-- The merger formula of `hasDerivAt_expectation_partition`, applied to the partition
+functional summing the `(k + 1)`st powers of block sizes, agrees with the rooted moment
+derivative of order `k` times the number of vertices, for transitive intensities. -/
+theorem partition_powerSum_mergerSum_eq_card_mul_moment [Fintype V] [DecidableEq V]
+    (lam : ℝ → Sym2 V → ℝ≥0) (w : Sym2 V → ℝ) (t : ℝ)
+    (hlam : ∀ e, HasDerivAt (fun u => (lam u e : ℝ)) (w e) t)
+    (hT : ∀ x y : V, ∃ σ : V ≃ V, σ x = y ∧ ∀ u e, lam u (Sym2.map σ e) = lam u e)
+    (o : V) (k : ℕ) :
+    (∫ ω,
+        let G := openGraph ω
+        let : Fintype G.ConnectedComponent := Fintype.ofFinite _
+        let blocks := Sym2.map G.connectedComponentMk
+        let mergeEdge := Sym2.map (fun C : G.ConnectedComponent => C.nonempty_supp.some)
+        ∑ AB ∈ Finset.univ.filter (fun AB : Sym2 G.ConnectedComponent => ¬ AB.IsDiag),
+          (∑ e ∈ Finset.univ.filter (fun e => blocks e = AB), w e) *
+            ((∑ v : V, (({x | (openGraph (insert (mergeEdge AB) ω)).reachableSetoid v x} :
+                Set V).ncard : ℝ) ^ k) -
+              ∑ v : V, (({x | G.reachableSetoid v x} : Set V).ncard : ℝ) ^ k)
+        ∂law (intensityProfile (lam t) 1)) =
+      Fintype.card V * deriv
+        (fun u => ∫ ω, ((cluster ω o).ncard : ℝ) ^ k ∂law (intensityProfile (lam u) 1)) t :=
+  partition_powerSum_derivative_eq_card_mul_moment lam w t hlam hT o k
+    (hasDerivAt_expectation_partition lam w t hlam
+      (fun π => ∑ v : V, (({x | π v x} : Set V).ncard : ℝ) ^ k))
 
 end PercLib.Percolation.Bond
