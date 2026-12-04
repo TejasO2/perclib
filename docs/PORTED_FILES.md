@@ -113,6 +113,43 @@ interface, no code copied.
 
 All perclib paths in this section are relative to `PercLib/`.
 
+### Bounded high-temperature migration supplement — 22 November 2026
+
+These two files come from the later local source branch
+`work/yujinhkim-critical-lrp-orchestration`. Their headers give the complete revision and
+Apache-2.0 credit. This supplement records the new tail/intensity landing; it does not re-audit
+or renumber the 21 November tables above.
+
+| perclib file | Source path (repository root) | Source revision | Taken | Header credit |
+|---|---|---|---|---|
+| `Percolation/Bond/HighTemperatureTail.lean` | `PercLib/CriticalLRP/HighTemperatureTail.lean` | `7802b33d22f7516ab155005e8526d0b4264ad855` | code | complete |
+| `Percolation/Bond/Exploration/BFS/IntensityMoments.lean` | `PercLib/CriticalLRP/IntensityMoments.lean` | `95248147f2fcfeb9c2666c706089d86ee17887a6` | code | complete |
+| `Percolation/Bond/PowerLawHighTemp/Tail.lean` | `PercLib/CriticalLRP/PowerLawHighTemp/Tail.lean` (`4a8819bfb7779ac3ff9bf079a8f8edc0a6b19536`), `PercLib/CriticalLRP/PowerLawHighTemp/Moments.lean` (`7802b33d22f7516ab155005e8526d0b4264ad855`), and the row-sum section of `PercLib/CriticalLRP/PowerLawHighTemp.lean` (`6953cfc748205d5589dd0ed17f79afff0d44b2d7`) | See the three file-specific revisions in the preceding column | code | complete |
+
+### High-temperature transport supplement — 23 November 2026
+
+These new files continue the bounded high-temperature migration; the earlier tables retain their
+stated revision scopes. They carry complete source and Apache-2.0 credit in their own headers.
+
+| perclib file | Source path (repository root) | Source revision | Taken | Header credit |
+|---|---|---|---|---|
+| `Percolation/Bond/MomentTransport.lean` | `PercLib/CriticalLRP/MomentMonotonicity/MomentTransfer.lean` | `be191774d09f8bcded687f6950b5ab667972eb3d` | code | complete |
+| `Percolation/Bond/PowerLawHighTemp/Threshold.lean` | `PercLib/CriticalLRP/PowerLawHighTemp.lean` (susceptibility and critical-intensity sections) | `6953cfc748205d5589dd0ed17f79afff0d44b2d7` | code | complete |
+| `Models/LongRange/CutoffDominatedHighTemp.lean` | `PercLib/CriticalLRP/CutoffDominated.lean` (same-parameter cutoff-domination consequences) | `58b6fe64fc3994d6bf3f9c2b6f673e99d093f44f` | code | complete |
+### Cutoff derivative and mass-transport integration — 23 November 2026
+
+These modules come from the verified `work/yujin-cutoff-moment-prereqs` branch at `80ee07ad`.
+`CutoffCorner.lean` additionally adapts the older `critical-lrp-1` sources recorded in its header.
+`MassTransportI41.lean` and `TruncatedMoments.lean` are newly written canonical proofs, not copies
+of the `CriticalLRP` source tree. They are listed here so this parallel-source provenance is explicit.
+
+| perclib file | Provenance in the current integration | Header credit |
+|---|---|---|
+| `Models/LongRange/CutoffCorner.lean` | `80ee07ad`'s adaptation of `critical-lrp-1` at `d382e4c`; source files are named and licensed in the header | complete |
+| `Models/LongRange/MassTransportI41.lean` | new canonical proofs from `80ee07ad`, over the previously integrated cutoff interfaces | complete |
+| `Models/LongRange/TruncatedMoments.lean` | new canonical truncation, derivative and limit proofs from `80ee07ad` | complete |
+| `Percolation/Bond/EdgeWindowMoments.lean` | `PercLib/CriticalLRP/MomentMonotonicity/CutoffMomentAudit.lean` | `be191774d09f8bcded687f6950b5ab667972eb3d` | code | complete |
+
 ## 2. `github.com/tomhutchcroft/near-critical-diffusivity`
 
 Revision `c820fea91a7482c1755de0ec94ecb9f59ccfcacc`. Reused with Tom Hutchcroft's
