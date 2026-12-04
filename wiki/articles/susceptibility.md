@@ -120,7 +120,7 @@
 
 ## History and attribution {#section-history}
 
-<p>Susceptibility and its spatial and tail representations are standard observables in percolation theory; the article's references include Grimmett [@grimmett] and Heydenreich–van der Hofstad [@heydenreich-hofstad]. Parts of this exposition follow T. Hutchcroft, book in preparation.</p>
+<p>Susceptibility and its spatial and tail representations are standard observables in percolation theory, treated in the monographs of Grimmett [@grimmett] and of Heydenreich and van der Hofstad [@heydenreich-hofstad]. Parts of this exposition follow T. Hutchcroft, book in preparation.</p>
 
 ## References {#section-references}
 
