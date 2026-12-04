@@ -27,7 +27,7 @@
 }
 ---
 
-<p>The three-point tree-graph inequality bounds the probability that three specified vertices join the same <a href="/articles/connectivity/">open cluster</a> by a sum of products of three two-point connection probabilities. Each term corresponds to a possible branch vertex of an open tree joining the three vertices.</p>
+<p>The three-point tree-graph inequality of Aizenman and Newman (1984) bounds the probability that three specified vertices join the same <a href="/articles/connectivity/">open cluster</a> by a sum of products of three two-point connection probabilities. Each term corresponds to a possible branch vertex of an open tree joining the three vertices.</p>
 <p>The estimate is used to bound <a href="/articles/multipoint-trees/">higher cluster moments</a>. It uses the <a href="/articles/bk-inequality/">BK inequality</a> on the three branches.</p>
 
 ## Definitions and setting {#section-setting}
@@ -60,3 +60,7 @@
 ## Variants and generalisations {#section-variants}
 
 <p>For more target vertices, the <a href="/articles/multipoint-trees/#section-branch-recursion">finite branch decomposition</a> splits a finite edge witness into disjoint parts joining the root to a branch vertex and joining that vertex to two nonempty groups of targets. Repeating the construction gives the multipoint tree-graph bounds.</p>
+
+## History and attribution {#section-history}
+
+<p>Tree-graph inequalities were introduced by Aizenman and Newman (1984), who used them to bound cluster-size moments in terms of the susceptibility and to derive mean-field critical behaviour under the triangle condition.</p>
