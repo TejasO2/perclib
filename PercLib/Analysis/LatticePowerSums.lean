@@ -5,7 +5,7 @@ Authors: PercLib contributors
 -/
 module
 
-public import Mathlib.Analysis.Asymptotics.Theta
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -13,6 +13,10 @@ public import Mathlib.Analysis.SumIntegralComparisons
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Pi.Interval
 public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # Box sums of lattice power laws
@@ -29,18 +33,16 @@ open scoped BigOperators Topology
 
 namespace PercLib.Analysis
 
-private theorem exists_sum_le_of_isBigO_cofinite {ι : Type*}
-    {a b : ι → ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a =O[cofinite] b) :
-    ∃ C > 0, ∃ D : ℝ, ∀ s : Finset ι, (∑ x ∈ s, a x) ≤ C * (∑ x ∈ s, b x) + D := by
+private theorem exists_sum_le_add_of_cofinite {ι : Type*}
+    {a b : ι → ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) {C : ℝ} (hC : 0 ≤ C)
+    (hev : ∀ᶠ x in cofinite, a x ≤ C * b x) :
+    ∃ D : ℝ, ∀ s : Finset ι, (∑ x ∈ s, a x) ≤ C * (∑ x ∈ s, b x) + D := by
   classical
-  obtain ⟨C, hC, hbound⟩ := h.exists_pos
-  have hev : ∀ᶠ x in cofinite, a x ≤ C * b x := hbound.bound.mono fun x hx => by
-    simpa only [Real.norm_eq_abs, abs_of_nonneg (ha x), abs_of_nonneg (hb x)] using hx
   let bad := (eventually_cofinite.mp hev).toFinset
-  refine ⟨C, hC, ∑ x ∈ bad, a x, fun s => ?_⟩
+  refine ⟨∑ x ∈ bad, a x, fun s => ?_⟩
   have hpoint (x : ι) : a x ≤ C * b x + if x ∈ bad then a x else 0 := by
     by_cases hx : x ∈ bad
-    · simpa only [hx, ite_true, le_add_iff_nonneg_left] using mul_nonneg hC.le (hb x)
+    · simpa only [hx, ite_true, le_add_iff_nonneg_left] using mul_nonneg hC (hb x)
     · have hh : a x ≤ C * b x := by
         simpa [bad, Set.Finite.mem_toFinset] using hx
       simpa only [hx, ite_false, add_zero] using hh
@@ -51,6 +53,14 @@ private theorem exists_sum_le_of_isBigO_cofinite {ι : Type*}
       rw [sum_add_distrib, ← mul_sum, ← sum_filter]
       exact add_le_add_left (sum_le_sum_of_subset_of_nonneg
         (fun x hx => (mem_filter.mp hx).2) (fun x _ _ => ha x)) _
+
+private theorem exists_sum_le_of_isBigO_cofinite {ι : Type*}
+    {a b : ι → ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a =O[cofinite] b) :
+    ∃ C > 0, ∃ D : ℝ, ∀ s : Finset ι, (∑ x ∈ s, a x) ≤ C * (∑ x ∈ s, b x) + D := by
+  obtain ⟨C, hC, hbound⟩ := h.exists_pos
+  refine ⟨C, hC, exists_sum_le_add_of_cofinite ha hb hC.le ?_⟩
+  exact hbound.bound.mono fun x hx => by
+    simpa only [Real.norm_eq_abs, abs_of_nonneg (ha x), abs_of_nonneg (hb x)] using hx
 
 /-- A cofinite upper bound transfers to sums when the reference sums diverge. -/
 theorem isBigO_sum_of_cofinite {ι R : Type*} (l : Filter R) (s : R → Finset ι)
@@ -470,5 +480,76 @@ theorem tendsto_log_boxSum_div_log {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
       apply (div_le_iff₀ hlogR).mpr
       nlinarith
     linarith
+
+/-- Cofinite asymptotic equivalence transfers to finite sums of a divergent
+nonnegative reference function. -/
+theorem isEquivalent_sum_of_cofinite {ι R : Type*} (l : Filter R) (s : R → Finset ι)
+    {a b : ι → ℝ} (hb : 0 ≤ b) (h : a ~[cofinite] b)
+    (hdiv : Tendsto (fun r => ∑ x ∈ s r, b x) l atTop) :
+    (fun r => ∑ x ∈ s r, a x) ~[l] (fun r => ∑ x ∈ s r, b x) := by
+  change ((fun r => ∑ x ∈ s r, a x) - (fun r => ∑ x ∈ s r, b x)) =o[l]
+    (fun r => ∑ x ∈ s r, b x)
+  apply IsLittleO.of_bound
+  intro ε hε
+  obtain ⟨D, hD⟩ := exists_sum_le_add_of_cofinite
+    (a := fun x => ‖a x - b x‖) (fun _ => norm_nonneg _) hb (by positivity : 0 ≤ ε / 2)
+    ((h.isLittleO.bound (show 0 < ε / 2 by positivity)).mono fun x hx => by
+      simpa only [Pi.sub_apply, Real.norm_eq_abs, abs_of_nonneg (hb x)] using hx)
+  filter_upwards [hdiv.eventually_ge_atTop (D / (ε / 2))] with r hr
+  have hB : 0 ≤ ∑ x ∈ s r, b x := sum_nonneg fun x _ => hb x
+  rw [Pi.sub_apply, ← sum_sub_distrib, Real.norm_of_nonneg hB]
+  calc
+    _ ≤ ∑ x ∈ s r, ‖a x - b x‖ := norm_sum_le _ _
+    _ ≤ ε / 2 * (∑ x ∈ s r, b x) + D := hD (s r)
+    _ ≤ _ := by
+      have hD' := (div_le_iff₀ (show 0 < ε / 2 by positivity)).mp hr
+      linarith
+
+open MeasureTheory Metric in
+/-- The radial singularity of the reference power is locally integrable when
+the box-mass exponent is positive. -/
+private theorem integrableOn_euclidean_norm_rpow_ball {d : ℕ} (hd : 1 ≤ d)
+    {α r : ℝ} (hα : 0 < α) (hr : 0 < r) :
+    IntegrableOn (fun u : EuclideanSpace ℝ (Fin d) => ‖u‖ ^ (-(d : ℝ) + α))
+      (ball 0 r) volume := by
+  let _ : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  rw [integrableOn_fun_norm_addHaar (f := fun t : ℝ => t ^ (-(d : ℝ) + α)) volume]
+  apply (integrableOn_congr_fun (g := fun t : ℝ => t ^ (α - 1)) ?_
+    measurableSet_Ioo).mpr ((intervalIntegral.integrableOn_Ioo_rpow_iff hr).mpr (by linarith))
+  intro t ht
+  simp only [finrank_euclideanSpace_fin, smul_eq_mul]
+  rw [← Real.rpow_natCast, ← Real.rpow_add ht.1, Nat.cast_sub hd]
+  congr 2
+  ring
+
+open MeasureTheory in
+private theorem measurable_lattice_rounding {d : ℕ} (R : ℝ) :
+    Measurable (fun (u : Fin d → ℝ) (j : Fin d) => ⌊R * u j + 1 / 2⌋) := by
+  apply measurable_pi_iff.mpr
+  intro j
+  exact Int.measurable_floor.comp ((measurable_const.mul (measurable_pi_apply j)).add_const _)
+
+private theorem lattice_rounding_fiber {d : ℕ} {R : ℝ} (hR : 0 < R) (x : Fin d → ℤ) :
+    {u : Fin d → ℝ | (fun j => ⌊R * u j + 1 / 2⌋) = x} =
+      Set.univ.pi (fun j => Set.Ico (((x j : ℝ) - 1 / 2) / R) (((x j : ℝ) + 1 / 2) / R)) := by
+  ext u
+  simp only [Set.mem_ofPred_eq, funext_iff, Int.floor_eq_iff, Set.mem_univ_pi, Set.mem_Ico]
+  apply forall_congr'
+  intro j
+  rw [div_le_iff₀ hR, lt_div_iff₀ hR]
+  constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
+
+open MeasureTheory in
+/-- Each cell of the centered lattice rounding map has volume `R⁻ᵈ`. -/
+private theorem volume_lattice_rounding_fiber {d : ℕ} {R : ℝ} (hR : 0 < R) (x : Fin d → ℤ) :
+    (volume {u : Fin d → ℝ | (fun j => ⌊R * u j + 1 / 2⌋) = x}).toReal = (R⁻¹) ^ d := by
+  rw [lattice_rounding_fiber hR, volume_pi_Ico_toReal (fun i =>
+    div_le_div_of_nonneg_right (by linarith : (x i : ℝ) - 1 / 2 ≤ (x i : ℝ) + 1 / 2) hR.le)]
+  calc
+    _ = ∏ _ : Fin d, R⁻¹ := by
+      apply prod_congr rfl
+      intro i _
+      rw [← sub_div, show (x i : ℝ) + 1 / 2 - ((x i : ℝ) - 1 / 2) = 1 by ring, one_div]
+    _ = _ := by simp
 
 end PercLib.Analysis
