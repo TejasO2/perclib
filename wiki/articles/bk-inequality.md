@@ -29,7 +29,7 @@
 }
 ---
 
-<p>The van den Berg–Kesten inequality bounds the probability that two increasing events occur with <a href="/articles/disjoint-occurrence/">disjoint witnesses</a> under a product law. The bound is the product of their individual probabilities. In bond percolation it controls several connections witnessed by edge-disjoint open paths.</p>
+<p>The van den Berg–Kesten inequality (1985) bounds the probability that two increasing events occur with <a href="/articles/disjoint-occurrence/">disjoint witnesses</a> under a product law. The bound is the product of their individual probabilities. In bond percolation it controls several connections witnessed by edge-disjoint open paths.</p>
 
 ## Definitions and setting {#section-setting}
 
@@ -104,4 +104,4 @@
 
 ## History and attribution {#section-history}
 
-<p>The inequality is due to van den Berg and Kesten. For its use in percolation, see [@hutchcroft-book].</p>
+<p>The inequality for increasing events on finite product spaces was proved by van den Berg and Kesten (1985), who conjectured that it holds for arbitrary events. Reimer proved that conjecture; see the review [@borgs-chayes-randall-1998]. The extension to countable products with finite witnesses is treated by Arratia, Garibaldi and Hales [@arratia-garibaldi-hales-2015].</p>
