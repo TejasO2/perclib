@@ -341,11 +341,11 @@ private theorem min_pairing_le {a b c d u v w z : X}
     | exact absurd rfl huv | exact absurd rfl huw | exact absurd rfl huz
     | exact absurd rfl hvw | exact absurd rfl hvz | exact absurd rfl hwz
     | (refine (min_le_left _ _).trans ((min_le_left _ _).trans_eq ?_)
-       (try simp only [dist_comm]); all_goals ring1)
+       (simp only [dist_comm] <;> ring1))
     | (refine (min_le_left _ _).trans ((min_le_right _ _).trans_eq ?_)
-       (try simp only [dist_comm]); all_goals ring1)
+       (simp only [dist_comm] <;> ring1))
     | (refine (min_le_right _ _).trans_eq ?_
-       (try simp only [dist_comm]); all_goals ring1)
+       (simp only [dist_comm] <;> ring1))
 
 /-- For disjoint parts `s₁, s₂, s₃ ⊆ {a, b, c, d}` of sizes `1, 1, 2`, the value
 `√(S(s₁ ∪ s₂) S(s₂ ∪ s₃) S(s₃ ∪ s₁))` is at least the minimum of the three pairing terms. -/

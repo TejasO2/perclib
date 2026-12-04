@@ -171,7 +171,7 @@ theorem thinned_genFun
     {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) {s : ℝ} (hs : 0 ≤ s) :
     ∑' k, ξ p k * ENNReal.ofReal s ^ k = ∑' n, η n * ENNReal.ofReal ((1 - p + p * s) ^ n) := by
   simp_rw [thinned_apply_eq_tsum hξ hp, ← ENNReal.tsum_mul_right]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   refine tsum_congr fun n => ?_
   simp_rw [mul_assoc, ENNReal.tsum_mul_left]
   congr 1
@@ -190,7 +190,7 @@ theorem thinned_mean
     {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
     ∑' k : ℕ, (k : ℝ≥0∞) * ξ p k = ENNReal.ofReal p * ∑' n : ℕ, (n : ℝ≥0∞) * η n := by
   simp_rw [thinned_apply_eq_tsum hξ hp, ← ENNReal.tsum_mul_left]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   refine tsum_congr fun n => ?_
   simp_rw [mul_left_comm (_ : ℝ≥0∞) (η n), ENNReal.tsum_mul_left]
   rw [mul_comm (n : ℝ≥0∞), ← mul_assoc, mul_comm _ (η n), mul_assoc]
@@ -210,7 +210,7 @@ theorem exists_thinned (η : PMF ℕ) :
   classical
   have key : ∀ p ∈ Icc (0 : ℝ) 1, HasSum (fun k => ∑' n,
       η n * ENNReal.ofReal (n.choose k * p ^ k * (1 - p) ^ (n - k))) 1 := fun p hp => by
-    rw [ENNReal.summable.hasSum_iff, ENNReal.tsum_comm]
+    rw [CompleteLattice.summable.hasSum_iff, tsum_comm]
     simp_rw [ENNReal.tsum_mul_left]
     have h1 : ∀ n : ℕ, ∑' k, ENNReal.ofReal (n.choose k * p ^ k * (1 - p) ^ (n - k)) = 1 :=
       fun n => by
@@ -355,7 +355,7 @@ theorem thinned_survival_eq_zero
     have h0 : ξ p 0 ≠ 0 := by
       rw [thinned_apply_eq_tsum hξ hp1 0]
       intro h
-      have hz := ENNReal.tsum_eq_zero.1 h
+      have hz := tsum_eq_zero_iff.1 h
       have : ∀ n, η n = 0 := fun n => by
         have := hz n
         simp only [Nat.choose_zero_right, Nat.cast_one, pow_zero, one_mul, Nat.sub_zero,
@@ -364,7 +364,7 @@ theorem thinned_survival_eq_zero
         exact this
       have h1' := η.tsum_coe
       simp [this] at h1'
-    have hle := ENNReal.sum_le_tsum (f := fun k => ξ p k) ({0, 1} : Finset ℕ)
+    have hle := sum_le_tsum (f := fun k => ξ p k) ({0, 1} : Finset ℕ)
     rw [(ξ p).tsum_coe, sum_pair zero_ne_one, h1] at hle
     exact h0 (le_antisymm (by
       have : ξ p 0 + 1 ≤ 0 + 1 := by simpa using hle

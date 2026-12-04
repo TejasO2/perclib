@@ -128,7 +128,7 @@ theorem lintegral_cluster_sq_eq_iSup [Countable V] {ι : Type*}
       ⟨hi (Finset.mem_union_left _ (Finset.mem_image.mpr ⟨p, hp, rfl⟩)),
        hi (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨p, hp, rfl⟩))⟩
   simp_rw [lintegral_cluster_sq, lintegral_cluster_inter_sq]
-  rw [← ENNReal.tsum_prod, ENNReal.tsum_eq_iSup_sum' _ hprod]
+  rw [← tsum_prod, tsum_eq_iSup_sum' _ hprod]
   congr 1
   funext i
   exact Finset.sum_product' (F i) (F i) (fun x y => μ (conn v x ∩ conn v y))

@@ -66,7 +66,7 @@ theorem tsum_min_one_eq_top {α : Type*} {f : α → ℝ≥0∞} (hf : ∀ a, f 
   have hfin : ∑' a, T.indicator f a ≠ ∞ := by
     rw [tsum_eq_sum (s := hT.toFinset) fun a ha => indicator_of_notMem (by simpa using ha) _]
     exact ENNReal.sum_ne_top.2 fun a _ => (indicator_le_self T f a).trans_lt (hf a).lt_top |>.ne
-  have := (ENNReal.tsum_le_tsum hle).trans_eq (ENNReal.tsum_add)
+  have := (tsum_le_tsum hle).trans_eq (tsum_add)
   rw [h, top_le_iff] at this
   exact (ENNReal.add_ne_top.2 ⟨hne, hfin⟩) this
 
@@ -85,7 +85,7 @@ theorem ae_infinite_neighbors_of_rowSum_eq_top [Countable V] (q : Sym2 V → uni
     rw [not_infinite_iff_finite] at hfin
     have hle : ∑' w : N, (unitInterval.toNNReal (q s(v, w)) : ℝ≥0∞) ≤ (N.encard : ℝ≥0∞) := by
       rw [← ENNReal.tsum_set_one]
-      refine ENNReal.tsum_le_tsum fun w => ?_
+      refine tsum_le_tsum fun w => ?_
       exact ENNReal.coe_le_one_iff.2 (by
         change ((q s(v, (w : V)) : ℝ)) ≤ 1
         exact (q _).2.2)
@@ -186,7 +186,7 @@ theorem rowSum_intensityProfile_eq_top (J : Sym2 V → ℝ≥0) (v : V) {β : �
         rw [hmin, ENNReal.mul_top (by exact_mod_cast hc)]
     _ = ∑' w, (c : ℝ≥0∞) * (if w = v then 0 else
         min ((β * J s(v, w) : ℝ≥0) : ℝ≥0∞) 1) := (ENNReal.tsum_mul_left).symm
-    _ ≤ _ := ENNReal.tsum_le_tsum hpoint
+    _ ≤ _ := tsum_le_tsum hpoint
 
 /-- **A kernel with an infinite row sum at `v` has root critical intensity zero at `v`.** -/
 theorem rootCriticalIntensity_eq_zero_of_rowSum_eq_top [Countable V] (J : Sym2 V → ℝ≥0)

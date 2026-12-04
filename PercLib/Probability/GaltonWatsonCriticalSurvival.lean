@@ -60,7 +60,7 @@ theorem exists_ne_zero_apply_ne_zero (hm : ∑' k : ℕ, (k : ℝ≥0∞) * p k 
     ∃ k, k ≠ 0 ∧ p k ≠ 0 := by
   by_contra h
   push Not at h
-  refine hm (ENNReal.tsum_eq_zero.2 fun k => ?_)
+  refine hm (tsum_eq_zero_iff.2 fun k => ?_)
   rcases eq_or_ne k 0 with rfl | hk
   · simp
   · simp [h k hk]

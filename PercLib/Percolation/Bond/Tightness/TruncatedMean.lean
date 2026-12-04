@@ -145,7 +145,7 @@ theorem lintegral_clusterIntersection_div_two_le [Countable V] (q : Sym2 V → u
     have hm2 : Measurable fun ω => X ω - 99 * M :=
       (Measurable.of_discrete (f := fun n : ℕ => n - 99 * M)).comp hXm
     rw [lintegral_nat_eq_tsum _ hm2]
-    refine (ENNReal.tsum_le_tsum hterm).trans ?_
+    refine (tsum_le_tsum hterm).trans ?_
     rw [ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
     refine mul_le_mul' le_rfl (mul_le_mul' le_rfl ?_)
     refine ENNReal.tsum_le_of_sum_range_le fun n => ?_

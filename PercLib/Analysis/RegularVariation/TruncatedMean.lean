@@ -106,12 +106,12 @@ theorem lintegral_min_eq_lintegral_tail {Ω : Type*} [MeasurableSpace Ω] (μ : 
       simp only [mem_ofPred_eq]
       rw [← ENNReal.ofReal_lt_ofReal_iff_of_nonneg ht0.le, hof, lt_min_iff]
       exact and_iff_right ((ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 htc)
-    · rw [indicator_of_notMem (fun h => htc h.2)]
-      convert measure_empty (μ := μ)
+    · rw [indicator_of_notMem (fun h => by exact htc h.2)]
+      convert measure_empty (μ := μ) using 2
       ext ω
       simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_lt]
       rw [← ENNReal.ofReal_le_ofReal_iff ht0.le, hof]
       exact (min_le_left _ _).trans (ENNReal.ofReal_le_ofReal (not_lt.1 htc))
-  · rw [indicator_of_notMem ht, indicator_of_notMem (fun h => ht h.1)]
+  · rw [indicator_of_notMem ht, indicator_of_notMem (fun h => by exact ht h.1)]
 
 end PercLib.Analysis

@@ -47,7 +47,7 @@ def TreeGraphInequality (V : Type*) [Countable V] : Prop :=
 theorem treeGraph_le_of_middle_eq_root {V : Type*} (q : Sym2 V → unitInterval) (x z : V) :
     law q (conn x x ∩ conn x z) ≤ ∑' w, tau q x w * tau q w x * tau q w z := by
   simpa [conn_self, tau_self, tau] using
-    (ENNReal.le_tsum (f := fun w => tau q x w * tau q w x * tau q w z) x)
+    (le_tsum (f := fun w => tau q x w * tau q w x * tau q w z) x)
 
 /-- On two vertices, connection is exactly the single off-diagonal cylinder. -/
 private theorem conn_bool_eq : (conn false true : Set (Config Bool)) = {ω | s(false,true) ∈ ω} := by

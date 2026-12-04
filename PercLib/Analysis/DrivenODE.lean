@@ -396,7 +396,7 @@ theorem tendsto_div_of_driving_ode {f f' h δ : ℝ → ℝ} {a b x₀ r₀ : �
       rw [Real.norm_eq_abs, abs_of_pos (hpos s ((le_trans hrD hx).trans hs.1))]
       exact hC s ((le_trans hrD hx).trans hs.1) hs.2
     have hcont : ContinuousOn (fun s => (s * w s)⁻¹) (Icc x y) := by
-      apply (continuousOn_id.mul (hwcont.mono (fun s hs => le_trans hx hs.1))).inv₀
+      apply (continuousOn_id.mul (hwcont.mono (fun s hs => by exact le_trans hx hs.1))).inv₀
       intro s hs
       have hs0 : 0 < s := (lt_of_lt_of_le hr₀ hx).trans_le hs.1
       exact (mul_pos hs0 (hwpos s hs0)).ne'
@@ -844,7 +844,7 @@ theorem regularlyVarying_and_tendsto_of_tendsto_deriv_ratio_of_lt_of_measurable
       rw [Real.norm_eq_abs, abs_of_pos (hpos₀ s ((le_trans hrD hx).trans hs.1))]
       exact hC s ((le_trans hrD hx).trans hs.1) hs.2
     have hcont : ContinuousOn (fun s => (s * w s)⁻¹) (Icc x y) := by
-      apply (continuousOn_id.mul (hwcont.mono (fun s hs => le_trans hx hs.1))).inv₀
+      apply (continuousOn_id.mul (hwcont.mono (fun s hs => by exact le_trans hx hs.1))).inv₀
       intro s hs
       have hs0 : 0 < s := (lt_of_lt_of_le hr₀ hx).trans_le hs.1
       exact (mul_pos hs0 (hwpos s hs0)).ne'

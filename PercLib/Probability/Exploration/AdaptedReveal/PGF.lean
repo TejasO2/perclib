@@ -126,6 +126,6 @@ theorem lintegral_adapted_pgf_le (p : ι → unitInterval) (D : RevealData ι St
     ∫⁻ ω, G ω * t ^ openCount (S (D.state ω)) ω ∂(prodBernoulli p)
       ≤ ∑' σ : St, (∫⁻ ω in {ω | D.state ω = σ}, G ω ∂(prodBernoulli p)) * B σ := by
   rw [lintegral_adapted_pgf p D G H hH hG S hS t]
-  exact ENNReal.tsum_le_tsum fun σ => mul_le_mul' le_rfl (hB σ)
+  exact tsum_le_tsum fun σ => mul_le_mul' le_rfl (hB σ)
 
 end PercLib.Probability.AdaptedReveal

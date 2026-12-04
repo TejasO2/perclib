@@ -153,7 +153,7 @@ theorem le_tsum_ite_lt_rpow (α : ℝ) (hα : 0 < α) {R : ℝ} (hR : 1 ≤ R) :
         le_refl]
   have hpart : ∀ N, ENNReal.ofReal ((G 0 - G N) / α) ≤ ∑' n, ENNReal.ofReal (t n) := by
     intro N
-    refine le_trans ?_ (ENNReal.sum_le_tsum (range N))
+    refine le_trans ?_ (sum_le_tsum (range N))
     rw [← ENNReal.ofReal_sum_of_nonneg fun n _ => htnn n]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [← sum_range_sub', sum_div]
@@ -228,7 +228,7 @@ theorem le_tsum_ofReal_powerLaw_strict_tail (hd : 1 ≤ d) {α : ℝ} (hα : 0 <
   rw [tsum_congr hz]
   rw [tsum_comp_floor_norm g]
   simp only [hg]
-  refine le_trans ?_ (ENNReal.tsum_le_tsum fun n => (?_ : ((2 * d : ℕ) : ℝ≥0∞) *
+  refine le_trans ?_ (tsum_le_tsum fun n => (?_ : ((2 * d : ℕ) : ℝ≥0∞) *
     (((n ^ (d - 1) : ℕ) : ℝ≥0∞) *
       ENNReal.ofReal (if R < n then (n : ℝ) ^ (-((d : ℝ) + α)) else 0)) ≤ _))
   · simp_rw [shell_mul_ite_lt_rpow hd α R (by linarith), ENNReal.tsum_mul_left]
@@ -257,7 +257,7 @@ theorem tsum_ofReal_kernel_tail_le (hd : 1 ≤ d) {α C : ℝ} (hα : 0 < α) {k
       rw [← ENNReal.ofReal_mul' (Real.rpow_nonneg (norm_nonneg _) _)]
       exact ENNReal.ofReal_le_ofReal (hk z hz)
     · simp
-  refine (ENNReal.tsum_le_tsum hpt).trans ?_
+  refine (tsum_le_tsum hpt).trans ?_
   rw [ENNReal.tsum_mul_left]
   refine (mul_le_mul' le_rfl (tsum_ofReal_powerLaw_strict_tail_le hd hα hR)).trans_eq ?_
   have h1 : (0 : ℝ) ≤ 2 ^ α / α * R ^ (-α) := by positivity
@@ -281,7 +281,7 @@ theorem le_tsum_ofReal_kernel_tail (hd : 1 ≤ d) {α c : ℝ} (hα : 0 < α) {k
       rw [← ENNReal.ofReal_mul' (Real.rpow_nonneg (norm_nonneg _) _)]
       exact ENNReal.ofReal_le_ofReal (hk z hz)
     · simp
-  refine le_trans ?_ (ENNReal.tsum_le_tsum hpt)
+  refine le_trans ?_ (tsum_le_tsum hpt)
   rw [ENNReal.tsum_mul_left]
   refine le_trans (le_of_eq ?_)
     (mul_le_mul' le_rfl (le_tsum_ofReal_powerLaw_strict_tail hd hα hR))
@@ -305,7 +305,7 @@ theorem tsum_ofReal_kernel_lt_top (hd : 1 ≤ d) {α C : ℝ} (hα : 0 < α) {k 
     · simp
     · rw [← ENNReal.ofReal_mul' (Real.rpow_nonneg (norm_nonneg _) _)]
       exact ENNReal.ofReal_le_ofReal (hk z h)
-  refine lt_of_le_of_lt (ENNReal.tsum_le_tsum hpt) ?_
+  refine lt_of_le_of_lt (tsum_le_tsum hpt) ?_
   rw [ENNReal.tsum_mul_left]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ((tsum_ofReal_powerLaw_lt_top_iff hd α).2 hα)
 
@@ -352,7 +352,7 @@ theorem tsum_intensityProfile_tail_le (hd : 1 ≤ d) {α C : ℝ} (hα : 0 < α)
         ← ENNReal.coe_mul, ENNReal.coe_le_coe]
       exact intensityProfile_toNNReal_le J β _
     · simp
-  refine (ENNReal.tsum_le_tsum hpt).trans ?_
+  refine (tsum_le_tsum hpt).trans ?_
   rw [ENNReal.tsum_mul_left]
   gcongr
   exact (tsum_sub_right_eq (fun z => ENNReal.ofReal (if R < ‖z‖ then k z else 0)) x).trans_le

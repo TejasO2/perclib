@@ -1609,11 +1609,11 @@ theorem iSup_tsum_of_monotone {ι : Type*} [Countable ι] (f : ℕ → ι → �
     (hmono : ∀ e, Monotone fun n => f n e) :
     (⨆ n, ∑' e, f n e) = ∑' e, ⨆ n, f n e := by
   calc (⨆ n, ∑' e, f n e) = ⨆ n, ⨆ s : Finset ι, ∑ e ∈ s, f n e :=
-        iSup_congr fun n => ENNReal.tsum_eq_iSup_sum
+        iSup_congr fun n => tsum_eq_iSup_sum
     _ = ⨆ s : Finset ι, ⨆ n, ∑ e ∈ s, f n e := iSup_comm
     _ = ⨆ s : Finset ι, ∑ e ∈ s, ⨆ n, f n e :=
         iSup_congr fun s => iSup_finset_sum_of_monotone s f fun e _ => hmono e
-    _ = ∑' e, ⨆ n, f n e := (ENNReal.tsum_eq_iSup_sum).symm
+    _ = ∑' e, ⨆ n, f n e := (tsum_eq_iSup_sum).symm
 
 end PercLib.Analysis
 
@@ -1725,7 +1725,7 @@ theorem tendsto_toReal_tsum_lintegral_pivotal_truncation (μ : Measure (Config V
   have hmono : Monotone fun n : ℕ => ∑' e, c e * ∫⁻ ω,
       (min (n : ℝ≥0∞) (((cluster (insert e ω) o).encard : ℝ≥0∞) ^ p) -
         min (n : ℝ≥0∞) (((cluster (ω \ {e}) o).encard : ℝ≥0∞) ^ p)) ∂μ :=
-    fun m n hmn => ENNReal.tsum_le_tsum fun e =>
+    fun m n hmn => tsum_le_tsum fun e =>
       mul_le_mul_of_nonneg_left (lintegral_mono fun ω =>
         monotone_pivotal_truncation _ _ (hyx ω e) hmn) zero_le
   have hsup := iSup_tsum_lintegral_pivotal_truncation μ c o p
@@ -1826,8 +1826,8 @@ theorem tsum_pivotal_flux_eq_top_of_dirac (d : ℕ) (hd : 1 ≤ d) (p : ℕ) (hp
   have hstep : (∑' n : ℕ, (1 : ℝ≥0∞)) ≤ ∑' e : Sym2 (Fin d → ℤ),
       (((cluster (insert e (∅ : Config (Fin d → ℤ))) 0).encard : ℝ≥0∞) ^ p -
         ((cluster ((∅ : Config (Fin d → ℤ)) \ {e}) 0).encard : ℝ≥0∞) ^ p) := by
-    refine le_trans (ENNReal.tsum_le_tsum fun n => ?_)
-      (ENNReal.tsum_comp_le_tsum_of_injective hinj _)
+    refine le_trans (tsum_le_tsum fun n => ?_)
+      (tsum_comp_le_tsum_of_injective hinj _)
     exact one_le_pivotal_flux_dirac d p hp (hne n)
   rw [ENNReal.tsum_const_eq_top_of_ne_zero (c := (1 : ℝ≥0∞)) one_ne_zero] at hstep
   exact top_le_iff.1 hstep
@@ -5991,7 +5991,7 @@ theorem diagram_tsum_indicator_inserted_moment_eq_top
       intro n
       have hle : (n : ℝ≥0∞) = ∑ m ∈ Finset.range n, (1 : ℝ≥0∞) := by simp
       rw [hle]
-      exact ENNReal.summable.sum_le_tsum (Finset.range n) (fun m _ => zero_le)
+      exact CompleteLattice.summable.sum_le_tsum (Finset.range n) (fun m _ => zero_le)
         |>.trans' (Finset.sum_le_sum (fun m _ => hterm m))
     refine le_antisymm le_top ?_
     calc (⊤ : ℝ≥0∞) = ⨆ n : ℕ, (n : ℝ≥0∞) := (ENNReal.iSup_natCast).symm
@@ -6004,7 +6004,7 @@ theorem diagram_tsum_indicator_inserted_moment_eq_top
         (radialKernel N (fun s => if s < r then 1 else 0) e : ℝ≥0∞) *
           ∫⁻ ω, (((cluster (insert e ω) o).encard : ℝ≥0∞) ^ pow)
             ∂(law (intensityProfile (cutoffKernel N K r) β)) :=
-    ENNReal.tsum_comp_le_tsum_of_injective (injective_pair_succ_nsmul hz)
+    tsum_comp_le_tsum_of_injective (injective_pair_succ_nsmul hz)
       (fun e : Sym2 (Fin d → ℤ) =>
         (radialKernel N (fun s => if s < r then 1 else 0) e : ℝ≥0∞) *
           ∫⁻ ω, (((cluster (insert e ω) o).encard : ℝ≥0∞) ^ pow)
@@ -6487,11 +6487,11 @@ split on `e ∈ ω` is needed.
 Everything is `ℝ≥0∞` with truncated subtraction, so there is no finiteness hypothesis: an
 infinite root cluster gives `⊤ - ⊤ = 0` termwise on both sides, and an infinite far cluster gives
 `⊤` on both sides.  No summability hypothesis is needed either, since `ℝ≥0∞` sums are
-unconditionally defined and Tonelli applies to `ENNReal.tsum_comm`.
+unconditionally defined and Tonelli applies to `tsum_comm`.
 
 The reduction is: (i) `Sym2.inductionOn` plus the fibre counts `tsum_tsum_sym2_eq_add` /
 `tsum_tsum_sym2_eq_diag` collapse the ordered sum onto the unordered one, (ii) the per-pair
-identity `pivotal_increment_eq_crossing` identifies the two summands, (iii) `ENNReal.tsum_comm`
+identity `pivotal_increment_eq_crossing` identifies the two summands, (iii) `tsum_comm`
 twice moves the `Sym2` sum innermost. -/
 theorem tsum_pivotal_eq_tsum_crossing {V : Type*} (ω : Config V) (o : V) (p : ℕ)
     (radial : Sym2 V → ℝ≥0∞) :
@@ -6542,10 +6542,10 @@ theorem tsum_pivotal_eq_tsum_crossing {V : Type*} (ω : Config V) (o : V) (p : �
       = ∑' e : Sym2 V, ∑' x : V, ∑' y : V,
           (if s(x, y) = e then (1 : ℝ≥0∞) else 0) * G x y := tsum_congr hkey
     _ = ∑' x : V, ∑' e : Sym2 V, ∑' y : V,
-          (if s(x, y) = e then (1 : ℝ≥0∞) else 0) * G x y := ENNReal.tsum_comm
+          (if s(x, y) = e then (1 : ℝ≥0∞) else 0) * G x y := tsum_comm
     _ = ∑' x : V, ∑' y : V, ∑' e : Sym2 V,
           (if s(x, y) = e then (1 : ℝ≥0∞) else 0) * G x y :=
-          tsum_congr fun _ => ENNReal.tsum_comm
+          tsum_congr fun _ => tsum_comm
     _ = ∑' x : V, ∑' y : V, G x y := by
           refine tsum_congr fun x => tsum_congr fun y => ?_
           rw [tsum_eq_single (s(x, y)) (fun e he => by simp [Ne.symm he])]
@@ -6817,7 +6817,7 @@ theorem russoRHS_eq_binomial_of_root_finite {ω : Config (Fin d → ℤ)}
               ((if N (Int.cast ∘ y) ≤ r then 1 else 0) *
                 (conn 0 y)ᶜ.indicator (fun _ => (1 : ℝ≥0∞)) ω) *
                 ((cluster ω y).encard : ℝ≥0∞) ^ (p - ℓ) := by
-        rw [Summable.tsum_finsetSum (s := Finset.range p) (fun ℓ _ => ENNReal.summable)]
+        rw [Summable.tsum_finsetSum (s := Finset.range p) (fun ℓ _ => CompleteLattice.summable)]
         refine Finset.sum_congr rfl fun ℓ _ => ?_
         rw [← ENNReal.tsum_mul_left]
         exact tsum_congr fun y => by ac_rfl
@@ -8538,7 +8538,7 @@ theorem i41_real_of_root_finite {d : ℕ} (μ : Measure (Config (Fin d → ℤ))
           (if N (Int.cast ∘ z) ≤ r then (1 : ℝ≥0∞) else 0) *
             (conn 0 z)ᶜ.indicator (fun _ => (1 : ℝ≥0∞)) ω *
             ((cluster ω z).encard : ℝ≥0∞) ^ (p - 0)) :=
-      ENNReal.le_tsum (f := fun z : Fin d → ℤ =>
+      le_tsum (f := fun z : Fin d → ℤ =>
         (if N (Int.cast ∘ z) ≤ r then (1 : ℝ≥0∞) else 0) *
           (conn 0 z)ᶜ.indicator (fun _ => (1 : ℝ≥0∞)) ω *
           ((cluster ω z).encard : ℝ≥0∞) ^ (p - 0)) y
@@ -8614,7 +8614,7 @@ theorem ordered_rhs_eq_top_of_ball_cluster_top {N : Seminorm ℝ (Fin d → ℝ)
           (if N (Int.cast ∘ z) ≤ r then (1 : ℝ≥0∞) else 0) *
             (conn 0 z)ᶜ.indicator (fun _ => (1 : ℝ≥0∞)) ω *
             ((cluster ω z).encard : ℝ≥0∞) ^ (p - ℓ)) :=
-        mul_le_mul' h1 (ENNReal.le_tsum (f := fun z : Fin d → ℤ =>
+        mul_le_mul' h1 (le_tsum (f := fun z : Fin d → ℤ =>
           (if N (Int.cast ∘ z) ≤ r then (1 : ℝ≥0∞) else 0) *
             (conn 0 z)ᶜ.indicator (fun _ => (1 : ℝ≥0∞)) ω *
             ((cluster ω z).encard : ℝ≥0∞) ^ (p - ℓ)) y)
@@ -11568,7 +11568,7 @@ theorem lintegral_cluster_mul_tsum_compl_pow_le {V : Type*} [Countable V]
         rw [← ENNReal.tsum_mul_left]
       exact lintegral_tsum fun y => ((hA a).mul
         ((measurable_const.mul (hind o y)).mul (hB y b))).aemeasurable
-    _ ≤ ∑' y, if y ∈ W then 2 * M else 0 := ENNReal.tsum_le_tsum hterm
+    _ ≤ ∑' y, if y ∈ W then 2 * M else 0 := tsum_le_tsum hterm
     _ = (W.encard : ℝ≥0∞) * (2 * M) := by
       change (∑' y, W.indicator (fun _ => (2 : ℝ≥0∞) * M) y) = _
       rw [← tsum_subtype W (fun _ => 2 * M), ENNReal.tsum_set_const]
@@ -11781,7 +11781,7 @@ theorem linear_diagram_tsum_eq_zero (p ℓ : ℕ) {r : ℝ} (hr : r < 1) (ω : C
       (if ModelNorm.ofNorm (Fin d → ℝ) (Int.cast ∘ y) ≤ r then (1 : ℝ≥0∞) else 0) *
         (conn (0 : Fin d → ℤ) y)ᶜ.indicator (fun _ => (1 : ℝ≥0∞)) ω *
         ((cluster ω y).encard : ℝ≥0∞) ^ (p - ℓ)) = 0 := by
-  rw [ENNReal.tsum_eq_zero]
+  rw [tsum_eq_zero_iff]
   intro y
   by_cases hy : y = 0
   · subst hy
@@ -12346,7 +12346,7 @@ theorem tsum_ball_indicator_eq_strict_add_corner {d : ℕ} (N : Seminorm ℝ (Fi
     (∑' (z : Fin d → ℤ), (if N (Int.cast ∘ z) ≤ n then (1 : ℝ≥0∞) else 0) * f z) =
       (∑' (z : Fin d → ℤ), (if N (Int.cast ∘ z) < n then (1 : ℝ≥0∞) else 0) * f z) +
         ∑' (z : Fin d → ℤ), (if N (Int.cast ∘ z) = n then (1 : ℝ≥0∞) else 0) * f z := by
-  rw [← ENNReal.tsum_add]
+  rw [← tsum_add]
   refine tsum_congr fun z => ?_
   rcases lt_trichotomy (N (Int.cast ∘ z)) n with h | h | h
   · simp [h, h.le, ne_of_lt h]
@@ -13685,7 +13685,7 @@ theorem summable_norm_of_ennreal_tsum_compl_ne_top {ι : Type*} (g : ι → ℝ)
       (c := (∑' e : ↥((F : Set ι)ᶜ), ENNReal.ofReal ‖g (e : ι)‖).toReal)
       (fun e => norm_nonneg _) fun s => ?_
     have hle : (∑ e ∈ s, ENNReal.ofReal ‖g (e : ι)‖) ≤
-        ∑' e : ↥((F : Set ι)ᶜ), ENNReal.ofReal ‖g (e : ι)‖ := ENNReal.sum_le_tsum s
+        ∑' e : ↥((F : Set ι)ᶜ), ENNReal.ofReal ‖g (e : ι)‖ := sum_le_tsum s
     have hfin : (∑ e ∈ s, ENNReal.ofReal ‖g (e : ι)‖) =
         ENNReal.ofReal (∑ e ∈ s, ‖g (e : ι)‖) :=
       (ENNReal.ofReal_sum_of_nonneg (fun e _ => norm_nonneg _)).symm
@@ -13759,7 +13759,7 @@ theorem localTail_ennreal_of_finite_subset_tail {ι : Type*} {s : Set ℝ} {f : 
     exact ENNReal.ofReal_le_ofReal (hF x hx t)
   calc (∑' e : ↥((F : Set ι)ᶜ), ENNReal.ofReal ‖f (e : ι) x‖)
       = ⨆ t : Finset ↥((F : Set ι)ᶜ), ∑ e ∈ t, ENNReal.ofReal ‖f (e : ι) x‖ :=
-        ENNReal.tsum_eq_iSup_sum
+        tsum_eq_iSup_sum
     _ ≤ ENNReal.ofReal ε := iSup_le hbound
 
 /-- The finite-subset form of the local small tail already gives continuity, with no separate
@@ -13785,7 +13785,7 @@ theorem finite_subset_tail_of_localTail_ennreal {ι : Type*} {s : Set ℝ} {f : 
     (ENNReal.ofReal_sum_of_nonneg (f := fun e : ↥((F : Set ι)ᶜ) => ‖f (e : ι) x‖)
       (fun e _ => norm_nonneg _)).symm
   have hle : (∑ e ∈ t, ENNReal.ofReal ‖f (e : ι) x‖) ≤ ENNReal.ofReal ε :=
-    (ENNReal.sum_le_tsum t).trans (hF x hx)
+    (sum_le_tsum t).trans (hF x hx)
   rw [hsplit] at hle
   exact (ENNReal.ofReal_le_ofReal_iff hε.le).mp hle
 
@@ -13804,7 +13804,7 @@ theorem localTail_ennreal_of_local_dominator {ι : Type*} {s : Set ℝ} {f : ι 
   have hsub : Summable fun e : ↥((F : Set ι)ᶜ) => g (e : ι) := hg.subtype _
   calc (∑' e : ↥((F : Set ι)ᶜ), ENNReal.ofReal ‖f e.1 x‖)
       ≤ ∑' e : ↥((F : Set ι)ᶜ), ENNReal.ofReal (g (e : ι)) :=
-        ENNReal.tsum_le_tsum fun e => ENNReal.ofReal_le_ofReal (hb (e : ι) x ⟨hx.1, hx.2⟩)
+        tsum_le_tsum fun e => ENNReal.ofReal_le_ofReal (hb (e : ι) x ⟨hx.1, hx.2⟩)
     _ = ENNReal.ofReal (∑' e : ↥((F : Set ι)ᶜ), g (e : ι)) :=
         (ENNReal.ofReal_tsum_of_nonneg (f := fun e : ↥((F : Set ι)ᶜ) => g (e : ι))
           (fun e => hg0 (e : ι)) hsub).symm
@@ -14672,7 +14672,7 @@ theorem far_tail_ordered_le (N : Seminorm ℝ (Fin d → ℝ))
           (if x ∈ cluster ω o ∧ ¬ (N (Int.cast ∘ x) ≤ L) then (1 : ℝ≥0∞) else 0) *
             (ENNReal.ofReal (Mcap ^ pow) * (ENNReal.ofReal C *
               (if N (Int.cast ∘ (y - x)) ≤ v then (1 : ℝ≥0∞) else 0))) :=
-        ENNReal.tsum_le_tsum fun x => ENNReal.tsum_le_tsum fun y => hterm x y
+        tsum_le_tsum fun x => tsum_le_tsum fun y => hterm x y
     _ = ∑' x : Fin d → ℤ,
           (if x ∈ cluster ω o ∧ ¬ (N (Int.cast ∘ x) ≤ L) then (1 : ℝ≥0∞) else 0) *
             ((ENNReal.ofReal (Mcap ^ pow) * ENNReal.ofReal C) *
@@ -15359,7 +15359,7 @@ theorem lintegral_window_tail_le {d : ℕ} {N : PercLib.Analysis.ModelNorm (Fin 
           ((if x ∈ W then (0 : ℝ≥0∞) else 1) + (if y ∈ W then (0 : ℝ≥0∞) else 1)) *
             (c (s(x, y)) * X x y ω) := by
     intro ω
-    refine ENNReal.tsum_le_tsum fun x => ENNReal.tsum_le_tsum fun y => ?_
+    refine tsum_le_tsum fun x => tsum_le_tsum fun y => ?_
     have h := mul_le_mul (le_refl (X x y ω * c (s(x, y)))) (hIW x y)
       zero_le zero_le
     calc X x y ω * ((if s(x, y) ∈ F then (0 : ℝ≥0∞) else 1) * c (s(x, y)))
@@ -15437,8 +15437,8 @@ theorem lintegral_window_tail_le {d : ℕ} {N : PercLib.Analysis.ModelNorm (Fin 
                     ∫⁻ ω, c (s(x, y)) * X x y ω ∂μ)
                   + ∑' y : Fin d → ℤ, (if y ∈ W then (0 : ℝ≥0∞) else 1) *
                     ∫⁻ ω, c (s(x, y)) * X x y ω ∂μ) :=
-              tsum_congr fun x => ENNReal.tsum_add
-          _ = _ := ENNReal.tsum_add
+              tsum_congr fun x => tsum_add
+          _ = _ := tsum_add
     _ ≤ (S.card : ℝ≥0∞) * (∑' x : Fin d → ℤ, (if x ∈ W then (0 : ℝ≥0∞) else 1) * g x)
         + (S.card : ℝ≥0∞) * (∑' y : Fin d → ℤ, (if y ∈ W then (0 : ℝ≥0∞) else 1) * g y) := by
         refine add_le_add ?_ ?_
@@ -15449,7 +15449,7 @@ theorem lintegral_window_tail_le {d : ℕ} {N : PercLib.Analysis.ModelNorm (Fin 
                 refine tsum_congr fun x => ?_
                 rw [ENNReal.tsum_mul_left]
             _ ≤ ∑' x : Fin d → ℤ, (if x ∈ W then (0 : ℝ≥0∞) else 1) * ((S.card : ℝ≥0∞) * g x) := by
-                refine ENNReal.tsum_le_tsum fun x => mul_le_mul' le_rfl (hfibY x)
+                refine tsum_le_tsum fun x => mul_le_mul' le_rfl (hfibY x)
             _ = (S.card : ℝ≥0∞) * (∑' x : Fin d → ℤ, (if x ∈ W then (0 : ℝ≥0∞) else 1) * g x) := by
                 rw [← ENNReal.tsum_mul_left]
                 exact tsum_congr fun x => by ac_rfl
@@ -15457,13 +15457,13 @@ theorem lintegral_window_tail_le {d : ℕ} {N : PercLib.Analysis.ModelNorm (Fin 
               (if y ∈ W then (0 : ℝ≥0∞) else 1) * ∫⁻ ω, c (s(x, y)) * X x y ω ∂μ)
               = ∑' y : Fin d → ℤ, ∑' x : Fin d → ℤ,
                   (if y ∈ W then (0 : ℝ≥0∞) else 1) * ∫⁻ ω, c (s(x, y)) * X x y ω ∂μ :=
-                ENNReal.tsum_comm
+                tsum_comm
             _ = ∑' y : Fin d → ℤ, (if y ∈ W then (0 : ℝ≥0∞) else 1) *
                   (∑' x : Fin d → ℤ, ∫⁻ ω, c (s(x, y)) * X x y ω ∂μ) := by
                 refine tsum_congr fun y => ?_
                 rw [ENNReal.tsum_mul_left]
             _ ≤ ∑' y : Fin d → ℤ, (if y ∈ W then (0 : ℝ≥0∞) else 1) * ((S.card : ℝ≥0∞) * g y) := by
-                refine ENNReal.tsum_le_tsum fun y => mul_le_mul' le_rfl (hfibX y)
+                refine tsum_le_tsum fun y => mul_le_mul' le_rfl (hfibX y)
             _ = (S.card : ℝ≥0∞) * (∑' y : Fin d → ℤ, (if y ∈ W then (0 : ℝ≥0∞) else 1) * g y) := by
                 rw [← ENNReal.tsum_mul_left]
                 exact tsum_congr fun y => by ac_rfl
@@ -15746,7 +15746,7 @@ theorem exists_window_tau_tail_le (q : Sym2 V → unitInterval) (o : V)
     ∃ W : Finset V, ∑' x : V, (if x ∈ W then (0 : ℝ≥0∞) else 1) * tau q o x ≤ ε := by
   classical
   obtain ⟨W, hW⟩ := exists_window_mass_tail_le (law q) o (by rwa [chi] at hχ) hε
-  refine ⟨W, le_trans (ENNReal.tsum_le_tsum fun x => ?_) hW⟩
+  refine ⟨W, le_trans (tsum_le_tsum fun x => ?_) hW⟩
   rw [tau_eq_lintegral_cluster_indicator]
 
 open Classical in
@@ -16246,7 +16246,7 @@ theorem lintegral_window_tail_le_of_fibre_factorization {d : ℕ}
           ((if x ∈ W then (0 : ℝ≥0∞) else 1) + (if y ∈ W then (0 : ℝ≥0∞) else 1)) *
             (c (s(x, y)) * X x y ω) := by
     intro ω
-    refine ENNReal.tsum_le_tsum fun x => ENNReal.tsum_le_tsum fun y => ?_
+    refine tsum_le_tsum fun x => tsum_le_tsum fun y => ?_
     have h := mul_le_mul (le_refl (X x y ω * c (s(x, y)))) (hIW x y)
       zero_le zero_le
     calc X x y ω * ((if s(x, y) ∈ F then (0 : ℝ≥0∞) else 1) * c (s(x, y)))
@@ -16302,8 +16302,8 @@ theorem lintegral_window_tail_le_of_fibre_factorization {d : ℕ}
                     ∫⁻ ω, c (s(x, y)) * X x y ω ∂μ)
                   + ∑' y : Fin d → ℤ, (if y ∈ W then (0 : ℝ≥0∞) else 1) *
                     ∫⁻ ω, c (s(x, y)) * X x y ω ∂μ) :=
-              tsum_congr fun x => ENNReal.tsum_add
-          _ = _ := ENNReal.tsum_add
+              tsum_congr fun x => tsum_add
+          _ = _ := tsum_add
     _ ≤ (S.card : ℝ≥0∞) * (∑' x : Fin d → ℤ, (if x ∈ W then (0 : ℝ≥0∞) else 1) * g x)
         + (S.card : ℝ≥0∞) * (∑' y : Fin d → ℤ, (if y ∈ W then (0 : ℝ≥0∞) else 1) * g y) := by
         refine add_le_add ?_ ?_
@@ -16314,7 +16314,7 @@ theorem lintegral_window_tail_le_of_fibre_factorization {d : ℕ}
                 refine tsum_congr fun x => ?_
                 rw [ENNReal.tsum_mul_left]
             _ ≤ ∑' x : Fin d → ℤ, (if x ∈ W then (0 : ℝ≥0∞) else 1) * ((S.card : ℝ≥0∞) * g x) := by
-                refine ENNReal.tsum_le_tsum fun x => mul_le_mul' le_rfl (hfibY x)
+                refine tsum_le_tsum fun x => mul_le_mul' le_rfl (hfibY x)
             _ = (S.card : ℝ≥0∞) * (∑' x : Fin d → ℤ, (if x ∈ W then (0 : ℝ≥0∞) else 1) * g x) := by
                 rw [← ENNReal.tsum_mul_left]
                 exact tsum_congr fun x => by ac_rfl
@@ -16322,13 +16322,13 @@ theorem lintegral_window_tail_le_of_fibre_factorization {d : ℕ}
               (if y ∈ W then (0 : ℝ≥0∞) else 1) * ∫⁻ ω, c (s(x, y)) * X x y ω ∂μ)
               = ∑' y : Fin d → ℤ, ∑' x : Fin d → ℤ,
                   (if y ∈ W then (0 : ℝ≥0∞) else 1) * ∫⁻ ω, c (s(x, y)) * X x y ω ∂μ :=
-                ENNReal.tsum_comm
+                tsum_comm
             _ = ∑' y : Fin d → ℤ, (if y ∈ W then (0 : ℝ≥0∞) else 1) *
                   (∑' x : Fin d → ℤ, ∫⁻ ω, c (s(x, y)) * X x y ω ∂μ) := by
                 refine tsum_congr fun y => ?_
                 rw [ENNReal.tsum_mul_left]
             _ ≤ ∑' y : Fin d → ℤ, (if y ∈ W then (0 : ℝ≥0∞) else 1) * ((S.card : ℝ≥0∞) * g y) := by
-                refine ENNReal.tsum_le_tsum fun y => mul_le_mul' le_rfl (hfibX y)
+                refine tsum_le_tsum fun y => mul_le_mul' le_rfl (hfibX y)
             _ = (S.card : ℝ≥0∞) * (∑' y : Fin d → ℤ, (if y ∈ W then (0 : ℝ≥0∞) else 1) * g y) := by
                 rw [← ENNReal.tsum_mul_left]
                 exact tsum_congr fun y => by ac_rfl

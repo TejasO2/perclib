@@ -157,7 +157,7 @@ theorem galtonWatsonMeasure_generationSize_eq_zero (n : ℕ) :
 
 /-- On `[0, 1]` the extended generating function takes values in `[0, 1]`. -/
 theorem genFun_ennreal_le_one {s : ℝ≥0∞} (hs : s ≤ 1) : ∑' k, p k * s ^ k ≤ 1 :=
-  (ENNReal.tsum_le_tsum fun _ => mul_le_of_le_one_right zero_le (pow_le_one₀ zero_le hs)
+  (tsum_le_tsum fun _ => mul_le_of_le_one_right zero_le (pow_le_one₀ zero_le hs)
     ).trans_eq p.tsum_coe
 
 /-- On `[0, 1]` the extended generating function agrees with the real one. -/
@@ -267,7 +267,7 @@ theorem galtonWatsonMeasure_extinction_eq_one_iff :
 omit p in
 /-- If `p(1) = 1` then `m ≥ 1`. -/
 theorem one_le_mean_of_apply_one {p : PMF ℕ} (h : p 1 = 1) : 1 ≤ ∑' k : ℕ, (k : ℝ≥0∞) * p k :=
-  le_of_eq_of_le (by simp [h]) (ENNReal.le_tsum (f := fun k : ℕ => (k : ℝ≥0∞) * p k) 1)
+  le_of_eq_of_le (by simp [h]) (le_tsum (f := fun k : ℕ => (k : ℝ≥0∞) * p k) 1)
 
 /-- **Subcritical extinction**: if `m < 1`, extinction is almost sure. -/
 theorem galtonWatsonMeasure_extinction_eq_one_of_mean_lt_one

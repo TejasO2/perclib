@@ -138,7 +138,7 @@ theorem tsum_iterate_row (M : Γ → Γ → ℝ≥0∞) (hM : ∀ g x y, M (g * 
     simp
   | succ n ih =>
     rw [Function.iterate_succ_apply']
-    rw [ENNReal.tsum_comm]
+    rw [tsum_comm]
     simp_rw [ENNReal.tsum_mul_left, tsum_row_eq M hM, hχ, ENNReal.tsum_mul_right, ih, pow_succ]
 
 open Classical in
@@ -156,7 +156,7 @@ theorem tsum_iterate_col (M : Γ → Γ → ℝ≥0∞) (hM : ∀ g x y, M (g * 
     simp
   | succ n ih =>
     rw [Function.iterate_succ_apply']
-    rw [ENNReal.tsum_comm]
+    rw [tsum_comm]
     simp_rw [ENNReal.tsum_mul_right, ih, ENNReal.tsum_mul_left, tsum_col_eq M hM, hχ, pow_succ]
 
 /-! ### Non-vacuity -/

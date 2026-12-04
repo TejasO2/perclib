@@ -345,7 +345,7 @@ theorem measure_pi_le_toMeasure_bind_law {ι : Type*} (σ : PMF ι)
       = ∑' i, σ i * Measure.pi (fun e => (μ e).toMeasure) A := by
         rw [ENNReal.tsum_mul_right, σ.tsum_coe, one_mul]
     _ ≤ _ := by
-        refine ENNReal.tsum_le_tsum fun i => ?_
+        refine tsum_le_tsum fun i => ?_
         gcongr σ i * ?_
         rw [law_toMeasure_apply, measure_pi_toMeasure_apply]
         simpa using sum_prod_mul_indicator_le_law μ ν A hsec (t i) x
@@ -360,7 +360,7 @@ theorem toMeasure_bind_law_le_measure_pi {ι : Type*} (σ : PMF ι)
     (σ.bind fun i => (t i).law μ ν x).toMeasure A ≤ Measure.pi (fun e => (ν e).toMeasure) A := by
   rw [PMF.toMeasure_bind_apply _ _ _ A.toFinite.measurableSet]
   calc _ ≤ ∑' i, σ i * Measure.pi (fun e => (ν e).toMeasure) A := by
-        refine ENNReal.tsum_le_tsum fun i => ?_
+        refine tsum_le_tsum fun i => ?_
         gcongr σ i * ?_
         rw [law_toMeasure_apply, measure_pi_toMeasure_apply]
         simpa using law_le_sum_prod_mul_indicator μ ν A hsec (t i) x

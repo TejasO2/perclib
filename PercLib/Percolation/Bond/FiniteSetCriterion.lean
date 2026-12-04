@@ -114,7 +114,7 @@ open Classical in
 theorem monotone_boundaryFlux_intensity [Countable V] (J : Sym2 V → ℝ≥0) (S : Finset V) (o : V) :
     Monotone fun β : ℝ≥0 => boundaryFlux (intensityProfile J β) S o := by
   intro β₁ β₂ h
-  refine Finset.sum_le_sum fun u _ => ENNReal.tsum_le_tsum fun v => ?_
+  refine Finset.sum_le_sum fun u _ => tsum_le_tsum fun v => ?_
   split_ifs
   · exact le_rfl
   · exact mul_le_mul' (law_intensityProfile_mono (isUpperSet_localConn _ o u)
@@ -226,7 +226,7 @@ theorem continuous_boundaryFlux_intensity (J : Sym2 V → ℝ≥0)
     refine ne_of_lt (lt_of_le_of_lt ?_ (ENNReal.mul_lt_top (ENNReal.coe_lt_top (r := β))
       (hrow u)))
     rw [rowSum_def, ← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun v => ?_
+    refine tsum_le_tsum fun v => ?_
     split_ifs with h1 h2
     · exact zero_le
     · exact zero_le
@@ -276,7 +276,7 @@ theorem boundaryFlux_map_le [Countable V] (J : Sym2 V → ℝ≥0) (σ : V ≃ V
   rw [boundaryFlux_def, boundaryFlux_def, Finset.sum_map]
   refine Finset.sum_le_sum fun u _ => ?_
   rw [← σ.tsum_eq]
-  refine ENNReal.tsum_le_tsum fun v => ?_
+  refine tsum_le_tsum fun v => ?_
   have hv' : σ v ∈ S.map σ.toEmbedding ↔ v ∈ S := by simp
   by_cases hv : v ∈ S
   · rw [ite_eq_left (hv'.2 hv), ite_eq_left hv]
@@ -383,7 +383,7 @@ theorem one_le_boundaryFlux_at_rootCriticalIntensity [Countable V] (J : Sym2 V �
   · rw [← hβc', Finset.mul_sum]
     refine Finset.sum_le_sum fun u _ => ?_
     rw [← mul_assoc, ← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun v => ?_
+    refine tsum_le_tsum fun v => ?_
     by_cases hv : v ∈ S
     · simp [hv]
     · rw [ite_eq_right hv, ite_eq_right hv]

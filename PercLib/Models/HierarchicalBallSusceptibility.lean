@@ -49,7 +49,7 @@ expected number of `v` joined to `x` inside `S` is at most `∑_{v ∈ S} τ(x, 
 theorem tsum_law_localConn_le_tsum_tau {V : Type*} (q : Sym2 V → unitInterval) (S : Set V)
     [DecidablePred (· ∈ S)] (x : V) :
     ∑' v, law q (localConn S x v) ≤ ∑' v, if v ∈ S then tau q x v else 0 := by
-  refine ENNReal.tsum_le_tsum fun v => ?_
+  refine tsum_le_tsum fun v => ?_
   split_ifs with hv
   · exact measure_mono (localConn_subset_conn S x v)
   · rw [localConn_of_notMem_right hv, measure_empty]
@@ -125,15 +125,15 @@ theorem hierarchicalBallSusceptibility_bounds (d L : ℕ) (α c C : ℝ) (hd : 1
             ≤ 1 := by simp
         _ = law q (localConn {z : ℕ →₀ (Fin d → ZMod L) | z.support.sup Nat.succ ≤ 0} 0 0) := by
             rw [localConn_self (by simp), measure_univ]
-        _ ≤ _ := ENNReal.le_tsum (f := fun v => law q (localConn
+        _ ≤ _ := le_tsum (f := fun v => law q (localConn
             {z : ℕ →₀ (Fin d → ZMod L) | z.support.sup Nat.succ ≤ 0} 0 v)) 0
     · obtain ⟨h1, -, -⟩ := hbd n hn
       have hne0 : (L : ℝ≥0∞) ^ (d * n) ≠ 0 := pow_ne_zero _ (by exact_mod_cast hL0.ne')
       have hnet : (L : ℝ≥0∞) ^ (d * n) ≠ ⊤ := ENNReal.pow_ne_top (ENNReal.natCast_ne_top L)
-      refine le_trans ?_ (ENNReal.tsum_le_tsum (f := fun x : ℕ →₀ (Fin d → ZMod L) =>
+      refine le_trans ?_ (tsum_le_tsum (f := fun x : ℕ →₀ (Fin d → ZMod L) =>
         if x.support.sup Nat.succ = n then
           law q (localConn {z : ℕ →₀ (Fin d → ZMod L) | z.support.sup Nat.succ ≤ n} 0 x)
-        else 0) fun x => by split_ifs <;> simp)
+        else 0) fun x => by dsimp only; split_ifs <;> simp)
       calc ENNReal.ofReal (min a 1 * (L : ℝ) ^ (α * n))
             ≤ ENNReal.ofReal (a * (L : ℝ) ^ (α * n)) :=
             ENNReal.ofReal_le_ofReal

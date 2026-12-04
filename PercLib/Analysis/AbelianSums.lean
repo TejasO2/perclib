@@ -153,9 +153,9 @@ theorem hasSum_choose_mul_pow (a : ℝ) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) 
     HasSum (fun n : ℕ => Ring.choose (a + n - 1) n * x ^ n) ((1 - x) ^ (-a)) := by
   have h := (Real.one_div_one_sub_rpow_hasFPowerSeriesOnBall_zero a).hasSum
     (y := x) (by
-      rw [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm]
+      rw [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm]
       have : ‖x‖₊ < 1 := by
-        rw [← NNReal.coe_lt_coe, coe_nnnorm, Real.norm_of_nonneg hx0]; exact hx1
+        rw [← NNReal.coe_lt_coe, coe_nnNorm, Real.norm_of_nonneg hx0]; exact hx1
       exact_mod_cast this)
   rw [FormalMultilinearSeries.ofScalars_apply_eq'] at h
   simpa [Real.rpow_neg (by linarith : (0 : ℝ) ≤ 1 - x), one_div] using h

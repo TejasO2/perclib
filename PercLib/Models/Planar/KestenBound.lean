@@ -208,8 +208,8 @@ theorem sum_range_sum_tau_le_chi (q : Sym2 (LatticeSite 2) → unitInterval) (N 
         omega
     _ = ∑ p ∈ Finset.range N ×ˢ Finset.Icc (-(N : ℤ)) N, tau q 0 (g p) :=
         (Finset.sum_product _ _ (fun p => tau q 0 (g p))).symm
-    _ ≤ ∑' p, tau q 0 (g p) := ENNReal.sum_le_tsum _
-    _ ≤ ∑' y, tau q 0 y := ENNReal.tsum_comp_le_tsum_of_injective hginj _
+    _ ≤ ∑' p, tau q 0 (g p) := sum_le_tsum _
+    _ ≤ ∑' y, tau q 0 y := tsum_comp_le_tsum_of_injective hginj _
     _ = chi q 0 := (chi_eq_tsum_tau q 0).symm
 
 /-- **The susceptibility is infinite at the self-dual point.** For nearest-neighbour bond

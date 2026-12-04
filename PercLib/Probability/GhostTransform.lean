@@ -564,7 +564,7 @@ theorem lipschitzOnWith_rpow_Icc {p : ℝ} (hp : 1 ≤ p) :
   refine (convex_Icc 0 1).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
     (f' := fun x => p * x ^ (p - 1)) (fun x _ =>
       (Real.hasDerivAt_rpow_const (Or.inr hp)).hasDerivWithinAt) fun x hx => ?_
-  rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ (by linarith), Real.norm_eq_abs,
+  rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ (by linarith), Real.norm_eq_abs,
     abs_of_nonneg (by have := Real.rpow_nonneg hx.1 (p - 1); positivity)]
   exact mul_le_of_le_one_right (by linarith)
     (Real.rpow_le_one hx.1 hx.2 (by linarith))

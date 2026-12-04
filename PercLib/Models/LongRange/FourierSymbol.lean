@@ -510,12 +510,12 @@ theorem ofReal_one_sub_fourierSymbol_le (hd : 1 ≤ d) {p : (Fin d → ℤ) → 
       ∑' x : Fin d → ℤ, g ⌊‖x‖⌋₊ := by
     rw [one_sub_fourierSymbol_eq hp0 hp k, ENNReal.ofReal_tsum_of_nonneg
       (mul_one_sub_cos_nonneg hp0 k) (summable_mul_one_sub_cos hp0 hp.summable k)]
-    exact ENNReal.tsum_le_tsum hterm
+    exact tsum_le_tsum hterm
   refine hsum.trans ((tsum_comp_floor_norm_bounds hd g (by simp [hg])).2.trans ?_)
   refine le_trans ?_ (le_of_eq (mul_assoc _ _ _).symm)
   refine mul_le_mul' le_rfl ?_
   rw [← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun n => ?_
+  refine tsum_le_tsum fun n => ?_
   by_cases hn : n = 0
   · simp [hg, hn]
   have hnpos : (0 : ℝ) < n := Nat.cast_pos.2 (Nat.pos_of_ne_zero hn)
@@ -592,8 +592,8 @@ theorem tsum_rpow_mul_min_le {α s : ℝ} (hα : 0 < α) (hs0 : 0 < s) (hs1 : s 
     have hpow : (1 / s) ^ (-α) = s ^ α := by
       rw [one_div, inv_rpow hs0.le, rpow_neg hs0.le, inv_inv]
     rwa [hpow] at this
-  calc _ ≤ ∑' n, (A n + B n) := ENNReal.tsum_le_tsum hsplit
-    _ = ∑' n, A n + ∑' n, B n := ENNReal.tsum_add
+  calc _ ≤ ∑' n, (A n + B n) := tsum_le_tsum hsplit
+    _ = ∑' n, A n + ∑' n, B n := tsum_add
     _ ≤ _ := add_le_add (le_of_eq hAsum) hBsum
 
 /-! ### One-dimensional sums -/
@@ -681,7 +681,7 @@ theorem sum_rpow_le_of_two_lt {α : ℝ} (hα2 : 2 < α) (N : ℕ) :
     congr 2
     ring
   rw [hsum]
-  exact ENNReal.sum_le_tsum _
+  exact sum_le_tsum _
 
 /-- A coordinate of largest absolute value carries a `1/√d` share of the Euclidean norm. -/
 theorem exists_euclid_le_mul_abs (hd : 1 ≤ d) (k : Fin d → ℝ) :

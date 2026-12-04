@@ -81,7 +81,7 @@ def insertIntoPart (P : Finpartition s) (ha : a ∉ s) (t : Finset α) (ht : t �
   sup_parts := by
     have h := P.sup_parts
     rw [← insert_erase ht, sup_insert] at h
-    simp only [sup_insert, id, sup_eq_union] at h ⊢
+    simp only [sup_insert, id] at h ⊢
     rw [insert_union, h]
   bot_notMem h := by
     rcases mem_insert.1 h with h | h

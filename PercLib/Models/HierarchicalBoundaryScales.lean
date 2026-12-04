@@ -89,7 +89,7 @@ theorem one_le_tsum_law_localConn_ball (q : Sym2 (ℕ →₀ (Fin d → ZMod L))
   calc (1 : ℝ≥0∞) = law q (localConn {z : ℕ →₀ (Fin d → ZMod L) |
         z.support.sup Nat.succ ≤ n} 0 0) := by
         rw [localConn_self (by simp), measure_univ]
-    _ ≤ _ := ENNReal.le_tsum (f := fun z => law q (localConn {z : ℕ →₀ (Fin d → ZMod L) |
+    _ ≤ _ := le_tsum (f := fun z => law q (localConn {z : ℕ →₀ (Fin d → ZMod L) |
         z.support.sup Nat.succ ≤ n} 0 z)) 0
 
 /-- `χ_n(β) < ∞`: it is at most the volume of the ball. -/
@@ -105,7 +105,7 @@ theorem tsum_law_localConn_ball_ne_top (q : Sym2 (ℕ →₀ (Fin d → ZMod L))
 theorem monotone_tsum_law_localConn_ball (n : ℕ) :
     Monotone fun β : ℝ≥0 => ∑' z, law (intensityProfile J β)
       (localConn {z : ℕ →₀ (Fin d → ZMod L) | z.support.sup Nat.succ ≤ n} 0 z) :=
-  fun _ _ h => ENNReal.tsum_le_tsum fun z =>
+  fun _ _ h => tsum_le_tsum fun z =>
     law_intensityProfile_mono (isUpperSet_localConn _ 0 z) (measurableSet_localConn _ 0 z) J h
 
 omit [NeZero L] in
@@ -114,7 +114,7 @@ theorem ballExitRate_le_mul (n : ℕ) (β : ℝ≥0) :
     ballExitRate J n β ≤ β * ∑' y : ℕ →₀ (Fin d → ZMod L),
       if n < y.support.sup Nat.succ then (J s(0, y) : ℝ≥0∞) else 0 := by
   rw [ballExitRate, ← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun y => ?_
+  refine tsum_le_tsum fun y => ?_
   split_ifs
   · exact_mod_cast intensityProfile_toNNReal_le J β _
   · simp

@@ -143,7 +143,7 @@ theorem generationSizeFrom_succ_eq_shift (k n : ℕ) (ω : ℕ → ℕ → ℕ) 
 theorem totalProgenyFrom_eq_add_shift (k : ℕ) (ω : ℕ → ℕ → ℕ) :
     totalProgenyFrom k ω =
       k + totalProgenyFrom (∑ j ∈ Finset.range k, ω 0 j) fun i => ω (i + 1) := by
-  rw [totalProgenyFrom, tsum_eq_zero_add' ENNReal.summable, generationSizeFrom_zero]
+  rw [totalProgenyFrom, tsum_eq_zero_add' CompleteLattice.summable, generationSizeFrom_zero]
   simp only [generationSizeFrom_succ_eq_shift]
   rfl
 
@@ -224,7 +224,7 @@ theorem galtonWatsonMeasure_totalProgenyFrom_eq_tsum (k n : ℕ) :
     split_ifs with hkn
     · congr 1; ext y; simp [natCast_add_eq_natCast_iff, hkn]
     · convert measure_empty (μ := galtonWatsonMeasure p)
-      ext y; simp [natCast_add_eq_natCast_iff, hkn]
+      simp [natCast_add_eq_natCast_iff, hkn]
   · intro m m' hne
     exact Set.disjoint_left.2 fun ω h1 h2 => hne (h1.1.symm.trans h2.1)
   · exact fun m => (measurable_pi_apply 0 (hA m)).inter
@@ -238,10 +238,9 @@ theorem galtonWatsonMeasure_totalProgenyFrom_zero_left (r : ℕ) :
 
 theorem galtonWatsonMeasure_totalProgenyFrom_of_lt {m r : ℕ} (h : r < m) :
     galtonWatsonMeasure p {ω | totalProgenyFrom m ω = r} = 0 := by
-  convert measure_empty (μ := galtonWatsonMeasure p)
-  ext ω
-  simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-  intro hω
+  rw [Set.eq_empty_iff_forall_notMem.2 fun ω (hω : ω ∈ {ω | totalProgenyFrom m ω = r}) => ?_,
+    measure_empty]
+  simp only [Set.mem_ofPred_eq] at hω
   have := le_totalProgenyFrom m ω
   rw [hω] at this
   exact absurd (by exact_mod_cast this : m ≤ r) (by omega)

@@ -138,13 +138,13 @@ theorem posSemidef_fromBlocks_sub_smul_one_iff {V : Type*} [DecidableEq V]
           (B.submatrix Subtype.val Subtype.val)
           (A.submatrix Subtype.val Subtype.val) - δ • (1 : Matrix (s ⊕ s) (s ⊕ s) ℝ) := by
     intro s
-    ext (i | i) (j | j) <;> simp [one_apply]
+    ext (i | i) (j | j) <;> simp [Matrix.one_apply]
   have hsub : ∀ (s : Finset V) (C : Matrix V V ℝ),
       (C - δ • (1 : Matrix V V ℝ)).submatrix Subtype.val Subtype.val =
         C.submatrix Subtype.val Subtype.val - δ • (1 : Matrix s s ℝ) := by
     intro s C
     ext i j
-    simp [one_apply]
+    simp [Matrix.one_apply]
   have hfin : ∀ s : Finset V,
       ((fromBlocks A B B A - δ • (1 : Matrix (V ⊕ V) (V ⊕ V) ℝ)).submatrix
         (Sum.map (Subtype.val : s → V) (Subtype.val : s → V))

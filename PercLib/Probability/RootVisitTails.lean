@@ -406,7 +406,7 @@ theorem lintegral_exp_visitCount_le [IsProbabilityMeasure μ] (hm : ∀ k, Measu
   simp only [pow_zero, one_mul, zero_add] at h
   rw [h]
   calc _ ≤ ∑' k : ℕ, ENNReal.ofReal (θ ^ k / k !) * (k ! : ℝ≥0∞) :=
-        ENNReal.tsum_le_tsum fun k => by
+        tsum_le_tsum fun k => by
           gcongr; exact lintegral_ofReal_visitCount_div_pow_le hm hZ n k
     _ = ∑' k : ℕ, ENNReal.ofReal (θ ^ k) := by
         congr 1

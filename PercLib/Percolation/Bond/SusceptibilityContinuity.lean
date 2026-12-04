@@ -102,7 +102,7 @@ theorem tendsto_boundaryFlux_exhaustion (q : Sym2 V → unitInterval) {Q : ℝ�
   set R : ℕ → V → ℝ≥0∞ := fun n u => ∑' v, if v ∈ T n then 0 else
       (if v = u then 0 else (unitInterval.toNNReal (q s(u, v)) : ℝ≥0∞)) with hR
   have hRle : ∀ n u, R n u ≤ Q := fun n u =>
-    (ENNReal.tsum_le_tsum fun v => by split_ifs <;> simp).trans
+    (tsum_le_tsum fun v => by split_ifs <;> simp).trans
       ((rowSum_toENNReal q u).ge.trans (hrow u))
   have hRlim : ∀ u, Tendsto (fun n => R n u) atTop (𝓝 0) := fun u =>
     tendsto_exteriorRow_zero q u ((hrow u).trans_lt hQ).ne hT hcov
@@ -112,10 +112,10 @@ theorem tendsto_boundaryFlux_exhaustion (q : Sym2 V → unitInterval) {Q : ℝ�
   -- Upper bound `Φ_n ≤ ∑' u, tau q o u * R n u`.
   have hle : ∀ n, (boundaryFlux q (T n) o) ≤ ∑' u, tau q o u * R n u := by
     intro n
-    refine le_trans (Finset.sum_le_sum fun u hu => ?_) (ENNReal.sum_le_tsum _)
+    refine le_trans (Finset.sum_le_sum fun u hu => ?_) (sum_le_tsum _)
     simp only [hR]
     rw [← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun v => ?_
+    refine tsum_le_tsum fun v => ?_
     by_cases hv : v ∈ T n
     · simp [hv]
     · have hvu : v ≠ u := fun h => hv (h ▸ hu)
@@ -145,7 +145,7 @@ theorem tendsto_boundaryFlux_exhaustion (q : Sym2 V → unitInterval) {Q : ℝ�
     · exact tsum_congr fun u => (ENNReal.ofReal_toReal (hfin n u)).symm
     · exact ENNReal.summable_toReal (ne_top_of_le_ne_top
         (by rw [ENNReal.tsum_mul_left]; exact ENNReal.mul_ne_top hQ.ne hsum_tau)
-        (ENNReal.tsum_le_tsum fun u => (mul_le_mul' le_rfl (hRle n u)).trans_eq (mul_comm _ _)))
+        (tsum_le_tsum fun u => (mul_le_mul' le_rfl (hRle n u)).trans_eq (mul_comm _ _)))
   have hlim : Tendsto (fun n => ∑' u, tau q o u * R n u) atTop (𝓝 0) := by
     simp_rw [hen]
     have := (ENNReal.continuous_ofReal.tendsto 0).comp hreal

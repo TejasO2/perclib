@@ -88,7 +88,7 @@ theorem tau_le_tsum_host_paths [Countable V] (G : SimpleGraph V) (q : Sym2 V →
         {ω : Config V | (r.1.edges.toFinset : Set (Sym2 V)) ⊆ ω}) := measure_mono_ae hsub
     _ ≤ ∑' r : G.Path x y, law q {ω : Config V | (r.1.edges.toFinset : Set (Sym2 V)) ⊆ ω} :=
         measure_iUnion_le _
-    _ ≤ _ := ENNReal.tsum_le_tsum fun r => by
+    _ ≤ _ := tsum_le_tsum fun r => by
         rw [law, PercLib.Probability.prodBernoulli_subset]
         have hcard : r.1.edges.toFinset.card = r.1.length := by
           rw [List.toFinset_card_of_nodup r.2.isTrail.edges_nodup, SimpleGraph.Walk.length_edges]
@@ -196,7 +196,7 @@ theorem tau_zdGraph_le {p : unitInterval} {lam : ℝ≥0∞} {N : ℕ}
   refine h1.trans ?_
   -- Group the paths by length.
   rw [← (Equiv.sigmaFiberEquiv fun r : (zdGraph d).Path 0 y => r.1.length).tsum_eq,
-    ENNReal.tsum_sigma']
+    tsum_sigma']
   have hfib : ∀ ℓ, ∑' r : {r : (zdGraph d).Path 0 y // r.1.length = ℓ},
       P ^ (((Equiv.sigmaFiberEquiv fun r : (zdGraph d).Path 0 y => r.1.length) ⟨ℓ, r⟩).1.length) ≤
       (if L ≤ ℓ then (P * lam) ^ L * (P * lam) ^ (ℓ - L) else 0) := by
@@ -217,7 +217,7 @@ theorem tau_zdGraph_le {p : unitInterval} {lam : ℝ≥0∞} {N : ℕ}
         rw [← r.2]; exact l1_le_length r.1.1)⟩
       rw [(ENat.card_eq_zero_iff_empty _).2 hempty]
       simp
-  refine (ENNReal.tsum_le_tsum hfib).trans (le_of_eq ?_)
+  refine (tsum_le_tsum hfib).trans (le_of_eq ?_)
   -- The geometric tail.
   have hinj : Function.Injective fun k : ℕ => k + L := fun a b h => by simpa using h
   rw [← hinj.tsum_eq (f := fun ℓ => if L ≤ ℓ then (P * lam) ^ L * (P * lam) ^ (ℓ - L) else 0)
@@ -572,7 +572,7 @@ example : chi (intensityProfile (radialKernel (normSeminorm ℝ (Fin 1 → ℝ))
     · simp [f, hz]
     · simp [f, hz, one_le_norm_of_ne_zero hz]
   have hM : ∑' z, f z ≤ 4 := by
-    have h := (ENNReal.tsum_le_tsum hle).trans htail
+    have h := (tsum_le_tsum hle).trans htail
     rw [← ENNReal.ofReal_tsum_of_nonneg hf0 hs] at h
     have h4 : (((2 * 1 * 3 ^ (1 - 1) : ℕ) : ℝ) * ((1 + 1 / 1) * (1 : ℝ) ^ (-(1 : ℝ)))) = 4 := by
       norm_num

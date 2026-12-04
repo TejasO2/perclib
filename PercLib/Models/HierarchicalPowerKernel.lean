@@ -102,7 +102,7 @@ theorem tsum_level_sub_gt_le_of_powerLaw [NeZero L] (hL : 2 ≤ L) {α C : ℝ} 
       rw [neg_mul]
       exact mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg hLpos.le _)
     · exact le_rfl
-  refine (ENNReal.tsum_le_tsum hle).trans (le_of_eq ?_)
+  refine (tsum_le_tsum hle).trans (le_of_eq ?_)
   rw [tsum_level_gt_eq J' C.toNNReal ρ hJ' n u]
   have hNr : (L : ℝ≥0∞) ^ d * ρ = ENNReal.ofReal ((L : ℝ) ^ (-α)) := by
     rw [← ENNReal.ofReal_coe_nnreal, hρ, ← ENNReal.ofReal_natCast,
@@ -162,7 +162,7 @@ theorem summable_of_powerLaw [NeZero L] (hL : 2 ≤ L) {α C : ℝ} (hα : 0 < �
         = ∑' v, ((if v = u then (J s(u, u) : ℝ≥0∞) else 0) +
             if v = u then 0 else (J s(u, v) : ℝ≥0∞)) :=
           tsum_congr fun v => by by_cases hv : v = u <;> simp [hv]
-      _ = _ := by rw [ENNReal.tsum_add, tsum_ite_eq, rowSum_def]
+      _ = _ := by rw [tsum_add, tsum_ite_eq, rowSum_def]
   rw [hsplit]
   exact ENNReal.add_ne_top.2 ⟨ENNReal.coe_ne_top,
     ne_top_of_le_ne_top ENNReal.ofReal_ne_top (rowSum_le_of_powerLaw hL hα J hJ u)⟩

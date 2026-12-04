@@ -194,7 +194,7 @@ theorem tau_root_eq (J : Sym2 (ℕ × ℕ) → ℝ≥0)
   change law _ (conn _ _) = _
   refine measure_congr ?_
   filter_upwards [ae_subset_J_pos J β] with ω hω
-  refine propext ?_
+  refine ?_
   change (openGraph ω).Reachable (0, 0) (k, j) ↔ _ ⊆ ω
   rw [reachable_root_iff J hJ4 hω]
   simp only [Finset.coe_union, Finset.coe_image, Finset.coe_range, Set.union_subset_iff,
@@ -442,7 +442,7 @@ theorem chi_lt_top_iff (J : Sym2 (ℕ × ℕ) → ℝ≥0)
   have hp1 : p < 1 := by linarith [Real.exp_pos (-(β : ℝ))]
   have hchi : chi (intensityProfile J β) (0, 0) =
       ∑' k : ℕ, ∑' j : ℕ, tau (intensityProfile J β) (0, 0) (k, j) := by
-    rw [chi_eq_tsum_tau, ENNReal.tsum_prod']
+    rw [chi_eq_tsum_tau, tsum_prod']
   -- `β < log 2 ↔ 2 p < 1`
   have hlog : (β : ℝ) < Real.log 2 ↔ 2 * p < 1 := by
     rw [hpdef]
@@ -534,15 +534,15 @@ theorem chi_lt_top_iff (J : Sym2 (ℕ × ℕ) → ℝ≥0)
             simp
         _ ≤ ∑ j ∈ Finset.Icc 1 (2 ^ k), tau (intensityProfile J β) (0, 0) (k, j) :=
             Finset.sum_le_sum hj
-        _ ≤ ∑' j : ℕ, tau (intensityProfile J β) (0, 0) (k, j) := ENNReal.sum_le_tsum _
+        _ ≤ ∑' j : ℕ, tau (intensityProfile J β) (0, 0) (k, j) := sum_le_tsum _
     have htop : ∑' k : ℕ, ∑' j : ℕ, tau (intensityProfile J β) (0, 0) (k, j) = ⊤ := by
       refine top_unique ?_
       calc (⊤ : ℝ≥0∞) = ∑' _k : ℕ, (1 / 2 : ℝ≥0∞) :=
             (ENNReal.tsum_const_eq_top_of_ne_zero (by norm_num)).symm
         _ ≤ ∑' k : ℕ, ∑' j : ℕ, tau (intensityProfile J β) (0, 0) (k + 2, j) :=
-            ENNReal.tsum_le_tsum fun k => hterm (k + 2) (by omega)
+            tsum_le_tsum fun k => hterm (k + 2) (by omega)
         _ ≤ ∑' k : ℕ, ∑' j : ℕ, tau (intensityProfile J β) (0, 0) (k, j) :=
-            ENNReal.tsum_comp_le_tsum_of_injective (add_left_injective 2)
+            tsum_comp_le_tsum_of_injective (add_left_injective 2)
               (fun k => ∑' j : ℕ, tau (intensityProfile J β) (0, 0) (k, j))
     exact (lt_irrefl _ (htop ▸ hfin))
   · -- finiteness when `2 p < 1`
@@ -553,7 +553,7 @@ theorem chi_lt_top_iff (J : Sym2 (ℕ × ℕ) → ℝ≥0)
       intro k
       calc ∑' j : ℕ, tau (intensityProfile J β) (0, 0) (k, j)
           ≤ ∑' j : ℕ, (if j ≤ 2 ^ k then P ^ k else 0) := by
-            refine ENNReal.tsum_le_tsum fun j => ?_
+            refine tsum_le_tsum fun j => ?_
             rw [tau_root_eq J hJ4 β k j]
             split_ifs with hj
             · exact prod_le_backbone J hJ1 β k j
@@ -573,9 +573,9 @@ theorem chi_lt_top_iff (J : Sym2 (ℕ × ℕ) → ℝ≥0)
       exact h2p
     have hP1 : P < 1 := by rw [hP, ENNReal.ofReal_lt_one]; exact hp1
     calc ∑' k : ℕ, ∑' j : ℕ, tau (intensityProfile J β) (0, 0) (k, j)
-        ≤ ∑' k : ℕ, ((2 * P) ^ k + P ^ k) := ENNReal.tsum_le_tsum hrow
+        ≤ ∑' k : ℕ, ((2 * P) ^ k + P ^ k) := tsum_le_tsum hrow
       _ = (1 - 2 * P)⁻¹ + (1 - P)⁻¹ := by
-          rw [ENNReal.tsum_add, ENNReal.tsum_geometric, ENNReal.tsum_geometric]
+          rw [tsum_add, ENNReal.tsum_geometric, ENNReal.tsum_geometric]
       _ < ⊤ := ENNReal.add_lt_top.2 ⟨ENNReal.inv_lt_top.2 (tsub_pos_of_lt h2P),
           ENNReal.inv_lt_top.2 (tsub_pos_of_lt hP1)⟩
 

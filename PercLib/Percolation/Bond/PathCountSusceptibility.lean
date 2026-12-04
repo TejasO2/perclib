@@ -80,9 +80,9 @@ theorem ENNReal.tsum_coe_mul_pow_lt_top_of_tendsto_rpow_inv {u : ℕ → ℝ≥0
         _ = ((p : ℝ) * lam) ^ n := by ring
   calc ∑' n, (u n : ℝ≥0∞) * (p : ℝ≥0∞) ^ n
       ≤ ∑' n, ((if n < N + 1 then (u n : ℝ≥0∞) * (p : ℝ≥0∞) ^ n else 0) + r ^ n) :=
-        ENNReal.tsum_le_tsum hle
+        tsum_le_tsum hle
     _ = ∑' n, (if n < N + 1 then (u n : ℝ≥0∞) * (p : ℝ≥0∞) ^ n else 0) + ∑' n, r ^ n :=
-        ENNReal.tsum_add
+        tsum_add
     _ < ∞ := by
         rw [tsum_eq_sum (s := Finset.range (N + 1)) fun n hn => by
           rw [Finset.mem_range] at hn
@@ -135,19 +135,19 @@ theorem chi_le_tsum_card_paths_mul_pow [Countable V] (G : SimpleGraph V)
     calc tau q x y ≤ law q (⋃ n, ⋃ r : P n, A n r) := measure_mono_ae hsub
       _ ≤ ∑' n, law q (⋃ r : P n, A n r) := measure_iUnion_le _
       _ ≤ ∑' n, ∑' r : P n, law q (A n r) :=
-          ENNReal.tsum_le_tsum fun n => measure_iUnion_le _
+          tsum_le_tsum fun n => measure_iUnion_le _
       _ ≤ _ := by
-          refine ENNReal.tsum_le_tsum fun n => ENNReal.tsum_le_tsum fun r => ?_
+          refine tsum_le_tsum fun n => tsum_le_tsum fun r => ?_
           simp only [A]
           split_ifs
           · exact law_edges_subset_le_pow G q p hle r.1.2 r.2
           · simp
   rw [chi_eq_tsum_tau]
   calc ∑' y, tau q x y
-      ≤ ∑' y, ∑' n, ∑' r : P n, (if r.1.1 = y then c n else 0) := ENNReal.tsum_le_tsum hτ
+      ≤ ∑' y, ∑' n, ∑' r : P n, (if r.1.1 = y then c n else 0) := tsum_le_tsum hτ
     _ = ∑' n, ∑' r : P n, ∑' y, (if r.1.1 = y then c n else 0) := by
-        rw [ENNReal.tsum_comm]
-        exact tsum_congr fun n => ENNReal.tsum_comm
+        rw [tsum_comm]
+        exact tsum_congr fun n => tsum_comm
     _ = ∑' n, ∑' _r : P n, c n := by
         refine tsum_congr fun n => tsum_congr fun r => ?_
         simp

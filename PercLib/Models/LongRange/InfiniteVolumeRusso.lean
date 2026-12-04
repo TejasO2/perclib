@@ -655,7 +655,7 @@ theorem cutoff_dominator {N : ModelNorm (Fin d → ℝ)} (hKa : AntitoneOn K (Io
       simp
   -- the sum over ordered pairs
   have hw : ∑' p, w p = nR * chi q o := by
-    rw [ENNReal.tsum_prod', chi_eq_tsum_tau, ← ENNReal.tsum_mul_left]
+    rw [tsum_prod', chi_eq_tsum_tau, ← ENNReal.tsum_mul_left]
     refine tsum_congr fun x => ?_
     simp only [w]
     simp_rw [ite_and]
@@ -676,17 +676,17 @@ theorem cutoff_dominator {N : ModelNorm (Fin d → ℝ)} (hKa : AntitoneOn K (Io
       ENNReal.ofReal (β * L) * 2 * nR * chi (intensityProfile (cutoffKernel N K R) β) o := by
     calc ∑ e ∈ S, ENNReal.ofReal |c e| * law q {ω | ∃ x ∈ e, x ∈ cluster ω o}
         ≤ ∑' e, ENNReal.ofReal |c e| * law q {ω | ∃ x ∈ e, x ∈ cluster ω o} :=
-          ENNReal.sum_le_tsum S
+          sum_le_tsum S
       _ ≤ ∑' e, ENNReal.ofReal (β * L) * (w (Quot.out e) +
           w (Quot.out e : (Fin d → ℤ) × (Fin d → ℤ)).swap) :=
-          ENNReal.tsum_le_tsum hpair
+          tsum_le_tsum hpair
       _ = ENNReal.ofReal (β * L) * (∑' e, w (Quot.out e) + ∑' e,
           w (Quot.out e : (Fin d → ℤ) × (Fin d → ℤ)).swap) := by
-          rw [ENNReal.tsum_mul_left, ENNReal.tsum_add]
+          rw [ENNReal.tsum_mul_left, tsum_add]
       _ ≤ ENNReal.ofReal (β * L) * (∑' p, w p + ∑' p, w p) := by
           gcongr
-          · exact ENNReal.tsum_comp_le_tsum_of_injective hinj w
-          · exact ENNReal.tsum_comp_le_tsum_of_injective hinj' w
+          · exact tsum_comp_le_tsum_of_injective hinj w
+          · exact tsum_comp_le_tsum_of_injective hinj' w
       _ = ENNReal.ofReal (β * L) * 2 * nR * chi q o := by
           rw [hw, ← two_mul]; ring
       _ ≤ _ := by gcongr
@@ -854,7 +854,7 @@ theorem tsum_touch_le (q : Sym2 (Fin d → ℤ) → unitInterval) (R : ℝ) (o :
     · simp [radialKernel_of_ne hdiag, hlt]
   have hw : ∑' p, w p = ({z : Fin d → ℤ | z ≠ 0 ∧ N (Int.cast ∘ z) < R}.encard : ℝ≥0∞) *
       chi q o := by
-    rw [ENNReal.tsum_prod', chi_eq_tsum_tau, ← ENNReal.tsum_mul_left]
+    rw [tsum_prod', chi_eq_tsum_tau, ← ENNReal.tsum_mul_left]
     refine tsum_congr fun x => ?_
     simp only [w]
     have : ∀ y, (if x ≠ y ∧ N (Int.cast ∘ (x - y)) < R then tau q o x else 0) =
@@ -870,11 +870,11 @@ theorem tsum_touch_le (q : Sym2 (Fin d → ℤ) → unitInterval) (R : ℝ) (o :
   calc ∑' e, (radialKernel N (fun s => if s < R then 1 else 0) e : ℝ≥0∞) *
         law q {ω | ∃ x ∈ e, x ∈ cluster ω o}
       ≤ ∑' e, (w (Quot.out e) + w (Quot.out e : (Fin d → ℤ) × (Fin d → ℤ)).swap) :=
-        ENNReal.tsum_le_tsum hpair
+        tsum_le_tsum hpair
     _ = ∑' e, w (Quot.out e) + ∑' e, w (Quot.out e : (Fin d → ℤ) × (Fin d → ℤ)).swap :=
-        ENNReal.tsum_add
-    _ ≤ ∑' p, w p + ∑' p, w p := add_le_add (ENNReal.tsum_comp_le_tsum_of_injective hinj w)
-        (ENNReal.tsum_comp_le_tsum_of_injective hinj' w)
+        tsum_add
+    _ ≤ ∑' p, w p + ∑' p, w p := add_le_add (tsum_comp_le_tsum_of_injective hinj w)
+        (tsum_comp_le_tsum_of_injective hinj' w)
     _ = _ := by rw [hw, ← two_mul, mul_assoc]
 
 /-- The cut-off family is translation invariant, so its susceptibility does not depend on
@@ -1200,7 +1200,7 @@ theorem chi_cutoff_example_ne_top :
     congr 1
     exact propext ⟨fun h => by rw [h, sub_self], fun h => (sub_eq_zero.1 h.symm).symm⟩
   have hk : ∑' z, (k z : ℝ≥0∞) ≤ ((4 : ℝ≥0) : ℝ≥0∞) := by
-    refine le_trans (ENNReal.tsum_le_tsum fun z => ?_) ((tsum_ofReal_powerLaw_tail_le le_rfl
+    refine le_trans (tsum_le_tsum fun z => ?_) ((tsum_ofReal_powerLaw_tail_le le_rfl
       one_pos le_rfl).trans_eq ?_)
     · by_cases hz : z = 0
       · simp [k, hz, cutoffKernel_def]

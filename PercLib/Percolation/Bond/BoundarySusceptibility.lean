@@ -110,7 +110,7 @@ theorem tau_le_deleted_add [Countable V] (q : Sym2 V → unitInterval) (S : Set 
       ∑' c : S, tau q y c * tau q c w := by
   refine (measure_mono (conn_subset_deleted_union S y w)).trans
     ((measure_union_le _ _).trans (add_le_add_right ?_ _))
-  refine (measure_iUnion_le _).trans (ENNReal.tsum_le_tsum fun c => ?_)
+  refine (measure_iUnion_le _).trans (tsum_le_tsum fun c => ?_)
   exact countable_profile_bk q (isUpperSet_conn _ _) (isUpperSet_conn _ _)
 
 /-! ### Last exit from a finite set -/
@@ -161,7 +161,7 @@ theorem boundarySum_le [Countable V] (q : Sym2 V → unitInterval) (S : Finset V
   have hqq : ∀ x y, qq x y = qq y x := fun x y => by simp only [qq, Sym2.eq_swap]
   calc ∑ u ∈ S, ∑' w, (if w ∈ S then 0 else tau q u w)
       ≤ ∑ u ∈ S, ∑' w, ∑' x, ∑ y ∈ S, D w x * qq x y * tau q y u := by
-        refine Finset.sum_le_sum fun u hu => ENNReal.tsum_le_tsum fun w => ?_
+        refine Finset.sum_le_sum fun u hu => tsum_le_tsum fun w => ?_
         split_ifs with hw
         · exact zero_le
         · refine (tau_le_lastExit q S hu hw).trans_eq (tsum_congr fun x => ?_)
@@ -170,15 +170,15 @@ theorem boundarySum_le [Countable V] (q : Sym2 V → unitInterval) (S : Finset V
     _ = ∑ y ∈ S, ∑ u ∈ S, ∑' x, ∑' w, tau q y u * (qq y x * D x w) := by
         have hs : ∀ u w, ∑' x, ∑ y ∈ S, D w x * qq x y * tau q y u =
             ∑ y ∈ S, ∑' x, D w x * qq x y * tau q y u := fun u w =>
-          Summable.tsum_finsetSum fun _ _ => ENNReal.summable
+          Summable.tsum_finsetSum fun _ _ => CompleteLattice.summable
         simp_rw [hs]
         have hs' : ∀ u, ∑' w, ∑ y ∈ S, ∑' x, D w x * qq x y * tau q y u =
             ∑ y ∈ S, ∑' w, ∑' x, D w x * qq x y * tau q y u := fun u =>
-          Summable.tsum_finsetSum fun _ _ => ENNReal.summable
+          Summable.tsum_finsetSum fun _ _ => CompleteLattice.summable
         simp_rw [hs']
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun u _ => ?_
-        rw [ENNReal.tsum_comm]
+        rw [tsum_comm]
         refine tsum_congr fun x => tsum_congr fun w => ?_
         rw [hD, hqq]
         ring
@@ -192,7 +192,7 @@ theorem tsum_law_deleted_le_chi [Countable V] (q : Sym2 V → unitInterval) (S :
     (x : V) :
     ∑' w, law q (localConn Sᶜ x w) ≤ chi q x := by
   rw [chi_eq_tsum_tau]
-  exact ENNReal.tsum_le_tsum fun w => law_deleted_le_tau q S x w
+  exact tsum_le_tsum fun w => law_deleted_le_tau q S x w
 
 /-- Connection with `S` deleted from a vertex of `S` is impossible. -/
 theorem setOf_deleted_of_mem (S : Set V) {x : V} (hx : x ∈ S) (w : V) :
@@ -212,7 +212,7 @@ theorem boundarySum_le_intensity [Countable V] (J : Sym2 V → ℝ≥0) (β : �
   refine (boundarySum_le _ S).trans (Finset.sum_le_sum fun y _ => ?_)
   refine mul_le_mul_right ?_ _
   rw [← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun x => ?_
+  refine tsum_le_tsum fun x => ?_
   by_cases hx : x ∈ S
   · have h0 : ∀ w, law (intensityProfile J β) (localConn (S : Set V)ᶜ x w) = 0 := fun w => by
       rw [setOf_deleted_of_mem _ (Finset.mem_coe.2 hx), measure_empty]
@@ -220,7 +220,7 @@ theorem boundarySum_le_intensity [Countable V] (J : Sym2 V → ℝ≥0) (β : �
   · rw [ite_eq_right hx, ← mul_assoc]
     refine mul_le_mul_left ?_ _
     have := intensityProfile_toNNReal_le J β s(y, x)
-    exact_mod_cast this
+    exact NNReal.coe_le_coe.2 this
 
 open Classical in
 /-- With off-diagonal row sums of `J` at most `1`, `φ_y ≤ χ_max` for `y ∈ S`. -/
@@ -232,7 +232,7 @@ theorem boundaryRow_le_iSup_chi [Countable V] (J : Sym2 V → ℝ≥0) (β : ℝ
       ⨆ u, chi (intensityProfile J β) u := by
   calc _ ≤ ∑' x, (if x = y then 0 else (J s(y, x) : ℝ≥0∞)) *
         ⨆ u, chi (intensityProfile J β) u := by
-        refine ENNReal.tsum_le_tsum fun x => ?_
+        refine tsum_le_tsum fun x => ?_
         by_cases hx : x ∈ S
         · simp [hx]
         · have hxy : x ≠ y := fun h => hx (h ▸ hy)
@@ -301,7 +301,7 @@ theorem boundarySum_sq_div_le
       fun y hy => ENNReal.mul_ne_top (ENNReal.sum_ne_top.2 fun u _ => htau y u)
         (ENNReal.mul_ne_top ENNReal.coe_ne_top (hrow y hy))
     have hL : ∀ u ∈ S, ∑' w, (if w ∈ S then 0 else tau q u w) ≠ ⊤ := fun u _ =>
-      ne_top_of_le_ne_top hχ ((ENNReal.tsum_le_tsum fun w => by
+      ne_top_of_le_ne_top hχ ((tsum_le_tsum fun w => by
         split_ifs <;> simp).trans ((chi_eq_tsum_tau q u).symm.le.trans (le_iSup _ u)))
     have := (ENNReal.toReal_le_toReal (ENNReal.sum_ne_top.2 hL)
       (ENNReal.sum_ne_top.2 hfinR)).2 hE
@@ -366,7 +366,7 @@ theorem toReal_chi_eq_add [Countable V] (q : Sym2 V → unitInterval) (u : V)
     have h1 : ∑ w ∈ S, tau q u w = ∑' w, if w ∈ S then tau q u w else 0 :=
       ((tsum_eq_sum (s := S) fun w hw => ite_eq_right hw).trans
         (Finset.sum_congr rfl fun w hw => ite_eq_left hw)).symm
-    rw [chi_eq_tsum_tau, h1, ← ENNReal.tsum_add]
+    rw [chi_eq_tsum_tau, h1, ← tsum_add]
     refine tsum_congr fun w => ?_
     split_ifs <;> simp
   have htau : ∀ w, tau q u w ≠ ⊤ := fun w => ne_top_of_le_ne_top ENNReal.one_ne_top

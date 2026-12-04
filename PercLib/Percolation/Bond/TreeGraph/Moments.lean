@@ -185,7 +185,7 @@ theorem tsum_fin_prod (m : ℕ) (f : Fin m → V → ℝ≥0∞) :
     rw [tsum_congr key, Fin.prod_univ_succ, ← ih fun i => f i.succ, ← ENNReal.tsum_mul_right]
     calc ∑' c : V × (Fin m → V), f 0 c.1 * ∏ i, f i.succ (c.2 i)
         = ∑' v, ∑' y : Fin m → V, f 0 v * ∏ i, f i.succ (y i) :=
-          ENNReal.tsum_prod (f := fun v (y : Fin m → V) => f 0 v * ∏ i, f i.succ (y i))
+          tsum_prod (f := fun v (y : Fin m → V) => f 0 v * ∏ i, f i.succ (y i))
       _ = _ := tsum_congr fun v => ENNReal.tsum_mul_left
 
 /-- The indicator of `{z ↔ x_i ∀ i ∈ A}` is the product of the indicators. -/
@@ -314,11 +314,11 @@ theorem lintegral_encard_pow_le_branch [Countable V] (q : Sym2 V → unitInterva
         (∫⁻ ω, ((cluster ω z).encard : ℝ≥0∞) ^ A.card ∂law q) *
           ∫⁻ ω, ((cluster ω z).encard : ℝ≥0∞) ^ (n + 2 - A.card) ∂law q := by
   rw [lintegral_encard_pow_eq_tsum]
-  refine (ENNReal.tsum_le_tsum fun x => law_forall_conn_le q x univ
+  refine (tsum_le_tsum fun x => law_forall_conn_le q x univ
     (by rw [Finset.card_univ, Fintype.card_fin]; omega) (Finset.mem_univ 0) o).trans_eq ?_
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   refine tsum_congr fun z => ?_
-  rw [Summable.tsum_finsetSum fun _ _ => ENNReal.summable, Finset.mul_sum]
+  rw [Summable.tsum_finsetSum fun _ _ => CompleteLattice.summable, Finset.mul_sum]
   refine Finset.sum_congr rfl fun A _ => ?_
   rw [ENNReal.tsum_mul_left, tsum_law_mul_law]
 
@@ -371,7 +371,7 @@ theorem lintegral_encard_pow_le [Countable V] (q : Sym2 V → unitInterval) {M :
           ((((2 * (n + 2 - A.card) - 3)‼ : ℕ) : ℝ≥0∞) * M ^ (2 * (n + 2 - A.card) - 1)) :=
           mul_le_mul' (key _ ha1 ha2) (key _ (by omega) (by omega))
       _ = _ := by rw [← hp]; ring
-  refine (ENNReal.tsum_le_tsum fun z =>
+  refine (tsum_le_tsum fun z =>
     mul_le_mul' le_rfl (Finset.sum_le_sum (hbound z))).trans_eq ?_
   rw [ENNReal.tsum_mul_right.symm.trans (tsum_congr fun z => by rw [← Finset.sum_mul])
     |>.symm, ← chi_eq_tsum_tau]

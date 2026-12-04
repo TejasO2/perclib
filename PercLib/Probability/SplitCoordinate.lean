@@ -263,7 +263,7 @@ theorem prodBernoulli_real_disjointOccurrence_eq (q : I → unitInterval) (hA : 
           disjointOccurrence {η | Subtype.val '' η ∈ A} {η | Subtype.val '' η ∈ B} := by
       ext ω
       simp only [mem_preimage]
-      rw [mem_disjointOccurrence_iff_of_notMem hA hB (fun h => h.2 rfl), preimage_val_diff]
+      rw [mem_disjointOccurrence_iff_of_notMem hA hB (fun h => by exact h.2 rfl), preimage_val_diff]
     rw [hpre, ← map_measureReal_apply measurable_preimage_val_compl
       (Set.toFinite _).measurableSet, prodBernoulli_map_preimage_val]
 

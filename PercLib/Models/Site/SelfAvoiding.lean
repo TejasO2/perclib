@@ -96,7 +96,7 @@ theorem siteBernoulli_exists_path_length_le (G : SimpleGraph V) [G.LocallyFinite
     _ = ∑' r : P, ∏ z ∈ r.1.2.1.support.toFinset, (unitInterval.toNNReal (w z) : ℝ≥0∞) := by
       simp only [siteBernoulli, prodBernoulli_subset]
     _ ≤ ∑' _r : P, (unitInterval.toNNReal p : ℝ≥0∞)^(n+2) := by
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro r
       calc
         _ ≤ ∏ _z ∈ r.1.2.1.support.toFinset, (unitInterval.toNNReal p : ℝ≥0∞) :=
@@ -320,7 +320,7 @@ theorem tsum_prod_support_le (G : SimpleGraph V) [G.LocallyFinite] {Δ : ℕ}
   calc
     _ ≤ ∑' _r : P, (unitInterval.toNNReal (w x) : ℝ≥0∞) *
           (unitInterval.toNNReal p : ℝ≥0∞) ^ (m + 1) :=
-      ENNReal.tsum_le_tsum fun r => (prod_support_le_mul_pow w p hw r.1.2).trans_eq (by rw [r.2])
+      tsum_le_tsum fun r => (prod_support_le_mul_pow w p hw r.1.2).trans_eq (by rw [r.2])
     _ = (Nat.card P : ℝ≥0∞) * ((unitInterval.toNNReal (w x) : ℝ≥0∞) *
           (unitInterval.toNNReal p : ℝ≥0∞) ^ (m + 1)) := by
       simp [tsum_fintype, Nat.card_eq_fintype_card]

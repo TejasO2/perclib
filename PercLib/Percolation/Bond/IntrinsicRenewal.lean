@@ -93,7 +93,7 @@ theorem lintegral_encard_ball_succ [Countable V] (μ : Measure (Config V)) (o : 
       ∫⁻ ω, (({y | (openGraph ω).edist o y ≤ r} : Set V).encard : ℝ≥0∞) ∂μ +
         ∫⁻ ω, (({y | (openGraph ω).edist o y = ((r + 1 : ℕ) : ℕ∞)} : Set V).encard : ℝ≥0∞)
           ∂μ := by
-  rw [lintegral_encard_ball, lintegral_encard_ball, lintegral_encard_sphere, ← ENNReal.tsum_add]
+  rw [lintegral_encard_ball, lintegral_encard_ball, lintegral_encard_sphere, ← tsum_add]
   refine tsum_congr fun y => ?_
   rw [← measure_union _ (measurableSet_edist_eq_succ o y r)]
   · congr 1
@@ -154,7 +154,7 @@ theorem chi_le_of_lintegral_encard_ball_le [Countable V] (q : Sym2 V → unitInt
     · rintro ⟨r, hr⟩
       exact SimpleGraph.edist_ne_top_iff_reachable.1 (ne_top_of_le_ne_top (by simp) hr)
   simp_rw [htau]
-  refine ENNReal.summable.tsum_le_of_sum_le fun s => ?_
+  refine CompleteLattice.summable.tsum_le_of_sum_le fun s => ?_
   rw [ENNReal.finsetSum_iSup_of_monotone (f := fun y (r : ℕ) =>
     law q {ω : Config V | (openGraph ω).edist o y ≤ r}) fun y r t h => measure_mono fun ω
     (hω : (openGraph ω).edist o y ≤ r) =>
@@ -162,7 +162,7 @@ theorem chi_le_of_lintegral_encard_ball_le [Countable V] (q : Sym2 V → unitInt
   refine iSup_le fun r => ?_
   refine le_trans ?_ (hC r)
   rw [lintegral_encard_ball]
-  exact ENNReal.sum_le_tsum s
+  exact sum_le_tsum s
 
 /-! ### R5XZ, lower bounds -/
 

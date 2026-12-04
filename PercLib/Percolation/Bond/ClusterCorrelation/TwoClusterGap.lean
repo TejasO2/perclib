@@ -116,13 +116,13 @@ theorem twoClusterGap [Countable V] : TwoClusterGap V := by
     _ ≤ (μ.prod μ) (restoreMap o ⁻¹' E) + (μ.prod μ) (⋃ b, B b) :=
         (measure_mono hcover).trans (measure_union_le _ _)
     _ ≤ μ E + ∑' b, (∑' a, tau q o a * tau q a x * tau q a b) * (tau q y b * tau q b z) := by
-        refine add_le_add (le_of_eq ?_) ((measure_iUnion_le _).trans (ENNReal.tsum_le_tsum hB))
+        refine add_le_add (le_of_eq ?_) ((measure_iUnion_le _).trans (tsum_le_tsum hB))
         rw [← Measure.map_apply (measurable_restoreMap o) hEm, map_restoreMap]
     _ = law q (conn o x ∩ conn y z ∩ (conn o y)ᶜ) +
           ∑' a, ∑' b, tau q o a * tau q a x * tau q a b * tau q y b * tau q b z := by
         congr 1
         simp_rw [← ENNReal.tsum_mul_right]
-        rw [ENNReal.tsum_comm]
+        rw [tsum_comm]
         refine tsum_congr fun a => tsum_congr fun b => ?_
         ring
 

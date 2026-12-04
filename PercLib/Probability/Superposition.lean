@@ -147,7 +147,7 @@ theorem prodBernoulli_prod_map_union (p r : ι → unitInterval) :
   have hcomp : (fun ω : Set ι × Set ι => ω.1 ∪ ω.2) =
       compl ∘ (fun ω : Set ι × Set ι => ω.1 ∩ ω.2) ∘ Prod.map compl compl := by
     funext ω
-    simp [Set.compl_inter]
+    simp
   rw [hcomp, ← Measure.map_map hc (hi.comp hcc), ← Measure.map_map hi hcc,
     ← Measure.map_prod_map _ _ hc hc, prodBernoulli_map_compl,
     prodBernoulli_map_compl, prodBernoulli_prod_map_inter, prodBernoulli_map_compl]

@@ -75,7 +75,7 @@ private theorem sum_bilin_eq_ofReal (μ : Measure (Config V)) [IsFiniteMeasure �
 private theorem sum_bilin_le_tsum (μ : Measure (Config V)) (F : Finset V)
     (a b : V → ℝ≥0∞) :
     ∑ u ∈ F, ∑ v ∈ F, a u * connProb μ u v * b v ≤ ∑' u, ∑' v, a u * connProb μ u v * b v :=
-  (Finset.sum_le_sum fun _ _ => ENNReal.sum_le_tsum F).trans (ENNReal.sum_le_tsum F)
+  (Finset.sum_le_sum fun _ _ => sum_le_tsum F).trans (sum_le_tsum F)
 
 open Classical in
 /-- **Cauchy–Schwarz for `T`.** For finite-valued `a, b`,
@@ -107,8 +107,8 @@ theorem tsum_bilin_sq_le [Countable V] (μ : Measure (Config V)) [IsFiniteMeasur
               Finset.sum_nonneg fun v _ => by positivity)]
       _ ≤ P := mul_le_mul' (sum_bilin_le_tsum μ F a a) (sum_bilin_le_tsum μ F b b)
   have hle : ∑' u, ∑' v, a u * connProb μ u v * b v ≤ P ^ (1 / 2 : ℝ) := by
-    rw [← ENNReal.tsum_prod]
-    refine ENNReal.summable.tsum_le_of_sum_le fun s => hroot _ ?_
+    rw [← tsum_prod]
+    refine CompleteLattice.summable.tsum_le_of_sum_le fun s => hroot _ ?_
     set F : Finset V := s.image Prod.fst ∪ s.image Prod.snd
     have hsub : s ⊆ F ×ˢ F := fun p hp => Finset.mem_product.mpr
       ⟨Finset.mem_union_left _ (Finset.mem_image_of_mem _ hp),
@@ -146,12 +146,12 @@ private theorem tail_le (μ : Measure (Config V)) (u : V) (H : Finset V) :
     ∑' v, ∑' w, (if v ∈ H then 0 else connProb μ u v) * connProb μ v w *
         (if w ∈ H then 0 else connProb μ u w) ≤
       ∑' v, (if v ∈ H then 0 else connProb μ u v * ∑' w, connProb μ v w * connProb μ w u) := by
-  refine ENNReal.tsum_le_tsum fun v => ?_
+  refine tsum_le_tsum fun v => ?_
   by_cases hv : v ∈ H
   · simp [hv]
   · simp only [hv, ite_false]
     rw [← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun w => ?_
+    refine tsum_le_tsum fun w => ?_
     by_cases hw : w ∈ H
     · simp [hw]
     · simp only [hw, ite_false]
@@ -225,7 +225,7 @@ theorem tendsto_connProb_sq_cofinite [Countable V] (μ : Measure (Config V)) [Is
   calc ∑' v, connProb μ u v * connProb μ v x
       = ∑' v, (if v ∈ H then connProb μ u v else 0) * connProb μ v x +
           ∑' v, (if v ∈ H then 0 else connProb μ u v) * connProb μ v x := by
-        rw [← ENNReal.tsum_add]
+        rw [← tsum_add]
         exact tsum_congr fun v => by by_cases hv : v ∈ H <;> simp [hv]
     _ ≤ ∑ v ∈ H, connProb μ x v + η := by
         gcongr
@@ -289,16 +289,16 @@ theorem tendsto_triangle_cofinite [Countable V] (μ : Measure (Config V)) [IsPro
   calc ∑' u, ∑' v, connProb μ o u * connProb μ u v * connProb μ v x
       = ∑' u, ∑' v, (if u ∈ F then connProb μ o u else 0) * connProb μ u v * connProb μ v x +
           ∑' u, ∑' v, (if u ∈ F then 0 else connProb μ o u) * connProb μ u v * connProb μ v x := by
-        rw [← ENNReal.tsum_add]
+        rw [← tsum_add]
         refine tsum_congr fun u => ?_
-        rw [← ENNReal.tsum_add]
+        rw [← tsum_add]
         exact tsum_congr fun v => by by_cases hu : u ∈ F <;> simp [hu]
     _ ≤ ∑ u ∈ F, ∑' v, connProb μ u v * connProb μ v x + η := by
         gcongr
         · rw [tsum_eq_sum (s := F) (fun u hu => by simp [hu])]
           refine Finset.sum_le_sum fun u hu => ?_
           simp only [hu, ite_true]
-          refine ENNReal.tsum_le_tsum fun v => ?_
+          refine tsum_le_tsum fun v => ?_
           rw [mul_assoc]
           exact mul_le_of_le_one_left' (connProb_le_one μ o u)
         · exact htail x
@@ -369,7 +369,7 @@ example (q : Sym2 Bool → unitInterval) (o : Bool) {ε : ℝ≥0∞} (hε : 0 <
     (show (4 : ℝ≥0∞) < ⊤ by simp)) o hε
   calc ∑' u, ∑' v, connProb (law q) x u * connProb (law q) u v * connProb (law q) v x
         ≤ ∑' _u : Bool, ∑' _v : Bool, (1 : ℝ≥0∞) :=
-        ENNReal.tsum_le_tsum fun u => ENNReal.tsum_le_tsum fun v => by
+        tsum_le_tsum fun u => tsum_le_tsum fun v => by
           calc connProb (law q) x u * connProb (law q) u v * connProb (law q) v x ≤ 1 * 1 * 1 := by
                 gcongr <;> exact connProb_le_one _ _ _
             _ = 1 := by ring
@@ -406,7 +406,7 @@ example (p : unitInterval) (hp : p < 1) :
       rw [PercLib.Models.Line.chi_eq p q hq, hCdef, PercLib.Models.Line.chi_eq p q hq]
     calc ∑' u, ∑' v, tau q 0 u * tau q u v * tau q v 0
         ≤ ∑' u, ∑' v, tau q 0 u * tau q u v * 1 :=
-          ENNReal.tsum_le_tsum fun u => ENNReal.tsum_le_tsum fun v => by
+          tsum_le_tsum fun u => tsum_le_tsum fun v => by
             gcongr; exact tau_le_one q v 0
       _ = ∑' u, tau q 0 u * C := by
           refine tsum_congr fun u => ?_

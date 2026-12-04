@@ -115,19 +115,19 @@ theorem tsum_triangle_le_of_add (t : V → V → ℝ≥0∞) (m : ℝ≥0∞) (h
     (hrow : ∀ x, ∑' y, t x y ≤ m) (o : V) :
     ∑' u, ∑' v, ((if o = u then 1 else 0) + t o u) * ((if u = v then 1 else 0) + t u v) *
       ((if v = o then 1 else 0) + t v o) ≤ 1 + 3 * m ^ 2 + m ^ 3 := by
-  have hent : ∀ x y, t x y ≤ m := fun x y => (ENNReal.le_tsum y).trans (hrow x)
+  have hent : ∀ x y, t x y ≤ m := fun x y => (le_tsum _ y).trans (hrow x)
   -- the two-step sum from `u` back to `o`
   have hinner : ∀ u, ∑' v, ((if u = v then 1 else 0) + t u v) *
       ((if v = o then 1 else 0) + t v o) ≤ (if u = o then 1 else 0) + 2 * t u o + m ^ 2 := by
     intro u
     have hW : ∑' v, t u v * t v o ≤ m ^ 2 :=
       calc ∑' v, t u v * t v o ≤ ∑' v, t u v * m :=
-            ENNReal.tsum_le_tsum fun v => by gcongr; exact hent v o
+            tsum_le_tsum fun v => by gcongr; exact hent v o
         _ = (∑' v, t u v) * m := ENNReal.tsum_mul_right
         _ ≤ m * m := by gcongr; exact hrow u
         _ = m ^ 2 := (sq m).symm
     simp_rw [add_mul, mul_add]
-    rw [ENNReal.tsum_add, ENNReal.tsum_add, ENNReal.tsum_add, tsum_ite_eq_mul_left,
+    rw [tsum_add, tsum_add, tsum_add, tsum_ite_eq_mul_left,
       tsum_ite_eq_mul_left, tsum_mul_ite_eq_right]
     calc (if u = o then (1 : ℝ≥0∞) else 0) + t u o + (t u o + ∑' v, t u v * t v o)
         ≤ (if u = o then 1 else 0) + t u o + (t u o + m ^ 2) := by gcongr
@@ -139,17 +139,17 @@ theorem tsum_triangle_le_of_add (t : V → V → ℝ≥0∞) (m : ℝ≥0∞) (h
         simp_rw [mul_assoc, ENNReal.tsum_mul_left]
     _ ≤ ∑' u, ((if o = u then 1 else 0) + t o u) *
           ((if u = o then 1 else 0) + 2 * t u o + m ^ 2) :=
-        ENNReal.tsum_le_tsum fun u => by gcongr; exact hinner u
+        tsum_le_tsum fun u => by gcongr; exact hinner u
     _ = ((if o = o then 1 else 0) + 2 * t o o + m ^ 2) +
           ∑' u, t o u * ((if u = o then 1 else 0) + 2 * t u o + m ^ 2) := by
         rw [← tsum_ite_eq_mul_left o (fun u => (if u = o then 1 else 0) + 2 * t u o + m ^ 2),
-          ← ENNReal.tsum_add]
+          ← tsum_add]
         exact tsum_congr fun u => by ring
     _ = (1 + 2 * t o o + m ^ 2) + (t o o + 2 * ∑' u, t o u * t u o + m ^ 2 * ∑' u, t o u) := by
         simp only [ite_true]
         congr 1
         simp_rw [mul_add]
-        rw [ENNReal.tsum_add, ENNReal.tsum_add, tsum_mul_ite_eq_right (f := fun u => t o u),
+        rw [tsum_add, tsum_add, tsum_mul_ite_eq_right (f := fun u => t o u),
           ← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left]
         congr 2
         all_goals first | exact tsum_congr fun u => by ring | (funext u; ring)
@@ -157,7 +157,7 @@ theorem tsum_triangle_le_of_add (t : V → V → ℝ≥0∞) (m : ℝ≥0∞) (h
         rw [ht0 o]
         gcongr
         · calc ∑' u, t o u * t u o ≤ ∑' u, t o u * m :=
-                ENNReal.tsum_le_tsum fun u => by gcongr; exact hent u o
+                tsum_le_tsum fun u => by gcongr; exact hent u o
             _ = (∑' u, t o u) * m := ENNReal.tsum_mul_right
             _ ≤ m * m := by gcongr; exact hrow o
             _ = m ^ 2 := (sq m).symm
@@ -202,7 +202,7 @@ theorem tsum_tau_offDiag_le (J : Sym2 V → ℝ≥0)
     (hβ : β < 1) (x : V) :
     (∑' y, if y = x then 0 else tau (intensityProfile J β) x y) ≤ (β : ℝ≥0∞) / (1 - β) := by
   have hchi := chi_intensity_le J 1 (by simpa using hrow) β (by simpa using hβ) x
-  rw [chi_eq_tsum_tau, ENNReal.tsum_eq_add_tsum_ite x, tau_self, ENNReal.coe_one, mul_one,
+  rw [chi_eq_tsum_tau, tsum_eq_add_tsum_ite x, tau_self, ENNReal.coe_one, mul_one,
     inv_one_sub_eq_one_add β hβ] at hchi
   exact (ENNReal.add_le_add_iff_left ENNReal.one_ne_top).1 hchi
 
@@ -221,7 +221,7 @@ theorem chi_bounds (J : Sym2 V → ℝ≥0)
   simp only [rowSum_def] at hrow
   have hJle : ∀ y, y ≠ o → J s(o, y) ≤ 1 := by
     intro y hy
-    have h := ENNReal.le_tsum (f := fun w => if w = o then 0 else (J s(o, w) : ℝ≥0∞)) y
+    have h := le_tsum (f := fun w => if w = o then 0 else (J s(o, w) : ℝ≥0∞)) y
     simp only [hy, ite_false, hrow o] at h
     exact_mod_cast h
   calc ENNReal.ofReal (1 + β - (β : ℝ) ^ 2 / 2)
@@ -256,8 +256,8 @@ theorem triangle_bounds (J : Sym2 V → ℝ≥0)
   refine ⟨?_, tsum_triangle_le (tau q) _ (tau_self q) (tsum_tau_offDiag_le J hrow β hβ) o⟩
   calc (1 : ℝ≥0∞) = tau q o o * tau q o o * tau q o o := by simp [tau_self]
     _ ≤ ∑' v, tau q o o * tau q o v * tau q v o :=
-        ENNReal.le_tsum (f := fun v => tau q o o * tau q o v * tau q v o) o
-    _ ≤ _ := ENNReal.le_tsum (f := fun u => ∑' v, tau q o u * tau q u v * tau q v o) o
+        le_tsum (f := fun v => tau q o o * tau q o v * tau q v o) o
+    _ ≤ _ := le_tsum (f := fun u => ∑' v, tau q o u * tau q u v * tau q v o) o
 
 /-- The bounds on `χ`, with an (unused) transitivity hypothesis. -/
 theorem chi_bounds_of_transitive (J : Sym2 V → ℝ≥0)

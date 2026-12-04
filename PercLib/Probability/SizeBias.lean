@@ -209,7 +209,7 @@ example :
   intro P X
   have hX : Measurable X := measurable_of_countable _
   have hμ : ∫⁻ b, X b ∂P = 3 / 2 := by
-    simp only [P, X, lintegral_fintype, Fintype.sum_bool, Measure.smul_apply,
+    simp only [P, X, lintegral_fintype, Fintype.sum_bool, smul_apply,
       Measure.count_singleton, smul_eq_mul, mul_one, ite_true]
     rw [← ENNReal.toReal_eq_toReal_iff' (by finiteness) (by finiteness),
       ENNReal.toReal_add (by finiteness) (by finiteness)]
@@ -218,7 +218,7 @@ example :
   refine ⟨hμ, le_setLIntegral_le P hX (by rw [hμ]; finiteness) (by norm_num),
     isProbabilityMeasure_withDensity_div P hX (by rw [hμ]; simp) (by rw [hμ]; finiteness), ?_⟩
   rw [withDensity_apply _ (measurableSet_singleton _), lintegral_singleton, hμ]
-  simp only [P, X, Measure.smul_apply, Measure.count_singleton, smul_eq_mul, mul_one, ite_true]
+  simp only [P, X, smul_apply, Measure.count_singleton, smul_eq_mul, mul_one, ite_true]
   rw [← ENNReal.toReal_eq_toReal_iff'
     (ENNReal.mul_ne_top (ENNReal.div_ne_top (by simp) (by simp)) (by simp)) (by finiteness)]
   simp [ENNReal.toReal_div]

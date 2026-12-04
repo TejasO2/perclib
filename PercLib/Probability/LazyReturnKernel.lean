@@ -647,8 +647,8 @@ theorem tsum_survival_add_le (hs0 : ∀ x, s 0 x = if G.dist o x ≤ ρ then 1 e
           rw [show n + 1 + j = (n + j) + 1 by omega, hss]
           simp only [hx, ↓reduceIte, div_eq_mul_inv]
       simp only [e]
-      rw [ENNReal.tsum_add, ENNReal.tsum_mul_right, ENNReal.tsum_mul_right,
-        Summable.tsum_finsetSum (fun _ _ => ENNReal.summable), hss]
+      rw [tsum_add, ENNReal.tsum_mul_right, ENNReal.tsum_mul_right,
+        Summable.tsum_finsetSum (fun _ _ => CompleteLattice.summable), hss]
       simp only [hx, ↓reduceIte, div_eq_mul_inv]
       calc (∑' j, s (n + j) x) * 2⁻¹ +
             (∑ z ∈ G.neighborFinset x, ∑' j, s (n + j) z) * (2 * (G.degree x : ℝ≥0∞))⁻¹
@@ -760,7 +760,7 @@ theorem lazy_return_ge (hdeg : ∀ x, 0 < G.degree x)
             n n (by omega), show n + n = 2 * n by omega]
           field_simp
   have hu : ∑' k, s k o ≤ n + M * s n o := by
-    rw [← (ENNReal.summable (f := fun i => s (i + n) o)).sum_add_tsum_nat_add']
+    rw [← (CompleteLattice.summable (f := fun i => s (i + n) o)).sum_add_tsum_nat_add']
     gcongr
     · calc ∑ k ∈ Finset.range n, s k o ≤ ∑ _k ∈ Finset.range n, (1 : ℝ≥0∞) :=
             Finset.sum_le_sum fun k _ => hle1 k

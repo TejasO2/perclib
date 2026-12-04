@@ -83,7 +83,7 @@ theorem encard_diff_le_mul_tsum_indicator (s : Set V) (f : V → ℝ) {p R : ℝ
   have hRp : 0 < R ^ p := Real.rpow_pos_of_pos hR p
   rw [← ENNReal.tsum_set_one, tsum_subtype (s \ {x | f x ≤ R}) (fun _ => (1 : ℝ≥0∞)),
     ← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun x => ?_
+  refine tsum_le_tsum fun x => ?_
   by_cases hx : x ∈ s \ {x | f x ≤ R}
   · rw [indicator_of_mem hx, indicator_of_mem hx.1,
       ← ENNReal.ofReal_mul (inv_nonneg.2 hRp.le), ← ENNReal.ofReal_one]

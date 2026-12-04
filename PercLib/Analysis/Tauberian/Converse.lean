@@ -201,7 +201,7 @@ theorem antitone_ratio_eventually_le
       have hint : IntegrableOn (fun u : ℝ => Real.exp (-(σ*u))) (Ioi (0:ℝ)) := by
         have h := integrableOn_exp_mul_Ioi (a := -σ) (by linarith : (-σ:ℝ) < 0) (0:ℝ)
         simpa [neg_mul] using h
-      exact (hint.mono_set (fun u hu => hu.1)).mul_const (F (u₀/h))
+      exact (hint.mono_set (fun u hu => by exact hu.1)).mul_const (F (u₀/h))
     have hint2 : IntegrableOn (fun u : ℝ => Real.exp (-(σ*u)) * F (u/h)) (Ioo (0:ℝ) u₀) :=
       (integrableOn_exp_sigma_mul_div_of_antitone hσ hanti hF0 hh).mono_set
         (fun u hu => hu.1)

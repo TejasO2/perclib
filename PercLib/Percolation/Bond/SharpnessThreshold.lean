@@ -50,7 +50,7 @@ theorem boundaryFlux_intensityProfile_mono [Countable V] (J : Sym2 V → ℝ≥0
     (o : V) {β₁ β₂ : ℝ≥0} (h : β₁ ≤ β₂) :
     boundaryFlux (intensityProfile J β₁) T o ≤ boundaryFlux (intensityProfile J β₂) T o := by
   rw [boundaryFlux_def, boundaryFlux_def]
-  refine Finset.sum_le_sum fun u _ => ENNReal.tsum_le_tsum fun v => ?_
+  refine Finset.sum_le_sum fun u _ => tsum_le_tsum fun v => ?_
   split_ifs
   · exact le_rfl
   · refine mul_le_mul' (law_intensityProfile_mono (isUpperSet_localConn _ _ _)

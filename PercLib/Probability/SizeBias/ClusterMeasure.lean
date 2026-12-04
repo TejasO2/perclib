@@ -52,7 +52,7 @@ theorem prod_tsum_eq_tsum_prod {V : Type*} : ∀ {k : ℕ} (g : Fin k → V → 
   | 0, g => by simp
   | k + 1, g => by
     rw [Fin.prod_univ_succ, prod_tsum_eq_tsum_prod (fun j => g j.succ),
-      ← (Fin.consEquiv fun _ => V).tsum_eq, ENNReal.tsum_prod', ← ENNReal.tsum_mul_right]
+      ← (Fin.consEquiv fun _ => V).tsum_eq, tsum_prod', ← ENNReal.tsum_mul_right]
     refine tsum_congr fun x => ?_
     rw [← ENNReal.tsum_mul_left]
     refine tsum_congr fun y => ?_
@@ -175,7 +175,7 @@ theorem lintegral_prod_lintegral_rescaledCount_sizeBiased [Countable V] (P : Mea
     rw [pow_succ, mul_comm ((ENNReal.ofReal ζ)⁻¹ ^ k), mul_assoc, ← mul_assoc (ENNReal.ofReal ζ),
       ENNReal.mul_inv_cancel hζ0 ENNReal.ofReal_ne_top, one_mul]]
   congr 1
-  rw [← (Fin.consEquiv fun _ => V).tsum_eq, ENNReal.tsum_prod']
+  rw [← (Fin.consEquiv fun _ => V).tsum_eq, tsum_prod']
   refine tsum_congr fun y => tsum_congr fun x => ?_
   simp only [Fin.consEquiv, Equiv.coe_fn_mk, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
     hf', Pi.one_apply, one_mul, Fin.forall_fin_succ]

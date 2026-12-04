@@ -111,7 +111,8 @@ lemma ofReal_pow_mul_meas_le_lintegral {Ω : Type*} [MeasurableSpace Ω] {μ : M
     ENNReal.ofReal M ^ p * μ {ω | ENNReal.ofReal M ≤ X ω} ≤ ∫⁻ ω, X ω ^ p ∂μ := by
   calc ENNReal.ofReal M ^ p * μ {ω | ENNReal.ofReal M ≤ X ω}
       ≤ ENNReal.ofReal M ^ p * μ {ω | ENNReal.ofReal M ^ p ≤ X ω ^ p} := by
-        exact mul_le_mul_right (measure_mono fun ω (h : ENNReal.ofReal M ≤ X ω) =>
+        exact mul_le_mul_right (measure_mono <| Set.ofPred_subset_ofPred_of_imp
+          fun ω (h : ENNReal.ofReal M ≤ X ω) =>
           (pow_le_pow_left' h p : ENNReal.ofReal M ^ p ≤ X ω ^ p)) _
     _ ≤ ∫⁻ ω, X ω ^ p ∂μ := mul_meas_ge_le_lintegral₀ (hX.pow_const p).aemeasurable _
 
@@ -236,7 +237,7 @@ theorem tsum_pow_mul_exp_neg_succ_le (j : ℕ) {c : ℝ} (hc0 : 0 < c) (hc1 : c 
           ring_nf
   calc (∑' n : ℕ, (((n : ℝ≥0∞) + 1) ^ j * ENNReal.ofReal (Real.exp (-(((n : ℝ) + 1) * c)))))
       ≤ ∑' n : ℕ, ENNReal.ofReal ((2 : ℝ) ^ j * (j.factorial : ℝ) * c⁻¹ ^ j) * r ^ (n + 1) :=
-        ENNReal.tsum_le_tsum hstep
+        tsum_le_tsum hstep
     _ = ENNReal.ofReal ((2 : ℝ) ^ j * (j.factorial : ℝ) * c⁻¹ ^ j) *
           ∑' n : ℕ, r ^ (n + 1) := ENNReal.tsum_mul_left
     _ ≤ ENNReal.ofReal ((2 : ℝ) ^ j * (j.factorial : ℝ) * c⁻¹ ^ j) * ENNReal.ofReal (4 / c) := by

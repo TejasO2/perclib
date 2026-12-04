@@ -327,7 +327,7 @@ theorem prodBernoulli_real_open_pivotal_of_measurableSet (p : I → unitInterval
     (fun ω ω' h => insert_mem_and_sdiff_notMem_iff_of_sdiff_eq A e (by simpa using h))
   have heq : {ω : Set I | ω ∩ (({e} : Finset I) : Set I) = (({e} : Finset I) : Set I)} =
       {ω | e ∈ ω} := by
-    ext ω; simp [Set.inter_eq_right]
+    ext ω; simp
   rw [heq] at h
   simp only [Finset.sdiff_self, Finset.prod_empty, mul_one, Finset.prod_singleton] at h
   rw [measureReal_def, show {ω : Set I | (insert e ω ∈ A ∧ ω \ {e} ∉ A) ∧ e ∈ ω} =

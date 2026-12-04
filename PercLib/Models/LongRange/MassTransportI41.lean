@@ -322,8 +322,8 @@ theorem tsum_mass_transport_three {G : Type*} [AddCommGroup G] [Countable G]
     (F : G → G → G → ℝ≥0∞)
     (hF : ∀ (a b c t : G), F (a + t) (b + t) (c + t) = F a b c) :
     (∑' b, ∑' c, F 0 b c) = ∑' a, ∑' c, F a 0 c := by
-  have h1 : (∑' p : G × G, F 0 p.1 p.2) = ∑' b, ∑' c, F 0 b c := ENNReal.tsum_prod'
-  have h2 : (∑' p : G × G, F p.1 0 p.2) = ∑' a, ∑' c, F a 0 c := ENNReal.tsum_prod'
+  have h1 : (∑' p : G × G, F 0 p.1 p.2) = ∑' b, ∑' c, F 0 b c := tsum_prod'
+  have h2 : (∑' p : G × G, F p.1 0 p.2) = ∑' a, ∑' c, F a 0 c := tsum_prod'
   rw [← h1, ← h2]
   have hstep : ∀ p : G × G, F 0 p.1 p.2 = F (-p.1) 0 (p.2 - p.1) := by
     intro p
@@ -687,7 +687,7 @@ theorem russoRHS_eq_binomial_of_finite {ω : Config (Fin d → ℤ)}
               ((if N (Int.cast ∘ y) ≤ r then 1 else 0) *
                 (conn 0 y)ᶜ.indicator (fun _ => (1 : ℝ≥0∞)) ω) *
                 ((cluster ω y).encard : ℝ≥0∞) ^ (p - ℓ) := by
-        rw [Summable.tsum_finsetSum (s := Finset.range p) (fun ℓ _ => ENNReal.summable)]
+        rw [Summable.tsum_finsetSum (s := Finset.range p) (fun ℓ _ => CompleteLattice.summable)]
         refine Finset.sum_congr rfl fun ℓ _ => ?_
         rw [← ENNReal.tsum_mul_left]
         exact tsum_congr fun y => by ac_rfl

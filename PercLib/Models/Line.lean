@@ -125,7 +125,7 @@ theorem chi_eq (p : unitInterval) (q : Sym2 ℤ → unitInterval)
   simp_rw [tau_eq_pow p q hq]
   rw [← (Equiv.addLeft a).tsum_eq]
   simp only [Equiv.coe_addLeft, add_sub_cancel_left]
-  rw [tsum_of_nat_of_neg_add_one ENNReal.summable ENNReal.summable]
+  rw [tsum_of_nat_of_neg_add_one CompleteLattice.summable CompleteLattice.summable]
   have hn (n : ℕ) : (-(↑n + 1) : ℤ).natAbs = n + 1 := by omega
   simp only [Int.natAbs_natCast, hn, pow_succ, ENNReal.tsum_mul_right,
     ENNReal.tsum_geometric]

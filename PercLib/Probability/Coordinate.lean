@@ -136,9 +136,9 @@ theorem prodBernoulli_eq_smul_add_smul (q : ι → unitInterval) (e : ι) :
     rw [this, ENNReal.coe_one]
   have : IsProbabilityMeasure ((unitInterval.toNNReal (q e)) • prodBernoulli (update q e 1) +
       (unitInterval.toNNReal (σ (q e))) • prodBernoulli (update q e 0)) :=
-    ⟨by simp⟩
+    ⟨by simpa using hsum⟩
   refine measure_ext_of_finset_subset _ _ fun F => ?_
-  simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul, ENNReal.smul_def,
+  simp only [add_apply, smul_apply, smul_eq_mul, ENNReal.smul_def,
     prodBernoulli_subset, prod_toNNReal_update]
   split_ifs with he
   · rw [← Finset.mul_prod_erase F _ he]
@@ -160,7 +160,7 @@ theorem prodBernoulli_eq_affine (q : ι → unitInterval) (e : ι) (A : Set (Set
       (q e : ℝ) * (prodBernoulli (update q e 1)).real A +
         (1 - (q e : ℝ)) * (prodBernoulli (update q e 0)).real A := by
   conv_lhs => rw [prodBernoulli_eq_smul_add_smul q e]
-  rw [measureReal_def, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+  rw [measureReal_def, add_apply, smul_apply, smul_apply,
     ENNReal.toReal_add (by simp [ENNReal.smul_def, ENNReal.mul_eq_top])
       (by simp [ENNReal.smul_def, ENNReal.mul_eq_top]),
     ENNReal.smul_def, ENNReal.smul_def, smul_eq_mul, smul_eq_mul, ENNReal.toReal_mul,
@@ -205,7 +205,7 @@ theorem prodBernoulli_real_insert_sub_diff_eq_pivotal (q : ι → unitInterval) 
   have h1 : MeasurableSet {ω : Set ι | insert e ω ∈ A} := measurable_insert e hA
   have h2 : MeasurableSet {ω : Set ι | ω \ {e} ∈ A} := measurable_diff_singleton e hA
   have hsub : {ω : Set ι | ω \ {e} ∈ A} ⊆ {ω | insert e ω ∈ A} := fun ω hω =>
-    hup (fun i hi => mem_insert_of_mem e hi.1) hω
+    hup (fun i hi => by exact mem_insert_of_mem e hi.1) hω
   have hdiff : {ω : Set ι | insert e ω ∈ A ∧ ω \ {e} ∉ A} =
       {ω | insert e ω ∈ A} \ {ω | ω \ {e} ∈ A} := rfl
   rw [hdiff, measureReal_sdiff hsub h2]

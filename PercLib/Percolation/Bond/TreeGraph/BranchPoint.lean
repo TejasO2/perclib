@@ -256,7 +256,7 @@ theorem law_forall_conn_le [Countable V] [DecidableEq ι] (q : Sym2 V → unitIn
     obtain ⟨z, A, hAI, hiA, hB, hmem⟩ := exists_branch_mem x I hI hi₀ hω
     exact Set.mem_iUnion.2 ⟨z, Set.mem_biUnion
       (Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Finset.mem_powerset.2 hAI, hiA, hB⟩)) hmem⟩
-  refine (measure_mono hsub).trans ((measure_iUnion_le _).trans (ENNReal.tsum_le_tsum
+  refine (measure_mono hsub).trans ((measure_iUnion_le _).trans (tsum_le_tsum
     fun z => (measure_biUnion_finset_le _ _).trans (Finset.sum_le_sum fun A _ => ?_)))
   refine (countable_profile_bk q (isUpperSet_conn o z) (isUpperSet_disjointOccurrence
     (isUpperSet_forall_conn z x A) (isUpperSet_forall_conn z x _))).trans ?_
@@ -290,10 +290,9 @@ theorem treeGraphInequality (V : Type*) [Countable V] : TreeGraphInequality V :=
       · exact hiA h0A
       · exact hiA h1
     refine Set.mem_iUnion.2 ⟨w, disjointOccurrence_mono subset_rfl
-      (disjointOccurrence_mono (fun η (hη : ∀ i ∈ A, η ∈ conn w (![y, z] i)) => hη 0 h0A)
-        (fun η (hη : ∀ i ∈ Finset.univ \ A, η ∈ conn w (![y, z] i)) => hη 1 ?_)) hmem⟩
-    exact Finset.mem_sdiff.2 ⟨Finset.mem_univ _, h1A⟩
-  refine (measure_mono hsub).trans ((measure_iUnion_le _).trans (ENNReal.tsum_le_tsum
+      (disjointOccurrence_mono (by intro η hη; exact hη 0 h0A)
+        (by intro η hη; exact hη 1 (Finset.mem_sdiff.2 ⟨Finset.mem_univ _, h1A⟩))) hmem⟩
+  refine (measure_mono hsub).trans ((measure_iUnion_le _).trans (tsum_le_tsum
     fun w => ?_))
   refine (countable_profile_bk q (isUpperSet_conn x w) (isUpperSet_disjointOccurrence
     (isUpperSet_conn w y) (isUpperSet_conn w z))).trans ?_

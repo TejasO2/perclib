@@ -133,12 +133,12 @@ theorem lintegral_cluster_rpow_eq_moment (p : unitInterval)
         simp [Ne.symm hn]
     · simp only [hfin, ↓reduceIte]
       symm
-      exact ENNReal.tsum_eq_zero.2 fun n => by simp [A, Set.indicator, hfin]
+      exact tsum_eq_zero_iff.2 fun n => by simp [A, Set.indicator, hfin]
   rw [hF, lintegral_tsum fun n => (measurable_const.indicator (hA n)).aemeasurable]
   simp_rw [lintegral_indicator_const (hA _)]
   have h0 : law q (A 0) = 0 := by rw [hA0, measure_empty]
   have e := tsum_eq_zero_add' (f := fun n : ℕ => ENNReal.ofReal ((n : ℝ) ^ s) * law q (A n))
-    ENNReal.summable
+    CompleteLattice.summable
   simp only [h0, mul_zero, zero_add] at e
   rw [e]
   -- the real side

@@ -86,7 +86,7 @@ theorem klDiv_compProd_right_eq_lintegral [Countable X] [MeasurableSingletonClas
     calc (∞ : ℝ≥0∞) = klDiv (κ x) (η x) * μ {x} := by
           rw [klDiv_of_not_ac hx, ENNReal.top_mul hx0]
       _ ≤ ∑' x, klDiv (κ x) (η x) * μ {x} :=
-        ENNReal.le_tsum (f := fun x => klDiv (κ x) (η x) * μ {x}) x
+        le_tsum (f := fun x => klDiv (κ x) (η x) * μ {x}) x
 
 /-- `klDiv_compProd_right_eq_lintegral` as a sum over the points of the countable base. -/
 theorem klDiv_compProd_right_eq_tsum [Countable X] [MeasurableSingletonClass X]

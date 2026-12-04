@@ -69,7 +69,7 @@ theorem PMF.exists_apply_eq_ite_of_finite {s : Set α} [DecidablePred (· ∈ s)
   have hN : (Nat.card s : ℝ≥0∞) ≠ 0 :=
     Nat.cast_ne_zero.2 (Nat.card_ne_zero.2 ⟨inferInstance, inferInstance⟩)
   refine ⟨⟨fun a => if a ∈ s then (Nat.card s : ℝ≥0∞)⁻¹ else 0, ?_⟩, fun _ => rfl⟩
-  rw [ENNReal.summable.hasSum_iff, ENNReal.tsum_ite_mem_const hs]
+  rw [CompleteLattice.summable.hasSum_iff, ENNReal.tsum_ite_mem_const hs]
   exact ENNReal.mul_inv_cancel hN (by simp)
 
 /-- **Conditioning a uniform law** on a set `t` gives the uniform law on `s ∩ t`. -/
@@ -198,7 +198,7 @@ theorem card_paths_eq_tsum (n : ℕ) :
     rw [ENNReal.tsum_one, ENat.card_eq_coe_natCard]
     simp
   simp_rw [h1]
-  rw [← ENNReal.tsum_sigma' (fun _ => (1 : ℝ≥0∞)), ENNReal.tsum_one]
+  rw [← tsum_sigma' (fun _ => (1 : ℝ≥0∞)), ENNReal.tsum_one]
   let e : {p : Σ y, (zdGraph d).Path 0 y // p.2.1.length = n} ≃
       Σ x, {q : (zdGraph d).Path 0 x // q.1.length = n} :=
     { toFun := fun p => ⟨p.1.1, ⟨p.1.2, p.2⟩⟩
@@ -216,7 +216,7 @@ theorem tsum_tsum_card_paths_to_mul_pow (z : ℝ≥0∞) :
     ∑' x, ∑' n, (Nat.card {q : (zdGraph d).Path 0 x // q.1.length = n} : ℝ≥0∞) * z ^ n =
       ∑' n, (Nat.card {p : Σ y, (zdGraph d).Path 0 y // p.2.1.length = n} : ℝ≥0∞) *
         z ^ n := by
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   refine tsum_congr fun n => ?_
   rw [ENNReal.tsum_mul_right, card_paths_eq_tsum]
 

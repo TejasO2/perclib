@@ -115,7 +115,7 @@ this deterministic identity. -/
     have hall : ∀ m, ∀ hm : m < n, answers ω ⟨m, hm⟩ = b ⟨m, hm⟩ := by
       intro m
       induction m using Nat.strong_induction_on with
-      | h m ih =>
+      | ind m ih =>
         intro hm
         have hprefix : (fun j : Fin m => answers ω ⟨j.val, j.isLt.trans hm⟩) =
             (fun j : Fin m => b ⟨j.val, j.isLt.trans hm⟩) := by

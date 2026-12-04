@@ -150,8 +150,8 @@ example [Countable V] (q : Sym2 V → unitInterval) (x y : V) :
 theorem twoClusterGap_of_eq (q : Sym2 V → unitInterval) (o x z : V) :
     tau q o x * tau q o z ≤ law q (conn o x ∩ conn o z ∩ (conn o o)ᶜ) +
       ∑' a, ∑' b, tau q o a * tau q a x * tau q a b * tau q o b * tau q b z := by
-  refine le_add_left (le_trans ?_ (ENNReal.le_tsum o))
-  refine le_trans ?_ (ENNReal.le_tsum (f := fun b =>
+  refine le_add_left (le_trans ?_ (le_tsum _ o))
+  refine le_trans ?_ (le_tsum (f := fun b =>
     tau q o o * tau q o x * tau q o b * tau q o b * tau q b z) o)
   simp [tau_self]
 

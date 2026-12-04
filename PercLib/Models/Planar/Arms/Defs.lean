@@ -1352,7 +1352,7 @@ theorem exists_notMem_of_mem_edges {e : Sym2 (LatticeSite 2)} (he : e ∈ γ.edg
     simp only [Pi.add_apply, Pi.sub_apply, Pi.one_apply] at hfst
     omega
   have hsnd' : δ.snd ∈ Icc lo hi := mem_Icc_of_adj_of_mem_Icc_sub_one δ.adj hfst
-  refine ⟨fun v hv => ?_, δ.snd, by simp [SimpleGraph.Dart.edge], hsnd⟩
+  refine ⟨fun v hv => ?_, δ.snd, rfl, hsnd⟩
   rw [SimpleGraph.Dart.edge, Sym2.mem_iff] at hv
   rcases hv with rfl | rfl
   · exact hfst'

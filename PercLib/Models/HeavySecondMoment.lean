@@ -46,7 +46,7 @@ namespace PercLib.Models
 theorem tsum_option_ennreal {α : Type*} (f : Option α → ℝ≥0∞) :
     ∑' v, f v = f none + ∑' a, f (some a) := by
   rw [← (Equiv.optionEquivSumPUnit.{0} α).symm.tsum_eq,
-    Summable.tsum_sum ENNReal.summable ENNReal.summable, add_comm]
+    Summable.tsum_sum CompleteLattice.summable CompleteLattice.summable, add_comm]
   congr 1
   rw [tsum_fintype]
   simp
@@ -190,7 +190,7 @@ theorem tsum_two_pow_mul_four_inv_pow :
 include hpath hroot hsupp in
 /-- **Item 1.** `χ(root) = 2`. -/
 theorem chi_root_eq_two : chi q none = 2 := by
-  rw [chi_eq_tsum_tau, tsum_option_ennreal, tau_self, ENNReal.tsum_sigma']
+  rw [chi_eq_tsum_tau, tsum_option_ennreal, tau_self, tsum_sigma']
   simp_rw [tau_root hpath hroot hsupp, tsum_fintype, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
   push_cast
@@ -208,7 +208,7 @@ include hpath hroot hsupp in
 /-- **Item 3.** `E|K_root|² = ⊤`. -/
 theorem lintegral_encard_sq_eq_top :
     ∫⁻ ω, ((cluster ω none).encard : ℝ≥0∞) ^ 2 ∂law q = ⊤ := by
-  rw [lintegral_cluster_sq, ← ENNReal.tsum_prod]
+  rw [lintegral_cluster_sq, ← tsum_prod]
   refine top_le_iff.1 ?_
   set g : (Σ k : ℕ, Fin (2 ^ (k + 1)) × Fin (2 ^ (k + 1))) →
       Option (Σ k : ℕ, Fin (2 ^ (k + 1))) × Option (Σ k : ℕ, Fin (2 ^ (k + 1))) :=
@@ -220,7 +220,7 @@ theorem lintegral_encard_sq_eq_top :
     rw [heq_iff_eq] at h1 h2
     subst h1 h2
     rfl
-  refine le_trans ?_ (ENNReal.tsum_comp_le_tsum_of_injective hginj
+  refine le_trans ?_ (tsum_comp_le_tsum_of_injective hginj
     fun x => law q (conn none x.1 ∩ conn none x.2))
   have hterm : ∀ p : Σ k : ℕ, Fin (2 ^ (k + 1)) × Fin (2 ^ (k + 1)),
       law q (conn none (g p).1 ∩ conn none (g p).2) = (4⁻¹ : ℝ≥0∞) ^ (p.1 + 1) := by
@@ -231,7 +231,7 @@ theorem lintegral_encard_sq_eq_top :
       with ω hi hj
     exact ⟨fun h => hi.1 h.1, fun h => ⟨hi.2 h, hj.2 h⟩⟩
   simp_rw [hterm]
-  rw [ENNReal.tsum_sigma']
+  rw [tsum_sigma']
   simp_rw [tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_prod,
     Fintype.card_fin, nsmul_eq_mul]
   have h1 : ∀ k : ℕ, ((2 ^ (k + 1) * 2 ^ (k + 1) : ℕ) : ℝ≥0∞) * (4⁻¹ : ℝ≥0∞) ^ (k + 1) = 1 := by
@@ -280,7 +280,7 @@ theorem iSup_chi_eq_top : ⨆ v, chi q v = ⊤ := by
       intro i j h
       simp only [Option.some.injEq, Sigma.mk.inj_iff, heq_eq_eq, true_and] at h
       exact h
-    refine le_trans ?_ (ENNReal.tsum_comp_le_tsum_of_injective hinj _)
+    refine le_trans ?_ (tsum_comp_le_tsum_of_injective hinj _)
     have h1 : ∀ i : Fin (2 ^ (k + 1)), tau q (some ⟨k, ⟨0, Nat.two_pow_pos _⟩⟩)
         (some ⟨k, i⟩) = 1 := by
       intro i

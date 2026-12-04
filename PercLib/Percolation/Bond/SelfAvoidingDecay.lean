@@ -64,7 +64,7 @@ theorem tau_le_of_degree_le_dist [Countable V] (G : SimpleGraph V) [G.LocallyFin
   calc tau q x y ≤ law q (⋃ n, E n) := measure_mono_ae hsub
     _ ≤ ∑' n, law q (E n) := measure_iUnion_le _
     _ ≤ _ := by
-      refine ENNReal.tsum_le_tsum fun n => ?_
+      refine tsum_le_tsum fun n => ?_
       simp only [hE]
       split_ifs
       · refine (law_exists_path_length_le G hΔ q p hle x n).trans (le_of_eq ?_)

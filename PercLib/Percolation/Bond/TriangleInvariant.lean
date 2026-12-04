@@ -76,7 +76,7 @@ theorem tsum_tsum_mul_mul_eq_of_hasMassTransport (hMT : HasMassTransport Γ V)
     simp only [MulAction.toPerm_apply, hT, hP]
   have h := hMT.tsum_eq hFinv o
   simp only [hF] at h
-  rw [h, ENNReal.tsum_comm]
+  rw [h, tsum_comm]
   refine tsum_congr fun y => ?_
   rw [← ENNReal.tsum_mul_left]
   exact tsum_congr fun x => by ring

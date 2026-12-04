@@ -85,7 +85,7 @@ theorem tsum_ball_le (n : ℕ) :
       rw [h1, h2]
   calc ∑' _ : {z : ℕ →₀ (Fin d → ZMod L) | ∀ b ∈ z.support, b < n}, (1 : ℝ≥0∞)
       ≤ ∑' _ : Fin n → Fin d → ZMod L, (1 : ℝ≥0∞) :=
-        ENNReal.tsum_comp_le_tsum_of_injective hinj (fun _ => 1)
+        tsum_comp_le_tsum_of_injective hinj (fun _ => 1)
     _ = (((L ^ d) ^ n : ℕ) : ℝ≥0∞) := by
         simp [tsum_fintype, ZMod.card]
 
@@ -100,10 +100,10 @@ theorem tsum_radial_le (f : ℕ → ℝ≥0∞) :
         tsum_congr fun z => (tsum_ite_eq _ _).symm
     _ = ∑' n : ℕ, ∑' z : ℕ →₀ (Fin d → ZMod L),
           if n = z.support.sup Nat.succ then f n else 0 :=
-        ENNReal.tsum_comm
+        tsum_comm
     _ ≤ ∑' n : ℕ, ∑' z : ℕ →₀ (Fin d → ZMod L),
           f n * (if ∀ b ∈ z.support, b < n then (1 : ℝ≥0∞) else 0) := by
-        refine ENNReal.tsum_le_tsum fun n => ENNReal.tsum_le_tsum fun z => ?_
+        refine tsum_le_tsum fun n => tsum_le_tsum fun z => ?_
         by_cases h1 : n = z.support.sup Nat.succ
         · have h2 : ∀ b ∈ z.support, b < n := fun b hb =>
             h1 ▸ Nat.lt_of_succ_le (Finset.le_sup (f := Nat.succ) hb)
@@ -114,7 +114,7 @@ theorem tsum_radial_le (f : ℕ → ℝ≥0∞) :
           (if ∀ b ∈ z.support, b < n then (1 : ℝ≥0∞) else 0) :=
         tsum_congr fun n => ENNReal.tsum_mul_left
     _ ≤ ∑' n : ℕ, f n * (((L ^ d) ^ n : ℕ) : ℝ≥0∞) :=
-        ENNReal.tsum_le_tsum fun n => by
+        tsum_le_tsum fun n => by
           gcongr
           exact tsum_ball_le n
     _ = ∑' n, (((L ^ d) ^ n : ℕ) : ℝ≥0∞) * f n :=
@@ -138,7 +138,7 @@ theorem tsum_geometricRadial_le (C r : ℝ≥0) (hr : (L : ℝ≥0) ^ d * r * 2 
         push_cast
         ring
     _ ≤ ∑' n, (C : ℝ≥0∞) * 2⁻¹ ^ n :=
-        ENNReal.tsum_le_tsum fun n => by
+        tsum_le_tsum fun n => by
           gcongr
     _ = ((2 * C : ℝ≥0) : ℝ≥0∞) := by
         rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]

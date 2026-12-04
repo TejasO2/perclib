@@ -95,7 +95,7 @@ theorem tau_eq_prod_of_ae_le_acyclic [Countable V] (q : Sym2 V → unitInterval)
   rw [← prodBernoulli_subset q p.1.edges.toFinset]
   apply measure_congr
   filter_upwards [hhost] with ω hω
-  exact propext (mem_conn_iff_path_edges_of_le hG p hω)
+  exact (mem_conn_iff_path_edges_of_le hG p hω)
 
 open Classical in
 /-- Exact two-point function when the positive-probability support is a forest. -/
