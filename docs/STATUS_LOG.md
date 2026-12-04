@@ -630,3 +630,20 @@ package (critic M-X3) and the article splits (X-S1/A-S1, deferred); restructurin
 
 - Round 14 (new series, 21 Nov ~23:15): batch gated at `29c7c4b` (11 tagged statements), 343 proved; full STATUS at `13418dc`.
 - Round 15 (21 Nov ~23:15): batch gated at `c26219e` (10 tagged statements: 32GP, R2Y7, J2TE, L9YJ, XA7C, CYYG, 94E7, CUE4, N0HM, TIKW), 353 proved.
+
+## Paced cycle 1 (26 Nov 2026, ~02:50 UTC), moved from STATUS in cycle 2
+
+- Batches `c6efdce` -> `2f5be3e` (KGNK, `frontier-lazy-return-kernel` @ `d3988df`) and `2f5be3e` -> `4a6dc1b` (PR #10 update
+  `80ee07a`, proof-only); both gated. `frontier-nonbacktracking-recurrence` @ `1a3f0ed` (0MK8) failed the gate on `local macro`.
+- PRs #13-#23 opened from Yujin's fork (ruling 24), all commented; Tejas #11/#12 first response; audit `050-audit-c1-planar` queued.
+- The integration PR to `main` was refused by the permission layer that cycle; Tom then merged #10 directly (`97b39e5`).
+
+## Moved from STATUS.md in paced cycle 3 (3 Dec)
+
+Cycle 9 report: pull requests handled 2 (#30 audited, exact edits applied, gated and merged into the integration branch, commented; #23 part-2 verdict
+commented); merged to `main`: PR #31 merged by ARCHITECT and merged back; new PR to `main` opened for gated `2c28249` (merge next cycle on green `gate`);
+assertions proved: 0 new tags (431; #30 adds definitions, 25Z0 is an untagged proof-only module); agents started by me: 0; briefs queued:
+`060g-audit-c7-yujin-23c` (#23 part 3), `060h-audit-r22-a` (7 tags: FZQQ, 27T8, XXQK, N9P5, Q4NA, 4OFD, AGPB).
+Cycle 8 report: pull requests handled 2 (#30 first response, #23 part-1 verdict commented); merged to `main`: PR #31 for gated `2d366a2`
+(8 tags: W8PB, J1LW, IZAO, 87W3, RL1L, HATE, L0TE, RDF0; audit r21-a) opened, merge next cycle on green `gate`; assertions proved: 8 merged
+(+8, 423 -> 431); agents started by me: 0; briefs queued: `060e-audit-c5-planar-30`, `060f-audit-c6-yujin-23b`.
