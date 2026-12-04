@@ -35,10 +35,12 @@ theorem sum_chi_div_le_of_completeGraph (n : ℕ) (q : Sym2 (Fin n) → unitInte
     (unitInterval.toNNReal p : ℝ≥0∞))⁻¹
   calc
     (∑ x, chi q x) / n ≤ (∑ _ : Fin n, C) / n := by
-      exact ENNReal.div_le_div_right (Finset.sum_le_sum fun x _ => chi_completeGraph_le n q p hq hp x) _
+      apply ENNReal.div_le_div_right
+      exact Finset.sum_le_sum fun x _ => chi_completeGraph_le n q p hq hp x
     _ = C * ((n : ℝ≥0∞) * (n : ℝ≥0∞)⁻¹) := by
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, div_eq_mul_inv]
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+        div_eq_mul_inv]
       ac_rfl
-    _ ≤ C := by simpa only [mul_one] using mul_le_mul_left' (ENNReal.mul_inv_le_one n) C
+    _ ≤ C := by simpa only [mul_one] using mul_le_mul_right (ENNReal.mul_inv_le_one n) C
 
 end PercLib.Models
