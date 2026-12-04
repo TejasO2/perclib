@@ -7,8 +7,7 @@ Authors: PercLib contributors
 Adapted from repository `yujinhkim/lrp`, file
 `PercLib/CriticalLRP/Exploration/BFS/Poisson/Fresh/Defs.lean`; added at source revision
 `a1dd3fd7178264bb1dfc2c71abc2cdca25da9d48`,
-supplied under its Apache-2.0 header. This is a reviewed definitions/constructor interface on the
-canonical bond configuration. No alternative configuration model is introduced.
+supplied under its Apache-2.0 header.
 -/
 module
 

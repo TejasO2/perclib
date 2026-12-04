@@ -7,8 +7,7 @@ Authors: PercLib contributors
 Adapted from repository `yujinhkim/lrp`, file
 `PercLib/CriticalLRP/Exploration/BFS/Poisson/Rows/Defs.lean`; added at source revision
 `a1dd3fd7178264bb1dfc2c71abc2cdca25da9d48`,
-supplied under its Apache-2.0 header. This is a reviewed definitions/constructor interface on the
-canonical bond configuration. No alternative configuration model is introduced.
+supplied under its Apache-2.0 header.
 -/
 module
 
@@ -37,7 +36,8 @@ namespace PercLib.Percolation.Bond.Exploration.BFS
 variable {V : Type*}
 
 /-- **Uniform real row-sum hypothesis**, in finite-partial-sum form: every vertex row sum is at
-most `M`.  For `0 ≤ p` this is equivalent to `∑' y, p(s(x,y)) ≤ M`; the finite form is used so
+most `M`.  The diagonal `y = x` is excluded, as in `rowSum`; for `0 ≤ M` this is equivalent to
+`rowSum (fun e => ENNReal.ofReal (p e : ℝ)) x ≤ ENNReal.ofReal M`. The finite form is used so
 that no summability is ever needed. -/
 def UniformRowBound (p : Sym2 V → unitInterval) (M : ℝ) : Prop :=
   ∀ x : V, ∀ t : Finset V, x ∉ t → ∑ y ∈ t, (p (s(x, y)) : ℝ) ≤ M
@@ -58,6 +58,38 @@ theorem uniformRowBound_of_tsum_ennreal {p : Sym2 V → unitInterval} {M : ℝ} 
         ENNReal.ofReal_sum_of_nonneg (fun y _ => (p (s(x, y))).2.1)
     _ ≤ ∑' y : V, ENNReal.ofReal (p (s(x, y)) : ℝ) := ENNReal.sum_le_tsum t
     _ ≤ ENNReal.ofReal M := h x
+
+/-- `UniformRowBound` is the bound `rowSum ≤ M` on every row of the `ℝ≥0∞` weight `p`
+(the diagonal excluded, as in `rowSum`). -/
+theorem uniformRowBound_iff_rowSum_le {p : Sym2 V → unitInterval} {M : ℝ} (hM : 0 ≤ M) :
+    UniformRowBound p M ↔
+      ∀ x : V, rowSum (fun e => ENNReal.ofReal (p e : ℝ)) x ≤ ENNReal.ofReal M := by
+  classical
+  simp only [rowSum_eq_tsum_ne]
+  constructor
+  · intro h x
+    refine ENNReal.summable.tsum_le_of_sum_le fun s => ?_
+    have hx : x ∉ s.map (Function.Embedding.subtype (· ≠ x)) := by
+      intro hx
+      obtain ⟨a, -, ha⟩ := Finset.mem_map.mp hx
+      exact a.2 ha
+    calc ∑ i ∈ s, ENNReal.ofReal (p s(x, i.1) : ℝ)
+        = ∑ y ∈ s.map (Function.Embedding.subtype (· ≠ x)), ENNReal.ofReal (p s(x, y) : ℝ) := by
+          rw [Finset.sum_map]
+          rfl
+      _ = ENNReal.ofReal (∑ y ∈ s.map (Function.Embedding.subtype (· ≠ x)), (p s(x, y) : ℝ)) :=
+          (ENNReal.ofReal_sum_of_nonneg fun y _ => (p s(x, y)).2.1).symm
+      _ ≤ ENNReal.ofReal M := ENNReal.ofReal_le_ofReal (h x _ hx)
+  · intro h x t hxt
+    rw [← ENNReal.ofReal_le_ofReal_iff hM]
+    calc ENNReal.ofReal (∑ y ∈ t, (p (s(x, y)) : ℝ))
+        = ∑ y ∈ t, ENNReal.ofReal (p (s(x, y)) : ℝ) :=
+          ENNReal.ofReal_sum_of_nonneg (fun y _ => (p (s(x, y))).2.1)
+      _ = ∑ y ∈ t.subtype (· ≠ x), ENNReal.ofReal (p (s(x, y.1)) : ℝ) :=
+          (Finset.sum_subtype_of_mem (fun y => ENNReal.ofReal (p (s(x, y)) : ℝ))
+            fun y hy => ne_of_mem_of_not_mem hy hxt).symm
+      _ ≤ ∑' y : {w // w ≠ x}, ENNReal.ofReal (p (s(x, y.1)) : ℝ) := ENNReal.sum_le_tsum _
+      _ ≤ ENNReal.ofReal M := h x
 
 /-- **Row-sum charging.**  For a finite frontier `T`, a disjoint undiscovered set `U`, and a
 finite set `S` of edges from `T` to `U`, the total intensity of `S` is at most `|T| · M`.
