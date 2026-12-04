@@ -641,6 +641,9 @@ public import PercLib.Probability.MomentDeterminacy
 public import PercLib.Probability.MomentRatioFromTail
 public import PercLib.Probability.NegDepCLT
 public import PercLib.Probability.OffspringTransform
+public import PercLib.Probability.ObservedKernel.Defs
+public import PercLib.Probability.ObservedKernel
+public import PercLib.Probability.Tags.ObservedKernel
 public import PercLib.Probability.OpenEventHarris
 public import PercLib.Probability.PaleyZygmund
 public import PercLib.Probability.PartitionSizeMoments
