@@ -87,4 +87,4 @@
 
 ## History and attribution {#section-history}
 
-<p>Van den Berg and Kesten use disjoint occurrence to bound the probability of multiple connections. The finite-witness formulation used here is discussed in [@hutchcroft-book].</p>
+<p>Disjoint occurrence was introduced by van den Berg and Kesten (1985), who used it to bound the probability of multiple disjoint connections.</p>
