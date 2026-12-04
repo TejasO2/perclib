@@ -8,7 +8,7 @@ claims, pull requests, checks, merging, issues) is in [CONTRIBUTING.md](CONTRIBU
 detailed rules are in [docs/COORDINATION.md](docs/COORDINATION.md); the reasons are in
 [docs/DECISIONS.md](docs/DECISIONS.md) (later decisions override earlier ones; D-35 and
 D-37 are the current rules). Where `docs/COORDINATION.md` or `docs/DECISIONS.md`
-describe the project's internal roles (ARCHITECT, LEAD, workers, `work/<package>` branches, who runs full builds), they
+describe the project's internal roles (maintainers, lead, workers, `work/<package>` branches, who runs full builds), they
 do not bind outside contributors; where they differ from this file or CONTRIBUTING.md, these two files win.
 
 ## Start

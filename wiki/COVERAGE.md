@@ -50,7 +50,7 @@ Use SCOUT’s canonical source records and locators as they become available. A 
 1. Finish the live pilot association and correspondence review, then its source-specific intensity corollaries. Keep the uniform-row generalization and the zero-row case distinct from a source’s transitive positive-normalization statement.
 2. Once W-4 is integrated, add missing foundational exposition for the formalized probability and connectivity interfaces: cylinders, disjoint occurrence, product expectations, positive association, pivotal derivatives and local connectivity. Use the compiled tagged statements, not guesses from file names.
 3. After approval of STYLE.md, revise the existing articles separately from coverage additions. Keep the permanent statements and tags intact.
-4. Expand the exposition in dependency order: mean-field reference models and scaling; correlation inequalities and triangle estimates; entropy and decision trees; long-range and cutoff arguments. Planar and other separately scheduled theories require ARCHITECT’s scheduling decision.
+4. Expand the exposition in dependency order: mean-field reference models and scaling; correlation inequalities and triangle estimates; entropy and decision trees; long-range and cutoff arguments. Planar and other separately scheduled theories require a scheduling decision by the maintainers.
 5. Reconcile each additional source against the growing shared exposition. Track unnumbered claims and arguments, not only named theorems.
 
 The full source-coverage objective remains unfinished until these semantic checks and additions are made. No coverage percentage is inferred from the mechanical counts above.

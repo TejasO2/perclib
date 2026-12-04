@@ -44,7 +44,7 @@ class HeaderTextTests(unittest.TestCase):
     def test_label_in_code_after_module_ignored(self):
         text = (two_blocks('Clean provenance.')
                 + '/- A comment naming D-35 and the LEAD. -/\n-- see PR #12\n'
-                + 'theorem bar : True := trivial -- ARCHITECT\n')
+                + 'theorem bar : True := trivial -- STEWARD\n')
         self.assertEqual(labels(text), [])
 
     def test_label_in_docstring_flagged(self):

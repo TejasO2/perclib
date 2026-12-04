@@ -1,6 +1,6 @@
 # Status
 
-Updated 4 December 2026. Older history: [STATUS_LOG.md](STATUS_LOG.md) and the git history of this file.
+Updated 4 December 2026. Older history is in the git history of this file.
 
 ## Progress
 

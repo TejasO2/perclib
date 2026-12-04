@@ -9,7 +9,7 @@ the package list and anything waiting for Tom are in [STATUS.md](STATUS.md).
 | Role | Holder | Does |
 |---|---|---|
 | Mathematical lead | Tom Hutchcroft | Scope, fidelity of a target to its source, corrections to sources, publication. His word is final on everything. |
-| ARCHITECT | Claude session | Architecture and `DECISIONS.md`. Escalations listed in D-34. |
+| Maintainers | Claude session | Architecture and `DECISIONS.md`. Escalations listed in D-34. |
 | LEAD | One Claude Opus agent | Plans, starts workers, integrates, runs the gate, pushes, keeps `STATUS.md`. Writes no mathematics unless a merge needs a repair. |
 | Worker | Claude Opus agent, one package | Prover, auditor, scout or wiki. |
 

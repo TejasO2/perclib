@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Decide whether a pull request may be merged without a maintainer (D-37, ruling 10(2)).
+r"""Decide whether a pull request may be merged without a maintainer.
 
 Run by `.github/workflows/automerge.yml` from the default branch. It never sees the pull
 request's checkout or anything its build produced: every input is a response of the
@@ -26,7 +26,7 @@ rejection.
 - Every changed path is an existing `.lean` file under `PercLib/` (status modified) other
   than `Basic.lean` and `Defs.lean`, except at most one pure move, with no content change,
   of `tasks/open/<id>.md` or `tasks/claimed/<id>.md` to `tasks/done/<id>.md`, where the
-  pull request title begins with `<id>` (the claim convention of ruling 9c).
+  pull request title begins with `<id>` (the claim convention of D-37).
 - The API patch of each Lean file, applied to the fetched base file, gives exactly the
   fetched head file (so the checks below see what the diff says).
 - After comments are removed, every changed non-blank line lies inside a `theorem`,
@@ -61,7 +61,7 @@ rejection.
   anywhere (a theorem that already holds a `let rec` waits for a maintainer). `rec`
   alone is not a forbidden token: proofs may use `Nat.rec` and other recursors.
 - Attribute changes on theorems and lemmas (`@[simp]`, `@[ext]`, ...) are accepted: they
-  change how later proofs elaborate but no definition or tagged statement (ruling 9e).
+  change how later proofs elaborate but no definition or tagged statement (D-37).
   Attributes that are command keywords or forbidden tokens (`instance`, `tag`,
   `implemented_by`, ...) are rejected by the rule above.
 - No `+`/`-` line of the patch carries a `tag` attribute, even inside a comment.

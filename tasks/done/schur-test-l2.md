@@ -45,7 +45,7 @@ Integral Operators on LÂ² Spaces*, Springer (1978), Theorem 5.2. Proof: Cauchyâ€
 the weights `K q` and `K / q`.
 
 ## Owned files
-- New `PercLib/Analysis/SchurTest.lean` (general lemmas in Mathlib namespaces, D-35 / ruling 32.2).
+- New `PercLib/Analysis/SchurTest.lean` (general lemmas in Mathlib namespaces, D-35).
 - Its import line in `PercLib.lean`.
 
 ## Allowed inputs

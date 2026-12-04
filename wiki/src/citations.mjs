@@ -21,7 +21,7 @@ const keyPattern = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const citationMarkup =
   /<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>|\$\$(?:(?!<\/)[\s\S])*?\$\$|\$(?:(?!<\/)[^$])+?\$|<(?:[^>"']|"[^"]*"|'[^']*')*>|\[@([^\]]*)\]/g;
 
-// An unpublished work (the book in preparation, ruling 6): no link, no locator.
+// An unpublished work (the book in preparation; by project decision): no link, no locator.
 export const isUnpublished = (source) =>
   !source.url && !source.doi && !source.arxiv && /preparation/i.test(source.edition ?? "");
 
@@ -58,7 +58,7 @@ export function expandCitations(html, sources, where = "article", state = newCit
           if (!source)
             throw Error(`${where}: citation key "${key}" is not in the source catalogue (src/content/catalog.json)`);
           if (locator !== undefined && isUnpublished(source))
-            throw Error(`${where}: the unpublished work "${key}" is cited without locators (ruling 6): "[@${inner}]"`);
+            throw Error(`${where}: the unpublished work "${key}" is cited without locators: "[@${inner}]"`);
           const n = (state.counts.get(key) ?? 0) + 1;
           state.counts.set(key, n);
           if (n === 1) state.order.push(key);

@@ -81,7 +81,7 @@ test("the book in preparation: a reference like any other, no link and no locato
   const entry = /<li id="ref-hutchcroft-book">[\s\S]*?<\/li>/.exec(sectionHtml(bodies, "references"))[0];
   assert.doesNotMatch(entry, /href="http/);
   assert.deepEqual(outboundLinks(byKey.get("hutchcroft-book")), []);
-  assert.throws(() => expandCitations("[@hutchcroft-book, Chapter 2]", byKey, "x"), /without locators \(ruling 6\)/);
+  assert.throws(() => expandCitations("[@hutchcroft-book, Chapter 2]", byKey, "x"), /without locators/);
 });
 
 test("References: only the works cited on the page, with backlinks to every citation", () => {

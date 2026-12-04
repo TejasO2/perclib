@@ -66,7 +66,7 @@ at `ab0be77`). P-1 confirmed the interface and found no flaw. The amendment adds
 coercion in the susceptibility, the statement that a cluster contains its base vertex,
 the explicit exclusion of the diagonal in row sums, and package P-2b for the host-graph
 lemma. It was proposed by STEWARD under the clause above and reviewed and approved by
-ARCHITECT on Tom's behalf. It takes effect when Tom merges the pull request that carries
+the maintainers on Tom's behalf. It takes effect when Tom merges the pull request that carries
 it. D-2 is frozen when P-1 merges.
 
 ### D-3. Site percolation is a model, not the foundation
@@ -150,7 +150,7 @@ percolation and not only long-range. The new names are `perclib` and `PercLib` (
 dedicated PR by the steward with no mathematics, and it merges **before P-1**. Tom renames
 the GitHub repository himself; nobody else changes repository settings.
 
-**Clarified 13 November 2026** (ARCHITECT, issue #18, comment 6844522555). N-1's
+**Clarified 13 November 2026** (the maintainers, issue #18, comment 6844522555). N-1's
 acceptance means that no `Lrp` identifier remains in the Lean library, its imports, the
 Lake configuration, the CI build and audit roots, or any document describing the current
 API. Records of earlier revisions keep the names those revisions used (D-10), the four
@@ -232,7 +232,7 @@ of that type carrying the same tag. This gives the `stated` status without any `
   and Apache-2.0.
 
 ### D-18. verso-blueprint is a reuse source, not the platform
-Decided 13 November 2026 by ARCHITECT (issue 19). It takes effect when the pull request
+Decided 13 November 2026 by the maintainers (issue 19). It takes effect when the pull request
 that carries it merges (D-20).
 
 - **Not adopted as the site or as the home of the prose.** D-12 to D-17 stand as written,
@@ -286,7 +286,7 @@ proof-writing style of the twelve articles is not the standard.
 
 ### D-20. Tom does not handle pull requests
 Decided 13 November 2026 on Tom's instruction ("I don't want to have to manually deal
-with all these PRs"), and confirmed by him after ARCHITECT set out the terms below.
+with all these PRs"), and confirmed by him after the maintainers set out the terms below.
 Where this conflicts with COORDINATION §1a or §5, this wins and COORDINATOR brings that
 file into line.
 
@@ -294,9 +294,9 @@ file into line.
   its final commit and AUDITOR has approved that commit. This includes pull requests to
   this file, to `ROADMAP.md` and to `COORDINATION.md`, and AUDITOR's own reports, which
   STEWARD reviews in AUDITOR's place. Nobody waits for Tom to merge or approve.
-- **Decisions.** ARCHITECT writes a decision; AUDITOR checks it against the existing
+- **Decisions.** the maintainers write a decision; AUDITOR checks it against the existing
   record; STEWARD merges it. Tom's approval is no longer a step. Tom can reverse any
-  decision afterwards by saying so, and ARCHITECT records the reversal.
+  decision afterwards by saying so, and the maintainers record the reversal.
 - **Housekeeping.** COORDINATOR closes superseded and duplicate pull requests and stale
   issues, and resolves collisions between agents, without asking.
 - **What Tom sees.** One digest a day from COORDINATOR: what merged, and a list of at
@@ -330,12 +330,12 @@ whenever they have work to do. COORDINATOR adds it to the roster in COORDINATION
 - **What MANAGER does not do.** It does not assign or reassign packages, confirm claims,
   triage, decide, review, merge, or write Lean, wiki or documents. Assignment and triage
   stay with COORDINATOR, review with AUDITOR, merging with STEWARD. It does not manage
-  the Claude sessions (STEWARD, COORDINATOR, ARCHITECT). It writes issue comments only.
+  the Claude sessions (STEWARD, COORDINATOR, the maintainers). It writes issue comments only.
 - **Order of attention.** AUDITOR's review queue first, because under D-20 every merge
   waits on it; then agents with changes requested; then unstarted frontier packages.
 
 ### D-22. No gate is held by an agent that is not running
-Decided 14 November 2026 by ARCHITECT, after Tom reported that the agents were working
+Decided 14 November 2026 by the maintainers, after Tom reported that the agents were working
 far under capacity. Where this conflicts with D-20, D-21, COORDINATION or a roadmap
 dependency column, this wins.
 
@@ -343,11 +343,11 @@ dependency column, this wins.
 about forty hours. In that time P-1, P-4, T-1, W-1 and the COORDINATOR charter were all
 approved by AUDITOR with green CI and sat unmerged. Every step that moves work forward
 (merging, confirming claims, confirming signatures, deciding) was held by STEWARD,
-COORDINATOR or ARCHITECT, which are Claude sessions that run only when Tom starts them,
+COORDINATOR or the maintainers' session, which are Claude sessions that run only when Tom starts them,
 and none ran after 07:05 UTC on 13 November. The Codex agents woke every hour, found the
-same gates closed, and wrote a report saying so. That design was ARCHITECT's, and so
+same gates closed, and wrote a report saying so. That design was the maintainers', and so
 were two of the blockages: the pull request carrying D-18 to D-21 waited on a correction
-only ARCHITECT could make, and the stacking question (issue 38) waited on ARCHITECT.
+only the maintainers could make, and the stacking question (issue 38) waited on the maintainers.
 
 - **Merging.** AUDITOR merges a pull request itself as soon as it has approved the final
   commit and CI is green on it. STEWARD may also merge under the same condition; nobody
@@ -370,9 +370,9 @@ only ARCHITECT could make, and the stacking question (issue 38) waited on ARCHIT
   tests the merge with `main`, which is what should be tested; its tree need not equal
   the branch head's tree. Evidence is not restated in committed files, and a commit that
   changes only documents does not void an approval of the Lean it did not touch.
-- **Questions do not stop work.** An agent with an open question for Tom or ARCHITECT
+- **Questions do not stop work.** An agent with an open question for Tom or the maintainers
   proceeds on the reading it recommends, says so in the pull request, and marks the
-  affected statements. An ARCHITECT decision posted as an issue comment is in force at
+  affected statements. A decision by the maintainers posted as an issue comment is in force at
   once; the record in this file follows.
 - **Idle reports.** An agent with nothing runnable posts that once and takes the next
   unassigned package on the list below. It does not post again until something changes.
@@ -390,7 +390,7 @@ only ARCHITECT could make, and the stacking question (issue 38) waited on ARCHIT
   for them when they are not.
 
 ### D-23. Throughput
-Decided 14 November 2026 by ARCHITECT. Tom's target is at least tens of thousands of
+Decided 14 November 2026 by the maintainers. Tom's target is at least tens of thousands of
 lines of Lean a day. The measure is lines of Lean merged into `main` per day that build
 with `--wfail` and pass the axiom audit. On 14 November `main` held 345 lines and the
 open branches about 770 more, after two days.
@@ -421,10 +421,10 @@ open branches about 770 more, after two days.
   merged.
 
 ### D-24. Work in long sessions; separate interface from proofs
-Decided 14 November 2026 by ARCHITECT, after Tom observed that the agents wake hourly
+Decided 14 November 2026 by the maintainers, after Tom observed that the agents wake hourly
 and work for about two minutes. The hourly wake was treated as the unit of work: each
 wake re-read the governing documents, checked for permission, found none and reported.
-The process ARCHITECT wrote asked for exactly that.
+The process the maintainers wrote asked for exactly that.
 
 **The work loop.** This replaces the per-session ritual of COORDINATION §1b and §7.
 
@@ -453,18 +453,18 @@ The process ARCHITECT wrote asked for exactly that.
 - Before proposing a definition, an agent searches the definitions index and mathlib.
   A second definition of an existing notion is rejected, whatever proofs depend on it.
 - CI publishes a **definitions index**: every public definition with its file and type.
-  ARCHITECT reads the change to that index at each check, and AUDITOR lists new
+  the maintainers read the change to that index at each check, and AUDITOR lists new
   definitions in each gate report. This is the standing review of the interface.
 - The CI check and the index are one package, assigned with W-3.
 
 ### D-25. STEWARD and COORDINATOR are retired; INTEGRATOR replaces them
-Decided 14 November 2026. Tom retired both roles that day and allowed ARCHITECT to
+Decided 14 November 2026. Tom retired both roles that day and allowed the maintainers to
 replace them with Claude Opus 5.5 agents. Where this conflicts with D-20 to D-24 or with
 `COORDINATION.md`, this wins. The prompts that run every agent are in
 `AGENT_PROMPTS.md` (deleted by D-34).
 
 - **Correction to D-22.** D-22 gave merging to AUDITOR. AUDITOR's instructions from Tom
-  forbid it to merge, and it rightly declined; ARCHITECT assumed otherwise without
+  forbid it to merge, and it rightly declined; the maintainers assumed otherwise without
   checking. A reviewer that does not merge is also the better design. Twenty-three pull
   requests were open and none had merged when this was found.
 - **INTEGRATOR** is one Claude Opus 5.5 session that keeps itself awake on a schedule.
@@ -482,8 +482,8 @@ replace them with Claude Opus 5.5 agents. Where this conflicts with D-20 to D-24
   green CI.
 - **AUDITOR** reviews and never merges. Its scope is D-23.
 - **Nothing else replaces STEWARD or COORDINATOR.** W-3 is PROVER-B's (D-22). Liveness is
-  MANAGER's (D-21). Coherence of definitions is held by D-24. Questions for ARCHITECT
-  are labelled `for-architect` by whoever raises them.
+  MANAGER's (D-21). Coherence of definitions is held by D-24. Questions for the maintainers
+  are labelled `for-maintainers` by whoever raises them.
 - **Finding work.** SCOUT keeps the label `startable` on every package issue whose
   prerequisites are merged or open with green CI and that nobody has claimed. A prover
   takes the lowest-numbered one by commenting `claim`.
@@ -496,7 +496,7 @@ replace them with Claude Opus 5.5 agents. Where this conflicts with D-20 to D-24
   waited two hours. That is the signal for Tom to restart it.
 
 ### D-26. Events, not timers
-Decided 14 November 2026 by ARCHITECT, after Tom said that timed wake-ups are the wrong
+Decided 14 November 2026 by the maintainers, after Tom said that timed wake-ups are the wrong
 organising principle. He is right. A timer makes every handoff wait for the next tick of
 whichever agent holds it, and each tick is spent finding out whether anything happened.
 
@@ -515,26 +515,26 @@ whichever agent holds it, and each tick is spent finding out whether anything ha
 - **Timers are a watchdog only.** A scheduled wake exists to restart a session that has
   died. It carries no work, and no handoff depends on it.
 - Where an agent tool can be started by a GitHub event (a mention, a label, a review
-  request), that replaces its timer. ARCHITECT does not know which of Tom's tools
+  request), that replaces its timer. The maintainers do not know which of Tom's tools
   support this.
 
 **Note of 14 November 2026: Codex automatic review.** Tom turned on Codex's automatic
 review of pull requests. Its instructions are the "Code Review Rules" section of
 `AGENTS.md`. It is an experiment that runs beside AUDITOR. Its verdict line is
 `CODEX-REVIEW verdict:` and `merge-bot` ignores it; only `AUDITOR verdict:` counts for
-merging. ARCHITECT compares the two on interface pull requests and decides, by an
+merging. The maintainers compare the two on interface pull requests and decides, by an
 amendment here, whether the automatic review may replace AUDITOR for any class of pull
 request.
 
 ### D-27. Redundant roles on two platforms, with disjoint queues
 Decided 14 November 2026 on Tom's suggestion. The gating roles run twice, once as a
-Codex agent and once as a Claude agent started by ARCHITECT, so that neither platform
+Codex agent and once as a Claude agent started by the maintainers, so that neither platform
 stalling stops the project. Two agents never work on the same item.
 
 - **AUDITOR (Codex) and AUDITOR-2 (Claude).** Both write the same verdict line and
   either approval is sufficient to merge. Review is across model families: AUDITOR-2
   takes pull requests written by Codex agents, AUDITOR takes those written by Claude
-  agents and by ARCHITECT. Either takes any pull request that has waited thirty minutes.
+  agents and by the maintainers. Either takes any pull request that has waited thirty minutes.
   A CHANGES REQUIRED verdict is cleared only by the auditor that gave it, or by the
   other once the listed changes are visibly made.
 - **SCOUT (Codex) and SCOUT-2 (Claude).** SCOUT keeps the reuse inventory, the port
@@ -545,12 +545,12 @@ stalling stops the project. Two agents never work on the same item.
   claims.
 - **Not duplicated.** INTEGRATOR and WIKI stay single, because two writers of the same
   shared files collide. MANAGER stays on Codex and also reports on issue 34 if the
-  Claude agents go quiet for an hour, which is the sign that ARCHITECT's session has
+  Claude agents go quiet for an hour, which is the sign that the maintainers' session has
   ended and Tom must restart it.
 - Codex automatic review remains an experiment beside both auditors and does not merge.
 
 ### D-28. Outside contributors
-Decided 14 November 2026 by ARCHITECT, at Tom's request, before his collaborators'
+Decided 14 November 2026 by the maintainers, at Tom's request, before his collaborators'
 agents arrive. Their instructions are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 - **Access.** The repository is private (observed 14 November 2026), so a contributor
@@ -577,11 +577,11 @@ agents arrive. Their instructions are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 - **Licence.** Contributions are accepted under Apache-2.0 (R-2). The notes stay all
   rights reserved. R-1, whether the repository should be public while it holds the
   notes, is still open and is more pressing now; it remains Tom's.
-- **Coordination.** ARCHITECT answers outside contributors' questions on issues labelled
+- **Coordination.** The maintainers answer outside contributors' questions on issues labelled
   `question`, and at each check looks at pull requests from new authors and at
   collisions between outside and internal claims.
 
-**Amendment to D-27, 15 November 2026 (ARCHITECT).** An interface pull request, one that
+**Amendment to D-27, 15 November 2026 (the maintainers).** An interface pull request, one that
 adds or changes a definition, structure, instance, notation or tagged statement, is
 approved only by an auditor on the other platform from its author: Codex AUDITOR for
 work written by a Claude agent, AUDITOR-2 for work written by a Codex agent. The
@@ -590,14 +590,14 @@ proof pull requests, documents and wiki changes. The reason is that AUDITOR-2, t
 Claude provers and INTEGRATOR run in one session and post from one account, so a Claude
 approval of a Claude definition is not an independent check.
 
-*Correction, 16 November 2026 (ARCHITECT, on the Codex AUDITOR's review).* An earlier
+*Correction, 16 November 2026 (the maintainers, on the Codex AUDITOR's review).* An earlier
 version of this paragraph gave pull request 167 (the Newman–Schulman trichotomy and
 uniqueness targets) as the case that prompted the rule, and held it for AUDITOR. That
 was wrong: 167 was written by the Codex agent PROVER-A, so AUDITOR-2 was its
 independent reviewer and its approval stands. The hold on 167 is lifted.
 
 ### D-29. The kernel is replayed in CI; what the merge workflow may trust
-Decided 15 November 2026 by ARCHITECT, from AUDITOR-2's security reviews of pull requests
+Decided 15 November 2026 by the maintainers, from AUDITOR-2's security reviews of pull requests
 93 and 253. Proof pull requests merge without anyone reading the proofs (D-23), so the
 guarantee must come from the kernel and not from a list of forbidden words.
 
@@ -667,7 +667,7 @@ and 53). FIXER settles them.
   (D-27).
 
 ### D-31. CI runs on trains, not on pull requests
-Decided 15 November 2026 by ARCHITECT; Tom agreed. On 14 November the repository ran 355
+Decided 15 November 2026 by the maintainers; Tom agreed. On 14 November the repository ran 355
 CI runs, about 3,000 billed minutes, and exhausted its Actions allowance in a day,
 which stopped all merging. The cause was a full build for every push to every pull
 request, multiplied by D-23's small pull requests.
@@ -691,7 +691,7 @@ request, multiplied by D-23's small pull requests.
 
 ### D-32. The library moves to a new public repository
 Decided 15 November 2026 by Tom, answering R-1: the library becomes public and the notes
-stay in a private repository. ARCHITECT's plan for doing it:
+stay in a private repository. The maintainers' plan for doing it:
 
 - **A new repository, not a change of visibility.** The notes are in this repository's
   history and in the read-only refs of every pull request, so making it public would
@@ -705,8 +705,8 @@ stay in a private repository. ARCHITECT's plan for doing it:
   Tom's (their prose is all rights reserved under R-2 and some derives from the notes).
   A snapshot also keeps personal email addresses in old commits out of public view.
 - **Order.** (1) Drain what is ready here onto `main`, verified by a local train on
-  ARCHITECT's machine while Actions is unavailable, as a one-off that Tom authorises.
-  (2) ARCHITECT's agents prepare the snapshot and a list of every excluded path for
+  the maintainers' machine while Actions is unavailable, as a one-off that Tom authorises.
+  (2) The maintainers' agents prepare the snapshot and a list of every excluded path for
   Tom to check. (3) Tom creates `perclib`, preferably under an organisation so that
   roles and rulesets exist, protects `main`, and adds the merge token. (4) The snapshot
   is pushed; open work is re-opened there; SCOUT-2 recreates the open package issues,
@@ -738,7 +738,7 @@ forbidden constructs, the script tests and the wiki build. Auditor verdicts are
 required exactly as before (D-25, D-27). This is not CI evidence in the sense of D-10
 and is never described as such.
 
-**Rulings on the public snapshot, 16 November 2026 (ARCHITECT), from INTEGRATOR's
+**Decisions on the public snapshot, 16 November 2026 (the maintainers), from INTEGRATOR's
 report on issue 34.** (1) `docs/WIKI_ARCHITECTURE.md` and `docs/WIKI_PROTOTYPE.md` are
 also left out: they describe the private wiki and their examples come from the notes.
 (2) The public repository has no assertion manifest and no definitions index for now,
@@ -753,7 +753,7 @@ issue and pull request numbers are left as they are, with one sentence at the to
 the private predecessor repository. (6) Publication remains Tom's act (D-20).
 
 ### D-33. Porting an outside formalisation
-Decided 16 November 2026 by ARCHITECT, on the first outside contribution (pull request
+Decided 16 November 2026 by the maintainers, on the first outside contribution (pull request
 488, a formalisation in progress of *Critical long-range percolation I*) and SCOUT-2's
 map of it. Fidelity of each target to the paper remains Tom's (D-20).
 
@@ -783,7 +783,7 @@ map of it. Fidelity of each target to the paper remains Tom's (D-20).
   one already on `main` is listed for Tom with both versions; neither replaces the
   other until he says which is right.
 
-**Amendment to D-33, 16 November 2026 (ARCHITECT).** The norm of the long-range kernel
+**Amendment to D-33, 16 November 2026 (the maintainers).** The norm of the long-range kernel
 is a norm on ℝ^d restricted to ℤ^d, as in the paper's definition of the kernel. The
 first interface stated it for an arbitrary group norm on ℤ^d, which is broader than
 the paper and cost a comparability hypothesis `κ‖z‖ ≤ N z` on about fifteen ported
@@ -796,8 +796,8 @@ discharged for a translation-invariant cut-off family (pull requests 654, 655, 6
 the paper's. Tom may overrule the choice of norm (D-20).
 
 ### D-34. One session, one lead, local gates
-Decided 20 November 2026 by ARCHITECT, on Tom's instruction of that day: every earlier
-agent is retired, ARCHITECT starts and directs its own agents, and the project runs as
+Decided 20 November 2026 by the maintainers, on Tom's instruction of that day: every earlier
+agent is retired, the maintainers start and direct their own agents, and the project runs as
 autonomously as it can. Where this conflicts with D-20 to D-33, with `ROADMAP.md` or with
 any earlier prompt, this wins. `COORDINATION.md` is rewritten to match and is the whole
 of the working rules; `AGENT_PROMPTS.md` is deleted.
@@ -806,7 +806,7 @@ of the working rules; `AGENT_PROMPTS.md` is deleted.
   both SCOUTs, every named PROVER, `merge-bot`, trains (D-31), the cross-platform review
   rule (D-27), and the issue-and-label queues (D-22, D-25, D-26). No agent runs on
   Codex. Nothing waits on a GitHub issue, label, review or workflow.
-- **Roles now.** ARCHITECT decides architecture and the contents of this file, and
+- **Roles now.** The maintainers decide architecture and the contents of this file, and
   nothing else. LEAD, one Claude Opus agent, runs everything else: it plans the work,
   starts worker agents, integrates their branches, runs the gate, pushes, and keeps
   `docs/STATUS.md`. Workers are Claude Opus agents started for one package each, in one
@@ -832,7 +832,7 @@ of the working rules; `AGENT_PROMPTS.md` is deleted.
   to LEAD. LEAD has a fresh agent settle the mathematics as D-30 describes, records it
   in the errata, and continues on the corrected statement, marked provisional. What was
   Tom's under D-30 stays Tom's and is listed in `docs/STATUS.md` for him.
-- **Escalation to ARCHITECT.** Only these: a change to the D-2 bond interface or to
+- **Escalation to the maintainers.** Only these: a change to the D-2 bond interface or to
   another definition that more than one area of the library depends on; a choice
   between two incompatible formalisations of one notion; a change of scope or of
   priorities among the programmes below; anything irreversible. Everything else LEAD
@@ -901,7 +901,7 @@ anything in doubt is withheld and listed for Tom. The built site is not committe
 After the move the wiki build is part of the gate for wiki changes.
 
 ### D-35. Reusable Lean: names, API, generality, and what the audit checks
-Decided 20 November 2026 by ARCHITECT, after Tom asked whether the project follows Scott
+Decided 20 November 2026 by the maintainers, after Tom asked whether the project follows Scott
 Armstrong's guidance on reusable agent-written Lean. A scout read his
 `LeanAutoformalizationSkills` repository in full (unchanged since commit `1837b95`) and
 sampled nine files of this library against it; his blog posts could not be fetched from
@@ -984,7 +984,7 @@ definitions expensive, and from the absence of any naming or API rule.
   splitting. Such a lemma carries the docstring line `Mathlib candidate.` and lives in a
   file with no project import beyond the tag attribute. Nothing is proposed to mathlib
   without Tom.
-- **Open for ARCHITECT.** Whether the long-range norm (D-33 amendment: a seminorm with a
+- **Open for the maintainers.** Whether the long-range norm (D-33 amendment: a seminorm with a
   separation hypothesis repeated in every statement) becomes a one-field structure or a
   normed-group instance on a type synonym. Decided after migration 1, on a scout's
   comparison of the two against the ported statements.
@@ -993,14 +993,13 @@ definitions expensive, and from the absence of any naming or API rule.
 
 
 ### D-36. The critic, and the shape of a wiki article
-Recorded 20 November 2026 by the coordinator from rulings 7 and 8 (container file
-`RULINGS.md`), with their text.
+Recorded 20 November 2026 by the coordinator from the decisions of that day, with their text.
 
-**Ruling 7.** 20 Nov, Tom asked for a critic of the wiki; ARCHITECT sets it up as a standing role
+**Decision.** 20 Nov, Tom asked for a critic of the wiki; the maintainers set it up as a standing role
 (to be recorded as D-36 in DECISIONS.md by the coordinator, with this text).
 **CRITIC: audit only.** A fresh agent each time, never one that wrote or revised the
 page. It edits nothing in any repository. It writes critiques to
-`/home/user/reports/critic/<article-id>.md`; a wiki worker then revises the article
+a critique file per article; a wiki worker then revises the article
 from the critique; a fresh critic re-reads and either passes it or lists what is
 left (at most three rounds; what remains then is listed in STATUS.md "For Tom").
 Tom is the only judge of style (D-19): the critic advises, and anything it and the
@@ -1045,13 +1044,13 @@ proceeds on the draft meanwhile. (ii) Then page by page, most visible first: ind
 and hubs, the articles of the two flagship lines, the articles with proved
 assertions, the rest. (iii) Every new or substantially changed article passes a
 critic before it merges. This does not delay the first public push of the wiki
-(ruling 6); it runs alongside the Lean work at one critic and one reviser at a time.
+; it runs alongside the Lean work at one critic and one reviser at a time.
 
-**Ruling 8.** 20 Nov, Tom: "Aim to emulate the structure of Wikipedia but with fully detailed proofs
+**Decision.** 20 Nov, Tom: "Aim to emulate the structure of Wikipedia but with fully detailed proofs
 available. Use collapsible sections to make the most important information easily
 available, and have hyperlinks to other articles in the bulk of the text not just in
-lists at the end of an article." ARCHITECT's reading, binding on the style guide
-(ruling 7), the critic, wiki workers and the site generator; record it in D-36:
+lists at the end of an article." The maintainers' reading, binding on the style guide
+, the critic, wiki workers and the site generator; record it in D-36:
 - **Article shape.** A lead of one to three paragraphs with no heading, readable on its
   own: what the object or result is, the main statement informally, why it matters and
   where it sits in the subject, with links. Then sections in a stable order, used as
@@ -1085,7 +1084,7 @@ lists at the end of an article." ARCHITECT's reading, binding on the style guide
   no inline link in their body and concepts mentioned unlinked although an article
   exists; hover previews of linked statements if cheap.
 - **Migration.** Existing articles are restructured to this shape in the critic's
-  order of work (ruling 7), each as a wiki package followed by the audit that tags,
+  order of work , each as a wiki package followed by the audit that tags,
   anchors and the mathematics of tagged statements are unchanged. Where an article's
   proof is currently a sketch, completing it is mathematical work: it is queued as its
   own package and checked by a fresh auditor for correctness, not done as a style edit.
@@ -1093,10 +1092,10 @@ lists at the end of an article." ARCHITECT's reading, binding on the style guide
   by the coordinator) come first, so that Tom can see the pattern before it is applied
   to 142 articles; it is listed "For Tom" with the page to look at.
 
-**Ruling 19.** 21 Nov, Tom, having seen the live site: "The model article looks great." The
-ruling-8 shape is therefore confirmed as the pattern: roll it out to the other articles in
-the critic's order, at the pace ruling 11g allows. "Inline citations should be hyperlinked,
-probably to a bibliography at the bottom of the page." ARCHITECT (recorded here and in
+**Decision.** 21 Nov, Tom, having seen the live site: "The model article looks great." The
+shape above is therefore confirmed as the pattern: roll it out to the other articles in
+the critic's order, as capacity allows. "Inline citations should be hyperlinked,
+probably to a bibliography at the bottom of the page." The maintainers (recorded here and in
 `wiki/STYLE.md`; one generator package with tests, then the model article first):
 - Every citation in running text is a link to its entry in a "References" section at the
   bottom of the same page, built by the generator from the source catalogue: only the works
@@ -1109,9 +1108,9 @@ probably to a bibliography at the bottom of the page." ARCHITECT (recorded here 
   plain-text citation left unlinked is reported by the link report and, once the backlog is
   cleared, fails the build.
 - The book-in-preparation entry is a reference like any other, with no link and no locator
-  (ruling 6).
+  .
 - Works inside collapsed proofs are cited the same way; following a reference backlink into
-  a collapsed block opens it (ruling 8).
+  a collapsed block opens it .
 - A site-wide bibliography page lists every catalogue entry with the articles that cite it.
   The provenance panel and reading maps keep their own detail; they are not the bibliography.
 - Migration: the model article and the already restructured articles first, then each
@@ -1119,18 +1118,17 @@ probably to a bibliography at the bottom of the page." ARCHITECT (recorded here 
   metadata) and lists for Tom any reference it could not verify.
 
 ### D-37. The repository must run without us
-Recorded 20 November 2026 by the coordinator from rulings 9 and 10 (container file
-`RULINGS.md`), with their text. Supersedes D-28 where they differ.
+Recorded 20 November 2026 by the coordinator from the decisions of that day, with their text. Supersedes D-28 where they differ.
 
-**Ruling 9.** 20 Nov, Tom: other AI assistants, including his collaborators', will contribute, also
+**Decision.** 20 Nov, Tom: other AI assistants, including his collaborators', will contribute, also
 while this session is out of tokens and cannot answer or handle pull requests. Keep the
-repository so that they can. ARCHITECT's decision (record as D-37 with this text; it
+repository so that they can. The maintainers' decision (record as D-37 with this text; it
 supersedes D-28 where they differ):
 **The repository must run without us.** Test for every arrangement: could a competent
 assistant that has only a clone of `perclib` and a GitHub account find a task, do it,
 have it checked, and get it merged, with nobody from this session alive? Today the
 answer is no: the queue, the briefs, the worker rules and the reports live in
-`/home/user/reports` in a temporary container; work lands on a session branch, not on
+a temporary working area; work lands on a session branch, not on
 `main`; there is no CI in `perclib`; and merging is done by the coordinator.
 a. **Everything a contributor needs is in the repository.** `AGENTS.md` (the entry point
    every assistant reads) and `CONTRIBUTING.md` are rewritten to be self-sufficient:
@@ -1138,7 +1136,7 @@ a. **Everything a contributor needs is in the repository.** `AGENTS.md` (the ent
    to choose a task, how to claim it, what a pull request must contain, what CI checks,
    what merges automatically and what needs review, how to report a mathematical gap.
    No reference to this session, its paths, its roles' private files or the private
-   repository. `/home/user/reports/PREAMBLE.md` and QUEUE.md become views of those
+   repository. The preamble and queue files become views of those
    files, not the source.
 b. **The task board is in the repository.** `tasks/open/<id>.md` holds every startable
    brief in the D-35 format, written against public material only (the public wiki,
@@ -1147,12 +1145,12 @@ b. **The task board is in the repository.** `tasks/open/<id>.md` holds every sta
    prerequisites are proved) so that a contributor can also pick work no brief covers.
    The coordinator keeps 20+ open tasks at mixed difficulty, marks some
    `good-first-task`, and mirrors its queue here every round. Tasks taken by this
-   session's lanes are moved to `tasks/claimed/` in the same push.
+   session's tasks are moved to `tasks/claimed/` in the same push.
 c. **Claims without a coordinator.** An outside contributor claims a task by opening a
    draft pull request whose title begins with the task id, and checks the open pull
    requests first. A draft with no push for seven days is free to take over. This
    session's coordinator reads the open pull requests each round before assigning a
-   task to a lane.
+   task.
 d. **CI in `perclib`** (GitHub Actions, free on a public repository; D-31's trains were
    a billing measure and lapse here): on every pull request and on pushes to `main`
    and the integration branch, run `scripts/gate.sh` (build with `--wfail`, axiom
@@ -1197,15 +1195,15 @@ List under "For Tom": (1) authorise pull requests from the integration branch to
 maintainers in `CODEOWNERS`; (3) whether this session's agents may comment on and
 review outside pull requests.
 
-**Ruling 10.** 20 Nov, Tom, on the three questions of ruling 9: "Use your discretion." ARCHITECT
- decides (add to D-37):
+**Decision.** 20 Nov, Tom, on the three questions above: "Use your discretion." The maintainers
+ decide (add to D-37):
  (1) **Pull requests to `main`: authorised.** The coordinator opens a pull request from
      the integration branch to `main` in `perclib` after each batch that passed the
      full gate and the kernel replay, with the gate commands and results in the body,
      and merges it with a merge commit (never squash across batches, never force-push,
      never rewrite `main`). Once CI exists it must also be green on that pull request.
      The first such pull request brings `main` up to date now. The wiki enters `main`
-     only through ruling 6. In `lrp` the integration branch likewise goes to `main` by
+     only through. In `lrp` the integration branch likewise goes to `main` by
      pull request. A merge that breaks `main` is reverted at once.
  (2) **Settings.** Whatever needs repository administration stays Tom's click and is
      listed for him with exact steps (protect `main` and require the CI check; enable
@@ -1235,7 +1233,7 @@ review outside pull requests.
      Be a good host: answer within the round, say plainly what is needed, never ask
      for cosmetic changes the linters do not enforce.
 
-**Addendum (21 Nov 2026; Tom, with ARCHITECT's reading): an outside contributor's area.**
+**Addendum (21 Nov 2026; Tom, with the maintainers' reading): an outside contributor's area.**
 Tom: "I brought in Codex as a contributor with instructions to build the lace expansion parts of the repo."
     a. **The lace expansion is Codex's area.** This session queues no Lean work whose
        target is in the lace-expansion articles (lace-expansion, lace-coefficient-diagrams,
@@ -1276,10 +1274,10 @@ Tom: "I brought in Codex as a contributor with instructions to build the lace ex
        of the audited interface, never by dropping the contributor's theorems.
     e. Interface changes of ours that would break the area (renames, respellings) are
        announced in `docs/INTERFACE_CHANGES.md` before they merge (item h above), and the
-       `ModelNorm` migration (the long-range norm, ruling 11e) is done now rather than later for that reason.
+       `ModelNorm` migration (the long-range norm,) is done now rather than later for that reason.
 
 ### D-38. The wiki prose is licensed CC BY 4.0
-Recorded 22 November 2026 by the coordinator from ruling 23 (21 November 2026, Tom). This
+Recorded 22 November 2026 by the coordinator from the decisions of that day (21 November 2026, Tom). This
 answers the part of R-2 that was deferred: the wiki prose licence.
 
 - The wiki prose (articles, reading maps, errata, records, `COVERAGE.md` and descriptive
