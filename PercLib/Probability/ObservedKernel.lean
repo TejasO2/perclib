@@ -65,20 +65,23 @@ theorem prodBernoulli_inter_restrict_preimage (q : ι → unitInterval) (S : Set
 
 theorem observedKernel_empty (q : ι → unitInterval) (η : Set (∅ : Set ι)) :
     observedKernel q ∅ η = prodBernoulli q := by
+  have hη : Measurable (assembleObserved (∅ : Set ι) η) :=
+    (measurable_assembleObserved ∅).comp (measurable_const.prodMk measurable_id)
   rw [observedKernel_apply, ← prodBernoulli_map_preimage_val q (∅ : Set ι)ᶜ,
-    Measure.map_map ((measurable_assembleObserved ∅).comp
-      (measurable_const.prodMk measurable_id)) (measurable_restrict_observed _)]
+    Measure.map_map hη (measurable_restrict_observed _)]
   have h : η = ∅ := by
     ext x
     exact False.elim x.2
   subst η
   have he : (fun ω : Set ι => assembleObserved ∅ ∅ (Subtype.val ⁻¹' ω)) = id := by
     funext ω
+    change assembleObserved ∅ ∅ (Subtype.val ⁻¹' ω) = ω
     have hω : (Subtype.val ⁻¹' ω : Set (∅ : Set ι)) = ∅ := by
       ext x
       exact False.elim x.2
-    rw [← hω, assembleObserved_preimages]
-    rfl
+    calc
+      _ = assembleObserved ∅ (Subtype.val ⁻¹' ω) (Subtype.val ⁻¹' ω) := by rw [hω]
+      _ = ω := assembleObserved_preimages ∅ ω
   rw [show assembleObserved (∅ : Set ι) ∅ ∘
     (fun ω : Set ι => (Subtype.val ⁻¹' ω : Set ↥((∅ : Set ι)ᶜ))) = id from he,
     Measure.map_id]
