@@ -73,4 +73,28 @@ theorem norm_finset_edgeWeight_prod_le {E : Type*} [DecidableEq E] (S A : Finset
   · simpa only [if_pos he] using norm_openEdgeWeight_le z (j e).coe_nonneg hb
   · simpa only [if_neg he] using (norm_closedEdgeWeight z (j e) b).le
 
+/-- Summing over any family of internal configurations and imposing a closed boundary
+retains the same exponential penalty in the internal plus boundary intensity. -/
+theorem norm_edgeWeight_sum_mul_closed_le {E : Type*} [DecidableEq E] (S : Finset E)
+    (C : Finset (Finset E)) (j : E → ℝ≥0) (z : ℂ) (B : ℝ) {b : ℝ} (hb : ‖z‖ ≤ b) :
+    ‖(∑ A ∈ C, ∏ e ∈ S, if e ∈ A then 1 - Complex.exp (-(z * (j e : ℂ)))
+      else Complex.exp (-(z * (j e : ℂ)))) * Complex.exp (-(z * (B : ℂ)))‖ ≤
+      Real.exp ((b - z.re) * ((∑ e ∈ S, (j e : ℝ)) + B)) *
+        ((∑ A ∈ C, ∏ e ∈ S, if e ∈ A then 1 - Real.exp (-(b * (j e : ℝ)))
+          else Real.exp (-(b * (j e : ℝ)))) * Real.exp (-(b * B))) := by
+  classical
+  rw [norm_mul, norm_closedEdgeWeight z B b, mul_add, Real.exp_add]
+  calc
+    _ ≤ (∑ A ∈ C, ‖∏ e ∈ S, if e ∈ A then 1 - Complex.exp (-(z * (j e : ℂ)))
+        else Complex.exp (-(z * (j e : ℂ)))‖) *
+          (Real.exp ((b - z.re) * B) * Real.exp (-(b * B))) :=
+      mul_le_mul_of_nonneg_right (norm_sum_le _ _) (by positivity)
+    _ ≤ (∑ A ∈ C, Real.exp ((b - z.re) * ∑ e ∈ S, (j e : ℝ)) *
+          ∏ e ∈ S, if e ∈ A then 1 - Real.exp (-(b * (j e : ℝ)))
+            else Real.exp (-(b * (j e : ℝ)))) *
+          (Real.exp ((b - z.re) * B) * Real.exp (-(b * B))) := by
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      exact Finset.sum_le_sum fun A _ => norm_finset_edgeWeight_prod_le S A j z hb
+    _ = _ := by rw [← Finset.mul_sum]; ring
+
 end PercLib.Percolation.Bond
