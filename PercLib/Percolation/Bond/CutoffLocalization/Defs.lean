@@ -24,7 +24,7 @@ open scoped ENNReal NNReal
 
 namespace PercLib.Percolation.Bond
 
-variable {V : Type*}
+variable {V : Type*} [AddGroup V]
 
 /-- Mass-weighted correlation length of order `p` at cutoff `r`.
 Here `N x` is the distance from the root `o` to `x`.
