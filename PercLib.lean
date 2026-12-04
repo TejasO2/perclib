@@ -462,6 +462,7 @@ public import PercLib.Percolation.Bond.Tags.BoundaryForest
 public import PercLib.Percolation.Bond.Tags.ChemicalMoments
 public import PercLib.Percolation.Bond.Tags.ClosedSeparatorDefs
 public import PercLib.Percolation.Bond.Tags.ClusterCorrelation
+public import PercLib.Percolation.Bond.Tags.ClusterCountAnyLaw
 public import PercLib.Percolation.Bond.Tags.ClusterCountInsert
 public import PercLib.Percolation.Bond.Tags.ClusterMassTransport
 public import PercLib.Percolation.Bond.Tags.ClusterMixedMoments
