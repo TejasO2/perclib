@@ -13,6 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mapfile -t modules < <(find PercLib -name '*.lean' | sed 's/\.lean$//; s#/#.#g' | sort)
+[ "${#modules[@]}" -gt 0 ] || { echo "Kernel replay: no modules found" >&2; exit 1; }
 total=${#modules[@]}
 for ((i = 0; i < total; i++)); do
   # The root PercLib.lean only imports and is not replayed alone.
