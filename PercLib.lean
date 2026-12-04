@@ -51,6 +51,7 @@ public import PercLib.Analysis.RegularVariation.UniformConvergence
 public import PercLib.Analysis.RiccatiBootstrap
 public import PercLib.Analysis.RiccatiComparison
 public import PercLib.Analysis.RiccatiLinearError
+public import PercLib.Analysis.SchurTest
 public import PercLib.Analysis.SelfDiagramODE
 public import PercLib.Analysis.SignedDrivenODE
 public import PercLib.Analysis.SqrtLowerBound
@@ -110,6 +111,7 @@ public import PercLib.Models.CompoundedLattice
 public import PercLib.Models.ConnectiveConstant
 public import PercLib.Models.DecoratedRay
 public import PercLib.Models.DirectionalDecay
+public import PercLib.Models.ErdosRenyi
 public import PercLib.Models.ErdosRenyi.Defs
 public import PercLib.Models.FiniteGraph
 public import PercLib.Models.FiniteRangeDecay
@@ -257,6 +259,7 @@ public import PercLib.Models.Tags.BinaryTree
 public import PercLib.Models.Tags.Boundary
 public import PercLib.Models.Tags.CompoundedLattice
 public import PercLib.Models.Tags.DirectionalDecay
+public import PercLib.Models.Tags.ErdosRenyi
 public import PercLib.Models.Tags.ErdosRenyiWindow
 public import PercLib.Models.Tags.FiniteRangeDecay
 public import PercLib.Models.Tags.FiniteRangeExit
@@ -316,6 +319,7 @@ public import PercLib.Percolation.Bond.ConsistentGeodesics
 public import PercLib.Percolation.Bond.ConvolutionBound
 public import PercLib.Percolation.Bond.CorrelationLength
 public import PercLib.Percolation.Bond.CrossEdge
+public import PercLib.Percolation.Bond.CutoffLocalization.Defs
 public import PercLib.Percolation.Bond.Degree
 public import PercLib.Percolation.Bond.Degree.Defs
 public import PercLib.Percolation.Bond.DegreeGenerating
@@ -386,6 +390,7 @@ public import PercLib.Percolation.Bond.IntensityFamilies
 public import PercLib.Percolation.Bond.IntensityMonotone
 public import PercLib.Percolation.Bond.IntensityScaling
 public import PercLib.Percolation.Bond.IntrinsicBalls
+public import PercLib.Percolation.Bond.IntrinsicGeometry.Defs
 public import PercLib.Percolation.Bond.IntrinsicGrowth
 public import PercLib.Percolation.Bond.IntrinsicRenewal
 public import PercLib.Percolation.Bond.LargestClusterExpectation
@@ -414,6 +419,7 @@ public import PercLib.Percolation.Bond.Multipoint.ThreePartMultigraph
 public import PercLib.Percolation.Bond.Multipoint.TrivalentCount
 public import PercLib.Percolation.Bond.Multipoint.Ultrametric
 public import PercLib.Percolation.Bond.OptimizedClusterTail
+public import PercLib.Percolation.Bond.PartitionDerivative
 public import PercLib.Percolation.Bond.PathComparison
 public import PercLib.Percolation.Bond.PathCountSusceptibility
 public import PercLib.Percolation.Bond.PathLowerBounds
@@ -505,6 +511,7 @@ public import PercLib.Percolation.Bond.Tags.Tightness
 public import PercLib.Percolation.Bond.Tags.TreeGraph
 public import PercLib.Percolation.Bond.Tags.TriangleComparison
 public import PercLib.Percolation.Bond.Tags.TriangleInvariant
+public import PercLib.Percolation.Bond.Tags.UniformRootVolume
 public import PercLib.Percolation.Bond.Tags.WindowAndCorrelation
 public import PercLib.Percolation.Bond.Tags.WindowMassMoments
 public import PercLib.Percolation.Bond.Tags.WiredDerivative
@@ -529,6 +536,7 @@ public import PercLib.Percolation.Bond.TriangleComparison
 public import PercLib.Percolation.Bond.TriangleDecay
 public import PercLib.Percolation.Bond.TriangleInvariant
 public import PercLib.Percolation.Bond.TruncatedSusceptibility
+public import PercLib.Percolation.Bond.UniformRootVolume
 public import PercLib.Percolation.Bond.UniformVolumeTail
 public import PercLib.Percolation.Bond.VolumeTails
 public import PercLib.Percolation.Bond.WalkSum
@@ -545,6 +553,8 @@ public import PercLib.Probability.AdaptiveHarris
 public import PercLib.Probability.BKEndpoints
 public import PercLib.Probability.BKLowDensity
 public import PercLib.Probability.BernoulliDivergence
+public import PercLib.Probability.CountableDivergence
+public import PercLib.Probability.Tags.CountableDivergence
 public import PercLib.Probability.BranchingRandomWalkMoment
 public import PercLib.Probability.CapMoment
 public import PercLib.Probability.Characterization
@@ -632,6 +642,11 @@ public import PercLib.Probability.MomentDeterminacy
 public import PercLib.Probability.MomentRatioFromTail
 public import PercLib.Probability.NegDepCLT
 public import PercLib.Probability.OffspringTransform
+public import PercLib.Probability.ObservedKernel.Defs
+public import PercLib.Probability.ObservedKernel
+public import PercLib.Probability.Tags.ObservedKernel
+public import PercLib.Probability.TotalProgeny
+public import PercLib.Probability.Tags.TotalProgeny
 public import PercLib.Probability.OpenEventHarris
 public import PercLib.Probability.PaleyZygmund
 public import PercLib.Probability.PartitionSizeMoments
@@ -660,6 +675,7 @@ public import PercLib.Probability.Superposition
 public import PercLib.Probability.SuppressedCoordinates
 public import PercLib.Probability.Tags.AdaptiveHarris
 public import PercLib.Probability.Tags.BranchingRandomWalkMoment
+public import PercLib.Probability.Tags.ClosedProduct
 public import PercLib.Probability.Tags.ConvexComparison
 public import PercLib.Probability.Tags.ConvexOrder
 public import PercLib.Probability.Tags.Correlation

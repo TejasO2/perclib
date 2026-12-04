@@ -141,8 +141,10 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(entries['E000']['proof_status'], 'statement-only')
 
     def test_set_and_predicate_definitions_are_not_statements(self):
-        # `Set α` and a predicate alias reduce to `α → Prop`, so Lean reports them as
-        # Prop-valued; only a declared `Prop` codomain is a D-16 statement.
+        # A predicate alias reduces to `α → Prop`, so Lean reports it as Prop-valued. `Set α`
+        # does too when it is a def, but not when it is a structure (newer Mathlib), so its
+        # `prop_valued` is not pinned. Either way only a declared `Prop` codomain is a D-16
+        # statement; `Set α` definitions are never statements.
         raw = fixture(self.directory, extra_source='''
 abbrev NatPredicate := Nat → Prop
 @[tag "G000"] def predicateDefinition (n : Nat) : NatPredicate := fun m => n ≤ m
@@ -151,7 +153,7 @@ abbrev NatPredicate := Nat → Prop
 @[tag "J000"] opaque opaqueSet : Set Nat := {m | 0 ≤ m}
 ''', extra_imports='public import Mathlib.Data.Set.Defs\n')
         tagged = {d['tag']: d for d in raw['declarations'] if d['tag']}
-        for tag in ('G000', 'H000', 'I000', 'J000'):
+        for tag in ('G000', 'I000'):
             self.assertTrue(tagged[tag]['prop_valued'], tag)
         entries = {e['tag']: e for e in build(raw,
             {**CATALOG, 'G000': {}, 'H000': {}, 'I000': {}, 'J000': {}}, CONTEXT)['assertions']}
