@@ -8,6 +8,7 @@ Mathematical reference: I. Schur, J. Reine Angew. Math. 140 (1911), 1–28.
 module
 
 public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 public import TauCeti.MeasureTheory.Integral.SchurTest
 
 /-!
@@ -71,7 +72,7 @@ theorem ENNReal.tsum_sq_tsum_mul_le_of_schur {X Y : Type*} [Countable X] [Counta
         _ = _ := by rw [hQ, mul_one]
     simp only [hterm, ENNReal.tsum_mul_right]
     calc
-      _ ≤ (A * P x) * (P x)⁻¹ := mul_le_mul_right' (hrow x) _
+      _ ≤ (A * P x) * (P x)⁻¹ := mul_le_mul_left (hrow x) _
       _ = A := by rw [mul_assoc, hP, mul_one]
   have hB (y : Y) : ∫⁻ x, k x y ∂μ ≤ B := by
     rw [hμ]
@@ -81,7 +82,7 @@ theorem ENNReal.tsum_sq_tsum_mul_le_of_schur {X Y : Type*} [Countable X] [Counta
         _ = _ := by rw [hP, mul_one]
     simp only [hterm, ENNReal.tsum_mul_right]
     calc
-      _ ≤ (B * Q y) * (Q y)⁻¹ := mul_le_mul_right' (hcol y) _
+      _ ≤ (B * Q y) * (Q y)⁻¹ := mul_le_mul_left (hcol y) _
       _ = B := by rw [mul_assoc, hQ, mul_one]
   have hinner (x : X) :
       (∫⁻ y, k x y * u y ∂ν) = (∑' y, K x y * g y) * (P x)⁻¹ := by
@@ -137,7 +138,7 @@ theorem lp.exists_schur_operator {X Y 𝕜 : Type*} [Countable X] [Countable Y]
       (∑' y, ‖K x y * f y‖ₑ) ≤ ∑' y, L x y * ‖f y‖ₑ := by
     refine tsum_le_tsum fun y => ?_
     rw [eNorm_mul]
-    exact mul_le_mul_right' (hK x y) _
+    exact mul_le_mul_left (hK x y) _
   have hbound (f : lp (fun _ : Y => 𝕜) 2) :
       (∑' x, (∑' y, L x y * ‖f y‖ₑ) ^ 2) ≤ (A : ℝ≥0∞) * B * ‖f‖ₑ ^ 2 := by
     rw [← hin f]
@@ -149,7 +150,8 @@ theorem lp.exists_schur_operator {X Y 𝕜 : Type*} [Countable X] [Countable Y]
     have h := (le_tsum (fun z : X => (∑' y, L z y * ‖f y‖ₑ) ^ 2) x).trans (hbound f)
     rw [hx, ENNReal.top_pow (by decide)] at h
     have hf : (A : ℝ≥0∞) * B * ‖f‖ₑ ^ 2 ≠ ∞ := by
-      simp only [eNorm_eq_nnNorm, ← ENNReal.coe_pow, ← ENNReal.coe_mul, ENNReal.coe_ne_top]
+      simp only [eNorm_eq_nnNorm, ← ENNReal.coe_pow, ← ENNReal.coe_mul]
+      exact ENNReal.coe_ne_top
     exact hf (top_le_iff.mp h)
   have hpartial (f : lp (fun _ : Y => 𝕜) 2) (s : Finset X) :
       ∑ x ∈ s, ‖toFun f x‖ ^ 2 ≤ (Real.sqrt ((A : ℝ) * (B : ℝ)) * ‖f‖) ^ 2 := by
@@ -183,10 +185,11 @@ theorem lp.exists_schur_operator {X Y 𝕜 : Type*} [Countable X] [Countable Y]
           (∑' y, K x y * (c * f y)) = ∑' y, c * (K x y * f y) :=
             tsum_congr fun _ => mul_left_comm _ _ _
           _ = c * toFun f x := (habs f x).of_norm.tsum_mul_left c }
+  have hSapply (f : lp (fun _ : Y => 𝕜) 2) (x : X) : S f x = toFun f x := rfl
   have hS (f : lp (fun _ : Y => 𝕜) 2) : ‖S f‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) * ‖f‖ := by
     apply lp.norm_le_of_forall_sum_le (p := 2) (by norm_num) (by positivity)
     intro s
-    simpa only [ENNReal.toReal_ofNat, Real.rpow_ofNat] using hpartial f s
+    simpa only [hSapply, ENNReal.toReal_ofNat, Real.rpow_ofNat] using hpartial f s
   refine ⟨S.mkContinuous _ hS, fun f x => ⟨habs f x, (habs f x).of_norm.hasSum⟩, ?_⟩
   exact LinearMap.mkContinuous_norm_le _ (Real.sqrt_nonneg _) _
 
