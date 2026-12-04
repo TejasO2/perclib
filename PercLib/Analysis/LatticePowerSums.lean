@@ -49,9 +49,8 @@ private theorem exists_sum_le_of_isBigO_cofinite {ι : Type*}
       sum_le_sum fun x _ => hpoint x
     _ ≤ _ := by
       rw [sum_add_distrib, ← mul_sum, ← sum_filter]
-      gcongr
-      exact sum_le_sum_of_subset_of_nonneg
-        (fun x hx => (mem_filter.mp hx).2) (fun x _ _ => ha x)
+      exact add_le_add_left (sum_le_sum_of_subset_of_nonneg
+        (fun x hx => (mem_filter.mp hx).2) (fun x _ _ => ha x)) _
 
 /-- A cofinite upper bound transfers to sums when the reference sums diverge. -/
 theorem isBigO_sum_of_cofinite {ι R : Type*} (l : Filter R) (s : R → Finset ι)
@@ -152,10 +151,10 @@ private theorem sum_succ_rpow_le {α : ℝ} (hα : 0 < α) (n : ℕ) :
         (by exact_mod_cast Nat.succ_le_of_lt (mem_range.mp hk)) (by linarith)
     refine hb.trans ?_
     by_cases hn : n = 0
-    · simp [hn]
+    · simp [hn, Real.zero_rpow hα.ne']
     rw [sum_const, card_range, nsmul_eq_mul]
     calc
-      (n : ℝ) * (n : ℝ) ^ (α - 1) = (n : ℝ) ^ 1 * (n : ℝ) ^ (α - 1) := by
+      (n : ℝ) * (n : ℝ) ^ (α - 1) = (n : ℝ) ^ (1 : ℝ) * (n : ℝ) ^ (α - 1) := by
         rw [Real.rpow_one]
       _ = (n : ℝ) ^ α := by
         rw [← Real.rpow_add (by positivity), show (1 : ℝ) + (α - 1) = α by ring]
@@ -169,7 +168,8 @@ private theorem sum_succ_rpow_le {α : ℝ} (hα : 0 < α) (n : ℕ) :
       intro x hx y _ hxy
       exact Real.rpow_le_rpow_of_nonpos hx.1 hxy (by linarith)
     have hb := hanti.sum_le_integral_of_integrableOn
-      ((intervalIntegrable_iff_integrableOn_Icc_of_le (by positivity)).mp hin)
+      ((intervalIntegrable_iff_integrableOn_Icc_of_le (by positivity)).mp
+        (by simpa only [zero_add] using hin))
     simp only [zero_add] at hb
     have hi : (∫ x in (0 : ℝ)..n, x ^ (α - 1)) = (n : ℝ) ^ α / α := by
       rw [integral_rpow (Or.inl (by linarith)),
@@ -212,7 +212,7 @@ theorem sum_lattice_rpow_box_le {d : ℕ} (hd : 1 ≤ d) {α : ℝ} (hα : 0 < �
       _ ≤ _ := (le_abs_self _).trans hdiff
       _ ≤ _ := by
         dsimp [C]
-        rw [mul_assoc, ← mul_pow]
+        rw [mul_assoc (2 * (d : ℝ)), ← mul_pow, ← mul_assoc]
         gcongr
         linarith
   have hshell (k : ℕ) (x : Fin d → ℤ) (hx : x ∈ B (k + 1) \ B k) :
@@ -231,7 +231,10 @@ theorem sum_lattice_rpow_box_le {d : ℕ} (hd : 1 ≤ d) {α : ℝ} (hα : 0 < �
   change (∑ x ∈ B n, f x) ≤ _
   calc
     _ = ∑ k ∈ range n, ∑ x ∈ B (k + 1) \ B k, f x := by
-      simp [Finset.sum_eq_sum_range_sdiff _ @hmono, hzero, f, hp.ne]
+      have hcast : (fun j : Fin d => ((0 : Fin d → ℤ) j : ℝ)) = 0 := by
+        ext j
+        simp
+      simp [Finset.sum_eq_sum_range_sdiff _ @hmono, hzero, f, hcast, hp.ne]
     _ ≤ ∑ k ∈ range n, (C * ((k + 1 : ℕ) : ℝ) ^ (d - 1)) *
         ((k + 1 : ℕ) : ℝ) ^ (-(d : ℝ) + α) := by
       apply sum_le_sum
@@ -250,8 +253,9 @@ theorem sum_lattice_rpow_box_le {d : ℕ} (hd : 1 ≤ d) {α : ℝ} (hα : 0 < �
       congr 2
       ring
     _ ≤ _ := by
+      change C * _ ≤ (C * _) * _
       rw [mul_assoc]
-      exact mul_le_mul_of_nonneg_left (sum_succ_rpow_le hα n) (by positivity)
+      exact mul_le_mul_of_nonneg_left (sum_succ_rpow_le hα n) (by dsimp [C]; positivity)
 
 /-- The positive-coordinate subbox gives a lower bound of order `n ^ α`. -/
 theorem le_sum_lattice_rpow_box {d : ℕ} (hd : 1 ≤ d) {α : ℝ} (hαd : α < d)
@@ -328,9 +332,12 @@ private theorem isTheta_latticePower_boxSum {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
         (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) hup hα.le) hU)
   refine ⟨IsBigO.of_bound U ?_, IsBigO.of_bound L⁻¹ ?_⟩
   · filter_upwards [hbounds, eventually_ge_atTop (0 : ℝ)] with R h hR
+    change ‖F R‖ ≤ U * ‖R ^ α‖
+    change ‖F R‖ ≤ U * ‖R ^ α‖
     simpa only [Real.norm_eq_abs, abs_of_nonneg (hF R),
       abs_of_nonneg (Real.rpow_nonneg hR _)] using h.2
   · filter_upwards [hbounds, eventually_ge_atTop (0 : ℝ)] with R h hR
+    change ‖R ^ α‖ ≤ L⁻¹ * ‖F R‖
     rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hR _), Real.norm_eq_abs,
       abs_of_nonneg (hF R), le_inv_mul_iff₀ hL]
     exact h.1
@@ -341,13 +348,14 @@ private theorem tendsto_latticePower_boxSum_atTop {d : ℕ} (hd : 1 ≤ d) {α :
       ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)) atTop atTop := by
   let F (R : ℝ) := ∑ x ∈ Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋),
     ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)
-  have hpower : Tendsto (fun R : ℝ => R ^ α) atTop atTop := Real.tendsto_rpow_atTop hα
+  have hpower : Tendsto (fun R : ℝ => R ^ α) atTop atTop := tendsto_rpow_atTop hα
   obtain ⟨C, hC, hbound⟩ := (isTheta_latticePower_boxSum hd hα hαd).2.exists_pos
   apply tendsto_atTop.mpr
   intro M
   filter_upwards [hpower.eventually_ge_atTop (C * M), hbound.bound,
     eventually_ge_atTop (0 : ℝ)] with R hR hc hp
   have hnonneg : 0 ≤ F R := sum_nonneg fun _ _ => by positivity
+  change ‖R ^ α‖ ≤ C * ‖F R‖ at hc
   rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hp _), Real.norm_eq_abs,
     abs_of_nonneg hnonneg] at hc
   exact le_of_mul_le_mul_left (hR.trans hc) hC
@@ -410,16 +418,16 @@ theorem tendsto_log_boxSum_div_log {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
     have hhi : Real.log (a x) / Real.log N < -(d : ℝ) + α + δ := by linarith [hlim.2]
     refine ⟨(Real.log_le_log_iff (Real.rpow_pos_of_pos hN _) hx).mp ?_,
       (Real.log_le_log_iff hx (Real.rpow_pos_of_pos hN _)).mp ?_⟩
-    · rw [show b (α - δ) x = N ^ (-(d : ℝ) + (α - δ)) from rfl, Real.log_rpow hN]
+    · rw [Real.log_rpow hN]
       linarith [(lt_div_iff₀ hlogN).mp hlo]
-    · rw [show b (α + δ) x = N ^ (-(d : ℝ) + (α + δ)) from rfl, Real.log_rpow hN]
+    · rw [Real.log_rpow hN]
       linarith [(div_lt_iff₀ hlogN).mp hhi]
   have hlow : b (α - δ) =O[cofinite] a := IsBigO.of_bound' <|
-    hbnds.mono fun x hx => by simpa [Real.norm_eq_abs, abs_of_nonneg (ha x),
-      abs_of_nonneg (hb _ x)] using hx.1
+    hbnds.mono fun x hx => by
+      simpa only [Real.norm_eq_abs, abs_of_nonneg (ha x), abs_of_nonneg (hb _ x)] using hx.1
   have hupp : a =O[cofinite] b (α + δ) := IsBigO.of_bound' <|
-    hbnds.mono fun x hx => by simpa [Real.norm_eq_abs, abs_of_nonneg (ha x),
-      abs_of_nonneg (hb _ x)] using hx.2
+    hbnds.mono fun x hx => by
+      simpa only [Real.norm_eq_abs, abs_of_nonneg (ha x), abs_of_nonneg (hb _ x)] using hx.2
   have hdiv := tendsto_sum_atTop_of_isBigO_cofinite atTop s (hb _) ha hlow
     (tendsto_latticePower_boxSum_atTop hd (by linarith : 0 < α - δ) (by linarith))
   have hlow' : (fun R : ℝ => R ^ (α - δ)) =O[atTop] F :=
@@ -437,6 +445,7 @@ theorem tendsto_log_boxSum_div_log {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
     R hRU hRL hR hFR hlog
   have hp : 0 < R := zero_lt_one.trans hR
   have hlogR : 0 < Real.log R := Real.log_pos hR
+  change 0 < F R at hFR
   have hu : F R ≤ C * R ^ (α + δ) := by
     simpa only [Real.norm_eq_abs, abs_of_nonneg hFR.le,
       abs_of_nonneg (Real.rpow_nonneg hp.le _)] using hRU
