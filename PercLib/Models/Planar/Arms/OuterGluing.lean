@@ -209,7 +209,7 @@ theorem IsOpenArm.exists_mem_Icc_of_mem_edges {R : ℕ} {a b : LatticeSite 2}
     ∃ v ∈ e, v ∈ Icc (z - (R : LatticeSite 2) + 1) (z + R - 1) := by
   unfold SimpleGraph.Walk.edges at he
   obtain ⟨δ, hδ, rfl⟩ := List.mem_map.1 he
-  exact ⟨δ.fst, by simp [SimpleGraph.Dart.edge], h.isCrossing.mem_of_mem_dropLast _ (by
+  exact ⟨δ.fst, Sym2.mem_mk_left _ _, h.isCrossing.mem_of_mem_dropLast _ (by
     rw [← SimpleGraph.Walk.map_fst_darts]
     exact List.mem_map_of_mem hδ)⟩
 
