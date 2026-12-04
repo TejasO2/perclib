@@ -9,7 +9,7 @@ labels: [requested]
 # Intensity derivative of a partition functional as a sum over pairs of clusters
 
 ## Goal
-Prove the statement below and tag it.
+Prove the statement below. No wiki assertion tag is required.
 
 ## Target
 

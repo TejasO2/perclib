@@ -81,9 +81,9 @@ order; the gate stops at the first failure:
 
 **Memory and time.** A full build needs several GB of memory and, from the downloaded
 mathlib cache, about 4.5 minutes on 4 cores; run one build or gate at a time on a machine
-and never two in parallel. The kernel replay, `scripts/kernel_replay.sh 6`, is separate
+and never two in parallel. The kernel replay, `scripts/kernel_replay.sh`, is separate
 from the gate and optional for contributors: it replays every module through
-`leanchecker`, 6 modules per process at about 4 GB each, and must not run beside a build.
+`leanchecker`, one module per process, and must not run beside a build.
 Never run `lake env leanchecker PercLib`: one process needs more than 15 GB and is killed.
 
 **What CI checks** (`.github/workflows/ci.yml`, on every pull request):
