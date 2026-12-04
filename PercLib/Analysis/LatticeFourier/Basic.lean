@@ -47,7 +47,8 @@ theorem mFourierCoeff_latticeFourier (hf : Summable fun x => ‖f x‖) (x : d �
   TauCeti.UnitAddTorus.mFourierCoeff_tsum_smul_mFourier hf x
 
 theorem eq_of_latticeFourier_ae_eq (hf : Summable fun x => ‖f x‖)
-    (hg : Summable fun x => ‖g x‖) (h : latticeFourier f =ᵐ[volume] latticeFourier g) : f = g := by
+    (hg : Summable fun x => ‖g x‖)
+    (h : latticeFourier f =ᵐ[volume] latticeFourier g) : f = g := by
   funext x
   rw [← mFourierCoeff_latticeFourier hf x, ← mFourierCoeff_latticeFourier hg x]
   rw [TauCeti.UnitAddTorus.mFourierCoeff_eq_integral_volume,
@@ -63,7 +64,8 @@ theorem hasSum_latticeFourier_pairing (hf : Summable fun x => ‖f x‖)
       (∫ θ, latticeFourier f θ * conj (latticeFourier g θ)) := by
   let H : Measure (UnitAddTorus d) := Measure.pi fun _ => AddCircle.haarAddCircle
   have hH : H = volume := TauCeti.UnitAddTorus.volume_eq_pi_haarAddCircle.symm
-  let _ : IsFiniteMeasure H := hH ▸ inferInstanceAs (IsFiniteMeasure (volume : Measure (UnitAddTorus d)))
+  let _ : IsFiniteMeasure H :=
+    hH ▸ inferInstanceAs (IsFiniteMeasure (volume : Measure (UnitAddTorus d)))
   let F : C(UnitAddTorus d, ℂ) := ⟨latticeFourier f, continuous_latticeFourier hf⟩
   let G : C(UnitAddTorus d, ℂ) := ⟨latticeFourier g, continuous_latticeFourier hg⟩
   have hfCoeff (x : d → ℤ) : mFourierCoeff (F.toLp 2 H ℂ) x = f x :=
@@ -93,7 +95,8 @@ theorem hasSum_sq_norm_latticeFourier (hf : Summable fun x => ‖f x‖) :
     HasSum (fun x => ‖f x‖ ^ 2) (∫ θ, ‖latticeFourier f θ‖ ^ 2) := by
   let H : Measure (UnitAddTorus d) := Measure.pi fun _ => AddCircle.haarAddCircle
   have hH : H = volume := TauCeti.UnitAddTorus.volume_eq_pi_haarAddCircle.symm
-  let _ : IsFiniteMeasure H := hH ▸ inferInstanceAs (IsFiniteMeasure (volume : Measure (UnitAddTorus d)))
+  let _ : IsFiniteMeasure H :=
+    hH ▸ inferInstanceAs (IsFiniteMeasure (volume : Measure (UnitAddTorus d)))
   let F : C(UnitAddTorus d, ℂ) := ⟨latticeFourier f, continuous_latticeFourier hf⟩
   have hCoeff (x : d → ℤ) : mFourierCoeff (F.toLp 2 H ℂ) x = f x :=
     by with_unfolding_all exact (mFourierCoeff_toLp F x).trans (mFourierCoeff_latticeFourier hf x)
@@ -267,7 +270,8 @@ theorem latticeFourier_convolution (hf : Summable fun x => ‖f x‖)
 theorem eq_of_latticeFourierRadians_ae_eq (hf : Summable fun x => ‖f x‖)
     (hg : Summable fun x => ‖g x‖)
     (h : latticeFourierRadians f =ᵐ[volume.restrict
-      (Set.pi Set.univ (fun _ => Set.Icc (-Real.pi) Real.pi))] latticeFourierRadians g) : f = g := by
+      (Set.pi Set.univ (fun _ => Set.Icc (-Real.pi) Real.pi))] latticeFourierRadians g) :
+    f = g := by
   funext x
   rw [latticeFourierRadians_inversion hf x, latticeFourierRadians_inversion hg x]
   congr 1
@@ -354,7 +358,8 @@ theorem latticeFourier_convolutionPow (hf : Summable fun x => ‖f x‖) (n : �
       change latticeFourier (fun x => ∑' y, latticeConvolutionPow f n y * f (x - y)) θ = _
       rw [h.2.1 θ, ih.2 θ, pow_succ]
 
-theorem latticeFourierRadians_convolutionPow (hf : Summable fun x => ‖f x‖) (n : ℕ) (k : d → ℝ) :
+theorem latticeFourierRadians_convolutionPow (hf : Summable fun x => ‖f x‖)
+    (n : ℕ) (k : d → ℝ) :
     latticeFourierRadians (latticeConvolutionPow f n) k = latticeFourierRadians f k ^ n :=
   (latticeFourier_convolutionPow hf n).2 _
 
