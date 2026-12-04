@@ -561,7 +561,7 @@ theorem tail_asymp_iff_ghost_asymp (hT : Measurable T) {α : ℝ} (hα : 0 < α)
 /-- `x ↦ x^p` is `p`-Lipschitz on `[0, 1]` for `p ≥ 1`. -/
 theorem lipschitzOnWith_rpow_Icc {p : ℝ} (hp : 1 ≤ p) :
     LipschitzOnWith (Real.toNNReal p) (fun x : ℝ => x ^ p) (Icc 0 1) := by
-  refine (convex_Icc 0 1).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+  refine (convex_Icc 0 1).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
     (f' := fun x => p * x ^ (p - 1)) (fun x _ =>
       (Real.hasDerivAt_rpow_const (Or.inr hp)).hasDerivWithinAt) fun x hx => ?_
   rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ (by linarith), Real.norm_eq_abs,

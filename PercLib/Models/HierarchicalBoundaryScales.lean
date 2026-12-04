@@ -116,7 +116,7 @@ theorem ballExitRate_le_mul (n : ℕ) (β : ℝ≥0) :
   rw [ballExitRate, ← ENNReal.tsum_mul_left]
   refine tsum_le_tsum fun y => ?_
   split_ifs
-  · exact_mod_cast intensityProfile_toNNReal_le J β _
+  · rw [← ENNReal.coe_mul]; exact ENNReal.coe_le_coe.2 (intensityProfile_toNNReal_le J β _)
   · simp
 
 /-- Power-law form of the exit-rate bound:

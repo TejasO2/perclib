@@ -136,7 +136,8 @@ theorem walk_weights_convolution_bound (a : V → V → ℝ≥0∞) (m K : ℝ�
     exact hbound n x y hxy
   refine ⟨h1, fun x y hxy => ?_, fun _ q hqa x y hxy =>
     tau_le_of_convolution q a m K hqa hrow hconv hxy⟩
-  rw [tsum_eq_zero_add' CompleteLattice.summable, tsum_walkWeight_end_zero, ite_eq_right hxy, zero_add]
+  rw [tsum_eq_zero_add' CompleteLattice.summable, tsum_walkWeight_end_zero, ite_eq_right hxy,
+    zero_add]
   calc ∑' n : ℕ, (∑' p : Fin (n + 1) → V, if (List.ofFn p).getLastD x = y then
         walkWeight b x p else 0)
       ≤ ∑' n : ℕ, (∑ k ∈ range (n + 1), K ^ k * m ^ (n - k)) * a x y :=

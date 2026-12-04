@@ -106,8 +106,8 @@ theorem prodBernoulli_prod_apply_eq_sum_bool [Fintype E] (p : E → unitInterval
     μ.prod μ (Prod.map (f i) (f j) ⁻¹' T)
   conv_lhs => rw [hμ]
   simp only [Measure.add_prod, Measure.prod_add, Measure.prod_smul_left,
-    Measure.prod_smul_right, Measure.map_prod_map _ _ (hfm _) (hfm _), Measure.add_apply,
-    Measure.smul_apply, Measure.map_apply (measurable_of_countable _) hmeas, Fintype.sum_bool,
+    Measure.prod_smul_right, Measure.map_prod_map _ _ (hfm _) (hfm _), add_apply,
+    smul_apply, Measure.map_apply (measurable_of_countable _) hmeas, Fintype.sum_bool,
     ENNReal.smul_def, smul_eq_mul]
   ring
 

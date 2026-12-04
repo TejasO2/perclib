@@ -154,7 +154,7 @@ theorem exists_tendsto_of_critical_log_error_ode {f f' h δ : ℝ → ℝ} {a R 
   have hgint : ∀ x y : ℝ, r₀ ≤ x → x ≤ y → IntervalIntegrable g volume x y := by
     intro x y hx hxy
     have hcont : ContinuousOn (fun s => (s * w s)⁻¹) (Icc x y) := by
-      apply (continuousOn_id.mul (hwcont.mono (fun s hs => le_trans hx hs.1))).inv₀
+      apply (continuousOn_id.mul (hwcont.mono (fun s hs => by exact le_trans hx hs.1))).inv₀
       intro s hs
       have hs0 : 0 < s := (lt_of_lt_of_le hr₀ hx).trans_le hs.1
       exact (mul_pos hs0 (hwpos s hs0)).ne'

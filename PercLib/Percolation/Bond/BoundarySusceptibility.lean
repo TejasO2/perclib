@@ -220,7 +220,7 @@ theorem boundarySum_le_intensity [Countable V] (J : Sym2 V → ℝ≥0) (β : �
   · rw [ite_eq_right hx, ← mul_assoc]
     refine mul_le_mul_left ?_ _
     have := intensityProfile_toNNReal_le J β s(y, x)
-    exact NNReal.coe_le_coe.2 this
+    rw [← ENNReal.coe_mul]; exact ENNReal.coe_le_coe.2 this
 
 open Classical in
 /-- With off-diagonal row sums of `J` at most `1`, `φ_y ≤ χ_max` for `y ∈ S`. -/

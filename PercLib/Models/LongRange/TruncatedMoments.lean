@@ -7980,7 +7980,7 @@ theorem integral_tsum_of_nonneg_of_lintegral_tsum_ne_top {α : Type*} [Measurabl
     intro e
     refine lintegral_congr_ae ?_
     filter_upwards [h0 e] with ω h
-    rw [Real.enorm_eq_ofReal h]
+    rw [Real.eNorm_eq_ofReal h]
   refine MeasureTheory.integral_tsum hF ?_
   rw [tsum_congr hnorm]
   exact hsum
@@ -13066,9 +13066,10 @@ theorem continuousOn_tsum_of_uniform_tail {ι : Type*} {s : Set ℝ} {f : ι →
   have hsplit₀ : (∑' e, f e x₀) = (∑ e ∈ F, f e x₀) + ∑' e : ↥(F : Set ι)ᶜ, f e.1 x₀ :=
     (((habs x₀ hx₀).of_norm).sum_add_tsum_compl (s := F)).symm
   have htailx : ‖∑' e : ↥(F : Set ι)ᶜ, f e.1 x‖ ≤ ε / 3 :=
-    (norm_tsum_le_tsum_norm ((habs x hx).subtype ((F : Set ι)ᶜ))).trans (hF x ⟨hxU, hx⟩)
+    (norm_tsum_le_tsum_norm ((habs x hx).subtype (· ∈ (F : Set ι)ᶜ))).trans
+      (hF x ⟨hxU, hx⟩)
   have htail₀ : ‖∑' e : ↥(F : Set ι)ᶜ, f e.1 x₀‖ ≤ ε / 3 :=
-    (norm_tsum_le_tsum_norm ((habs x₀ hx₀).subtype ((F : Set ι)ᶜ))).trans
+    (norm_tsum_le_tsum_norm ((habs x₀ hx₀).subtype (· ∈ (F : Set ι)ᶜ))).trans
       (hF x₀ ⟨hx₀U, hx₀⟩)
   have hcore : ‖(∑ e ∈ F, f e x) - (∑ e ∈ F, f e x₀)‖ < ε / 3 := by
     have h := hδ hx hxδ
@@ -13108,10 +13109,10 @@ theorem continuousOn_tsum_of_local_dominator {ι : Type*} {s : Set ℝ} {f : ι 
     refine ⟨U, hU, F, fun x hx => ?_⟩
     have hf' : Summable fun e : ↥((F : Set ι)ᶜ) => ‖f (e : ι) x‖ :=
       (hg.of_nonneg_of_le (fun e => norm_nonneg _) (fun e => hb e x ⟨hx.1, hx.2⟩)).subtype
-        ((F : Set ι)ᶜ)
+        (· ∈ (F : Set ι)ᶜ)
     have hcomp := Summable.tsum_le_tsum (f := fun e : ↥((F : Set ι)ᶜ) => ‖f (e : ι) x‖)
       (g := fun e : ↥((F : Set ι)ᶜ) => g (e : ι)) (fun e => hb (e : ι) x ⟨hx.1, hx.2⟩)
-      hf' (hg.subtype ((F : Set ι)ᶜ))
+      hf' (hg.subtype (· ∈ (F : Set ι)ᶜ))
     exact hcomp.trans hF
 
 /-! ### The sublinear power estimate -/
@@ -15884,7 +15885,7 @@ theorem tsum_norm_cutoff_flux_compl_le_of_lintegral_window_tail {d : ℕ}
   have hTtop : (∑' e, w e * Q e) ≠ ⊤ := ne_top_of_le_ne_top hB hT
   have hsubeq : (∑' e : ↥(F : Set (Sym2 (Fin d → ℤ)))ᶜ, w e.1 * Q e.1) =
       ∑' e, w e * Q e := by
-    have h := ENNReal.sum_add_tsum_compl F (fun e => w e * Q e)
+    have h := sum_add_tsum_compl F (fun e => w e * Q e)
     have hzero : ∑ e ∈ F, w e * Q e = 0 := by
       refine Finset.sum_eq_zero fun e he => ?_
       simp [w, he]

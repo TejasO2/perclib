@@ -448,7 +448,7 @@ theorem exists_lintegral_normalized_sum_component_sq_rpow_le (K : NNReal) {r : �
   have hmeas : AEStronglyMeasurable (fun ω => a * T ω) (law q) :=
     (measurable_sum_component_sq.const_mul a).aestronglyMeasurable
   have hly := eLpNorm'_le_eLpNorm'_of_exponent_le hr hrm (law q) hmeas
-  simp only [eLpNorm', enorm_eq_self, ENNReal.rpow_natCast] at hly
+  simp only [eLpNorm', eNorm_eq_self, ENNReal.rpow_natCast] at hly
   have h1 : ∫⁻ ω, (a * T ω) ^ r ∂law q ≤ (∫⁻ ω, (a * T ω) ^ m ∂law q) ^ (r / m) := by
     have := ENNReal.rpow_le_rpow hly hr.le
     rwa [← ENNReal.rpow_mul, ← ENNReal.rpow_mul, one_div_mul_cancel hr.ne', ENNReal.rpow_one,

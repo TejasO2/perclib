@@ -75,7 +75,7 @@ theorem absolutelyContinuousOnInterval_of_hasDerivAt_of_norm_le {f f' : ℝ → 
     AbsolutelyContinuousOnInterval f a b := by
   have hC : 0 ≤ C := le_trans (norm_nonneg (f' a)) (hbound a left_mem_uIcc)
   apply LipschitzOnWith.absolutelyContinuousOnInterval (K := ⟨C, hC⟩)
-  apply (convex_uIcc a b).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+  apply (convex_uIcc a b).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
   · intro x hx
     exact (hderiv x hx).hasDerivWithinAt
   · intro x hx
@@ -94,7 +94,7 @@ theorem AbsolutelyContinuousOnInterval.exp {H : ℝ → ℝ} {a b : ℝ}
   obtain ⟨B, hB⟩ := hH.exists_bound
   let K : NNReal := ⟨Real.exp B, (Real.exp_pos B).le⟩
   have hK : LipschitzOnWith K Real.exp (Icc (-B) B) := by
-    apply (convex_Icc _ _).lipschitzOnWith_of_nnnorm_deriv_le
+    apply (convex_Icc _ _).lipschitzOnWith_of_nnNorm_deriv_le
     · intro x _
       exact (Real.hasDerivAt_exp x).differentiableAt
     · intro x hx
