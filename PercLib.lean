@@ -284,6 +284,7 @@ public import PercLib.Models.Tags.Lattice
 public import PercLib.Models.Tags.Line
 public import PercLib.Models.Tags.LineTriangleFormula
 public import PercLib.Models.Tags.PathCount
+public import PercLib.Models.Tags.Planar
 public import PercLib.Models.Tags.Site
 public import PercLib.Models.Tags.SmallIntensity
 public import PercLib.Models.Tags.TranslationInvariant
