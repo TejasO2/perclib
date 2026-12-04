@@ -15,6 +15,7 @@ public import Mathlib.Data.Pi.Interval
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
@@ -674,5 +675,188 @@ private theorem tendsto_lattice_rounding_power {d : ℕ} (p : ℝ) (u : Fin d �
       with R hR hRJ
     change 0 = if Q R ∈ B R then ‖V R‖ ^ p else 0
     rw [ite_eq_right fun h => hRJ.not_ge ((hmem R hR).mp h j)]
+
+private theorem norm_lattice_div {d : ℕ} {R : ℝ} (hR : 0 < R) (x : Fin d → ℤ) :
+    ‖toLp 2 (fun j => (x j : ℝ) / R)‖ = R⁻¹ * ‖toLp 2 (fun j => (x j : ℝ))‖ := by
+  have he : toLp 2 (fun j => (x j : ℝ) / R) = R⁻¹ • toLp 2 (fun j => (x j : ℝ)) := by
+    ext j
+    change (x j : ℝ) / R = R⁻¹ * x j
+    rw [div_eq_mul_inv, mul_comm]
+  rw [he, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hR.le)]
+
+private theorem one_le_lattice_norm {d : ℕ} {x : Fin d → ℤ} (hx : x ≠ 0) :
+    1 ≤ ‖toLp 2 (fun j => (x j : ℝ))‖ := by
+  have hex : ∃ j, x j ≠ 0 := by
+    by_contra! h
+    exact hx (funext h)
+  obtain ⟨j, hj⟩ := hex
+  have hj' : (1 : ℤ) ≤ |x j| := by
+    have := abs_pos.mpr hj
+    omega
+  exact (show (1 : ℝ) ≤ |(x j : ℝ)| by exact_mod_cast hj').trans
+    (abs_coord_le_lattice_norm x j)
+
+open MeasureTheory Metric in
+private theorem tendsto_scaled_latticePower_boxSum {d : ℕ} (hd : 1 ≤ d)
+    {α : ℝ} (hα : 0 < α) (hαd : α < d) :
+    Tendsto (fun R : ℝ => R ^ (-α) * ∑ x ∈ Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋),
+      ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)) atTop
+      (𝓝 (∫ u in Set.Icc (-1 : Fin d → ℝ) 1, ‖toLp 2 u‖ ^ (-(d : ℝ) + α))) := by
+  classical
+  let _ : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  let p := -(d : ℝ) + α
+  have hp : p < 0 := by dsimp [p]; linarith
+  let S (R : ℝ) := Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋)
+  let Q (R : ℝ) (u : Fin d → ℝ) (j : Fin d) := ⌊R * u j + 1 / 2⌋
+  let V (R : ℝ) (u : Fin d → ℝ) := toLp 2 (fun j => (Q R u j : ℝ) / R)
+  let F (R : ℝ) (u : Fin d → ℝ) := if Q R u ∈ S R then ‖V R u‖ ^ p else 0
+  let E := Set.Icc (-1 : Fin d → ℝ) 1
+  let f (u : Fin d → ℝ) := E.indicator (fun v => ‖toLp 2 v‖ ^ p) u
+  let C : ℝ := 1 + Real.sqrt d / 2
+  let r : ℝ := 2 * Real.sqrt d + 1
+  let G (u : EuclideanSpace ℝ (Fin d)) :=
+    (ball 0 r).indicator (fun v => C ^ (-p) * ‖v‖ ^ p) u
+  have hC : 0 < C := by dsimp [C]; positivity
+  have hr : 0 < r := by dsimp [r]; positivity
+  have hG : Integrable G := by
+    apply (integrable_indicator_iff measurableSet_ball).mpr
+    exact (integrableOn_euclidean_norm_rpow_ball hd hα hr).const_mul _
+  have hm (R : ℝ) : Measurable (F R) := by
+    have hQ : Measurable (Q R) := measurable_lattice_rounding R
+    have hi : MeasurableSet {x : Fin d → ℤ | x ∈ S R} := (S R).finite_toSet.measurableSet
+    exact ((measurable_of_countable (fun x : Fin d → ℤ =>
+      ‖toLp 2 (fun j => (x j : ℝ) / R)‖ ^ p)).comp hQ).ite (hi.preimage hQ) measurable_const
+  have hz : ∀ᵐ u : Fin d → ℝ ∂volume, u ≠ 0 := by
+    apply compl_mem_ae_iff.mpr
+    exact measure_singleton (0 : Fin d → ℝ)
+  have hbd : ∀ᵐ u : Fin d → ℝ ∂volume, ∀ j, |u j| ≠ 1 := by
+    rw [volume_pi]
+    apply ae_all_iff.mpr
+    intro j
+    filter_upwards [Measure.ae_eval_ne (fun _ : Fin d => volume) j (1 : ℝ),
+      Measure.ae_eval_ne (fun _ : Fin d => volume) j (-1 : ℝ)] with u h₁ h₂
+    intro he
+    rcases abs_choice (u j) with h | h
+    · exact h₁ (h.symm.trans he)
+    · exact h₂ (by linarith)
+  have hdom : ∀ᶠ R in atTop, ∀ᵐ u : Fin d → ℝ ∂volume, ‖F R u‖ ≤ G (toLp 2 u) := by
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with R hR
+    filter_upwards [hz] with u hu
+    have hR₀ : 0 < R := zero_lt_one.trans_le hR
+    have hu₀ : 0 < ‖toLp 2 u‖ := norm_pos_iff.mpr (fun h => hu (toLp_eq_zero.mp h))
+    have hnonneg : 0 ≤ G (toLp 2 u) := Set.indicator_nonneg fun _ _ => by positivity
+    by_cases hbox : Q R u ∈ S R
+    · by_cases hQ : Q R u = 0
+      · have hV : V R u = 0 := by simp [V, hQ]
+        simpa [F, hbox, hV, Real.zero_rpow hp.ne] using hnonneg
+      have hVnorm : ‖V R u‖ = R⁻¹ * ‖toLp 2 (fun j => (Q R u j : ℝ))‖ :=
+        norm_lattice_div hR₀ _
+      have hVlo : R⁻¹ ≤ ‖V R u‖ := by
+        rw [hVnorm]
+        simpa only [mul_one] using
+          mul_le_mul_of_nonneg_left (one_le_lattice_norm hQ) (inv_nonneg.mpr hR₀.le)
+      have hVhi : ‖V R u‖ ≤ Real.sqrt d := by
+        rw [hVnorm]
+        have hh := lattice_norm_le_of_mem_box hR₀.le hbox
+        calc
+          _ ≤ R⁻¹ * (Real.sqrt d * R) := mul_le_mul_of_nonneg_left hh (by positivity)
+          _ = _ := by field_simp
+      have herr : ‖toLp 2 u - V R u‖ ≤ Real.sqrt d * (2 * R)⁻¹ := by
+        rw [norm_sub_rev]
+        exact norm_lattice_rounding_sub_le hR₀ u
+      have htri : ‖toLp 2 u‖ ≤ ‖toLp 2 u - V R u‖ + ‖V R u‖ := by
+        simpa only [sub_add_cancel] using norm_add_le (toLp 2 u - V R u) (V R u)
+      have hscale : ‖toLp 2 u‖ ≤ C * ‖V R u‖ := by
+        have hb : Real.sqrt d * (2 * R)⁻¹ ≤ (Real.sqrt d / 2) * ‖V R u‖ := by
+          calc
+            _ = (Real.sqrt d / 2) * R⁻¹ := by field_simp
+            _ ≤ _ := mul_le_mul_of_nonneg_left hVlo (by positivity)
+        dsimp only [C]
+        rw [add_mul, one_mul]
+        linarith
+      have hball : toLp 2 u ∈ ball (0 : EuclideanSpace ℝ (Fin d)) r := by
+        rw [mem_ball_zero_iff]
+        have hinv : (2 * R)⁻¹ ≤ 1 / 2 := by
+          simpa only [one_div] using one_div_le_one_div_of_le
+            (show (0 : ℝ) < 2 by norm_num) (show (2 : ℝ) ≤ 2 * R by linarith)
+        have hh := mul_le_mul_of_nonneg_left hinv (Real.sqrt_nonneg (d : ℝ))
+        dsimp [r]
+        linarith [Real.sqrt_nonneg (d : ℝ)]
+      rw [F, ite_eq_left hbox, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
+        G, Set.indicator_of_mem hball]
+      have hb := Real.rpow_le_rpow_of_nonpos (div_pos hu₀ hC)
+        ((div_le_iff₀ hC).mpr (by simpa [mul_comm] using hscale)) hp.le
+      rwa [div_eq_mul_inv, Real.mul_rpow hu₀.le (inv_nonneg.mpr hC.le),
+        ← Real.rpow_neg_eq_inv_rpow, mul_comm] at hb
+    · simpa [F, hbox] using hnonneg
+  have hF := tendsto_integral_filter_of_dominated_convergence (G ∘ toLp 2)
+    (Eventually.of_forall fun R => (hm R).aestronglyMeasurable) hdom
+    (hG.comp_measurePreserving (PiLp.volume_preserving_toLp (Fin d)))
+    (by
+      filter_upwards [hz, hbd] with u hu hu'
+      exact tendsto_lattice_rounding_power p u hu hu')
+  rw [show (∫ u, f u) = ∫ u in E, ‖toLp 2 u‖ ^ p from
+    integral_indicator (f := fun u => ‖toLp 2 u‖ ^ p) measurableSet_Icc] at hF
+  refine hF.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
+  change (∫ u, F R u) = R ^ (-α) *
+    ∑ x ∈ S R, ‖toLp 2 (fun j => (x j : ℝ))‖ ^ p
+  rw [integral_lattice_rounding hR, mul_sum, mul_sum]
+  apply sum_congr rfl
+  intro x _
+  rw [norm_lattice_div hR, Real.mul_rpow (by positivity) (norm_nonneg _), ← mul_assoc,
+    ← Real.rpow_natCast, ← Real.rpow_add (by positivity), ← Real.rpow_neg_eq_inv_rpow]
+  congr 2
+  dsimp [p]
+  ring
+
+open MeasureTheory in
+/-- The exact power-law constant is the integral of the model power over the
+unit box. -/
+theorem isEquivalent_boxSum_of_isEquivalent {d : ℕ} (hd : 1 ≤ d) {α c : ℝ}
+    (hα : 0 < α) (hαd : α < d) (hc : 0 < c)
+    (a : (Fin d → ℤ) → ℝ) (_ha : 0 ≤ a)
+    (h : a ~[cofinite] fun x => c * ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)) :
+    (fun R : ℝ => ∑ x ∈ Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋), a x) ~[atTop]
+      (fun R : ℝ => c * R ^ α *
+        ∫ u in Set.Icc (-1 : Fin d → ℝ) 1, ‖toLp 2 u‖ ^ (-(d : ℝ) + α)) := by
+  let B (R : ℝ) := Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋)
+  let b (x : Fin d → ℤ) := ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)
+  let F (R : ℝ) := ∑ x ∈ B R, b x
+  let K := ∫ u in Set.Icc (-1 : Fin d → ℝ) 1, ‖toLp 2 u‖ ^ (-(d : ℝ) + α)
+  have hlim : Tendsto (fun R => R ^ (-α) * F R) atTop (𝓝 K) :=
+    tendsto_scaled_latticePower_boxSum hd hα hαd
+  obtain ⟨D, hD, hbound⟩ := (isTheta_latticePower_boxSum hd hα hαd).2.exists_pos
+  have hK : 0 < K := by
+    have hge : D⁻¹ ≤ K := ge_of_tendsto hlim (by
+      filter_upwards [hbound.bound, eventually_gt_atTop (0 : ℝ)] with R hB hR
+      have hF : 0 ≤ F R := sum_nonneg fun _ _ => by dsimp [b]; positivity
+      have hb : R ^ α ≤ D * F R := by
+        simpa only [Real.norm_of_nonneg (Real.rpow_nonneg hR.le _), Real.norm_of_nonneg hF]
+          using hB
+      rw [Real.rpow_neg hR.le, le_inv_mul_iff₀ (Real.rpow_pos_of_pos hR α)]
+      rwa [inv_mul_le_iff₀ hD, mul_comm, mul_comm (F R)])
+    exact (inv_pos.mpr hD).trans_le hge
+  have hequiv : F ~[atTop] (fun R : ℝ => R ^ α * K) := by
+    apply (isEquivalent_iff_tendsto_one ?_).mpr
+    · have hdiv := hlim.div_const K
+      rw [div_self hK.ne'] at hdiv
+      refine hdiv.congr' ?_
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
+      change R ^ (-α) * F R / K = F R / (R ^ α * K)
+      rw [Real.rpow_neg hR.le]
+      field_simp
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
+      exact mul_ne_zero (Real.rpow_pos_of_pos hR _).ne' hK.ne'
+  have hdiv : Tendsto (fun R => c * F R) atTop atTop :=
+    Tendsto.const_mul_atTop hc (tendsto_latticePower_boxSum_atTop hd hα hαd)
+  have hdiv' : Tendsto (fun R => ∑ x ∈ B R, c * b x) atTop atTop := by
+    simpa only [F, mul_sum] using hdiv
+  have hsum := isEquivalent_sum_of_cofinite atTop B
+    (b := fun x => c * b x) (fun x => by dsimp [b]; positivity) h hdiv'
+  have hs : (fun R => ∑ x ∈ B R, a x) ~[atTop] (fun R => c * F R) := by
+    simpa only [F, mul_sum] using hsum
+  have ht := hs.trans ((IsEquivalent.refl (l := atTop) (fun _ : ℝ => c)).mul hequiv)
+  simpa only [Pi.mul_apply, mul_assoc, K, B] using ht
 
 end PercLib.Analysis
