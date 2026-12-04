@@ -23,6 +23,8 @@ public import PercLib.Analysis.HomogeneousBallIntegrals
 public import PercLib.Analysis.InverseSquareBlock
 public import PercLib.Analysis.LaplaceUniqueness
 public import PercLib.Analysis.LazyWalkThresholds
+public import PercLib.Analysis.LatticeFourier.Basic
+public import PercLib.Analysis.LatticeFourier.Defs
 public import PercLib.Analysis.LatticePowerSums
 public import PercLib.Analysis.Tags.LatticePowerSums
 public import PercLib.Analysis.LinearODEAsymptotics
