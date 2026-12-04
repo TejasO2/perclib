@@ -6,10 +6,12 @@ Authors: PercLib contributors
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Group.Fin.Basic
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Tactic.Ring
+public import TauCeti.Probability.Exchangeability.IID
 
 /-!
 # The cycle count for a Galton–Watson exploration queue
@@ -21,7 +23,7 @@ takes the whole period.
 
 @[expose] public section
 
-open Finset MeasureTheory ProbabilityTheory
+open Finset MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped BigOperators ENNReal
 
 namespace PercLib.Probability
@@ -205,5 +207,133 @@ theorem sum_cycle_queue_empty (z : ℕ → ℤ) {k : ℕ} {m : ℤ}
   rw [hXperiod]
   dsimp only [Q]
   omega
+
+open Classical in
+private theorem sum_cycle_offspring (x : ℕ → ℕ) {m k : ℕ}
+    (hm : 0 < m) (hk : m ≤ k) :
+    (∑ i ∈ range k, if IsLeast {j : ℕ | 1 ≤ j ∧
+      (m : ℤ) + ∑ t ∈ range j, ((x ((i + t) % k) : ℤ) - 1) = 0} k
+        then (1 : ℕ) else 0) =
+      if (∑ j ∈ range k, x j) = k - m then m else 0 := by
+  classical
+  have hk' : 0 < k := hm.trans_le hk
+  let z (i : ℕ) : ℤ := (x (i % k) : ℤ) - 1
+  have hperiod (i : ℕ) : z (i + k) = z i := by simp [z]
+  have hz (i : ℕ) : -1 ≤ z i := by dsimp [z]; omega
+  have hsum : (∑ j ∈ range k, z j) = ((∑ j ∈ range k, x j : ℕ) : ℤ) - k := by
+    dsimp only [z]
+    rw [sum_sub_distrib]
+    simp only [sum_const, card_range, nsmul_eq_mul, mul_one, Nat.cast_sum]
+    congr 1
+    apply sum_congr rfl
+    intro j hj
+    rw [Nat.mod_eq_of_lt (mem_range.mp hj)]
+  split_ifs with h
+  · have hs : (∑ j ∈ range k, z j) = -(m : ℤ) := by rw [hsum, h]; omega
+    have hc := sum_cycle_queue_empty z hk' (by exact_mod_cast hm) hperiod hz hs
+    exact_mod_cast hc
+  · apply sum_eq_zero
+    intro i _
+    have hnot : ¬IsLeast {j : ℕ | 1 ≤ j ∧
+        (m : ℤ) + ∑ t ∈ range j, z (i + t) = 0} k := by
+      intro hz₀
+      have hq := hz₀.1.2
+      rw [sum_range_periodic_shift z k i hperiod, hsum] at hq
+      apply h
+      omega
+    exact ite_eq_right hnot
+
+private theorem isLeast_queue_congr {Q R : ℕ → ℤ} {k : ℕ}
+    (h : ∀ j ≤ k, Q j = R j) :
+    IsLeast {j : ℕ | 1 ≤ j ∧ Q j = 0} k ↔
+      IsLeast {j : ℕ | 1 ≤ j ∧ R j = 0} k := by
+  constructor
+  · intro hQ
+    refine ⟨⟨hQ.1.1, (h k le_rfl).symm.trans hQ.1.2⟩, ?_⟩
+    intro j hj
+    by_contra hn
+    exact hn (hQ.2 (show j ∈ {i | 1 ≤ i ∧ Q i = 0} from
+      ⟨hj.1, (h j (le_of_lt (lt_of_not_ge hn))).trans hj.2⟩))
+  · intro hR
+    refine ⟨⟨hR.1.1, (h k le_rfl).trans hR.1.2⟩, ?_⟩
+    intro j hj
+    by_contra hn
+    exact hn (hR.2 (show j ∈ {i | 1 ≤ i ∧ R i = 0} from
+      ⟨hj.1, (h j (le_of_lt (lt_of_not_ge hn))).symm.trans hj.2⟩))
+
+/-- Dwass's formula for the total progeny of a forest started with `m` individuals,
+represented by the first empty time of its breadth-first queue. -/
+theorem measure_queue_empty_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (ξ : ℕ → Ω → ℕ) (hξ : ∀ i, Measurable (ξ i))
+    (hind : iIndepFun ξ P) (hid : ∀ i, IdentDistrib (ξ i) (ξ 0) P P)
+    {m k : ℕ} (hm : 1 ≤ m) (hk : m ≤ k) :
+    (P {ω | IsLeast {j : ℕ | 1 ≤ j ∧
+      (m : ℤ) + ∑ t ∈ range j, ((ξ t ω : ℤ) - 1) = 0} k}).toReal =
+      (m / k : ℝ) * (P {ω | ∑ t ∈ range k, ξ t ω = k - m}).toReal := by
+  classical
+  have hk' : 0 < k := lt_of_lt_of_le hm hk
+  let _ : NeZero k := ⟨hk'.ne'⟩
+  let A : Set (Fin k → ℕ) := {x | IsLeast {j : ℕ | 1 ≤ j ∧
+    (m : ℤ) + ∑ t ∈ range j, ((x (Fin.ofNat k t) : ℤ) - 1) = 0} k}
+  let E (i : ℕ) : Set Ω := {ω | IsLeast {j : ℕ | 1 ≤ j ∧
+    (m : ℤ) + ∑ t ∈ range j, ((ξ ((i + t) % k) ω : ℤ) - 1) = 0} k}
+  let B : Set Ω := {ω | ∑ t ∈ range k, ξ t ω = k - m}
+  have hA : MeasurableSet A := Set.Countable.measurableSet (Set.to_countable A)
+  have hE (i : ℕ) : MeasurableSet (E i) := by
+    have he : E i = (fun ω (t : Fin k) => ξ ((i + t.val) % k) ω) ⁻¹' A := by
+      ext ω
+      change IsLeast _ k ↔ IsLeast _ k
+      simp only [Fin.val_ofNat, Nat.add_mod_mod]
+    rw [he]
+    exact hA.preimage (measurable_pi_iff.mpr fun _ => hξ _)
+  have hB : MeasurableSet B := (measurableSet_singleton (k - m)).preimage (by fun_prop)
+  have hperm := Exchangeable.of_iIndepFun_identDistrib hind hid k
+  have hEq (i : ℕ) (hi : i ∈ range k) : P (E i) = P (E 0) := by
+    let σ : Equiv.Perm (Fin k) := Equiv.addLeft ⟨i, mem_range.mp hi⟩
+    let R (ω : Ω) (t : Fin k) := ξ (σ t).val ω
+    let U (ω : Ω) (t : Fin k) := ξ t.val ω
+    have hmap : P.map R = P.map U := by
+      simpa only [prefixLaw, blockLaw_def, R, U] using hperm σ
+    have hσ (t : ℕ) : (σ (Fin.ofNat k t)).val = (i + t) % k := by
+      change (i + t % k) % k = (i + t) % k
+      rw [Nat.add_mod_mod]
+    have hpre (ω : Ω) : R ω ∈ A ↔ ω ∈ E i := by
+      change IsLeast _ k ↔ IsLeast _ k
+      simp only [R, hσ]
+    have hpre₀ (ω : Ω) : U ω ∈ A ↔ ω ∈ E 0 := by
+      change IsLeast _ k ↔ IsLeast _ k
+      simp only [U, Fin.val_ofNat, zero_add]
+    have h₁ : R ⁻¹' A = E i := Set.ext hpre
+    have h₂ : U ⁻¹' A = E 0 := Set.ext hpre₀
+    rw [← h₁, ← h₂, ← Measure.map_apply (measurable_pi_iff.mpr fun _ => hξ _) hA,
+      ← Measure.map_apply (measurable_pi_iff.mpr fun _ => hξ _) hA, hmap]
+  have hcount (ω : Ω) :
+      (∑ i ∈ range k, (E i).indicator (fun _ => (1 : ℝ≥0∞)) ω) =
+        B.indicator (fun _ => (m : ℝ≥0∞)) ω := by
+    simp only [Set.indicator, E, B, Set.mem_ofPred_eq]
+    exact_mod_cast sum_cycle_offspring (fun i => ξ i ω) hm hk
+  have hmass : (k : ℝ≥0∞) * P (E 0) = (m : ℝ≥0∞) * P B := by
+    calc
+      _ = ∑ i ∈ range k, P (E i) := by
+        rw [sum_congr rfl (fun i hi => hEq i hi), sum_const, card_range, nsmul_eq_mul]
+      _ = ∫⁻ ω, ∑ i ∈ range k, (E i).indicator (fun _ => (1 : ℝ≥0∞)) ω ∂P := by
+        rw [lintegral_finsetSum _ fun i _ => measurable_const.indicator (hE i)]
+        exact sum_congr rfl fun i _ => (lintegral_indicator_one (hE i)).symm
+      _ = _ := by
+        simp_rw [hcount]
+        rw [lintegral_indicator hB, lintegral_const, Measure.restrict_apply_univ]
+  have he₀ : E 0 = {ω | IsLeast {j : ℕ | 1 ≤ j ∧
+      (m : ℤ) + ∑ t ∈ range j, ((ξ t ω : ℤ) - 1) = 0} k} := by
+    ext ω
+    apply isLeast_queue_congr
+    intro j hj
+    congr 1
+    apply sum_congr rfl
+    intro t ht
+    rw [zero_add, Nat.mod_eq_of_lt ((mem_range.mp ht).trans_le hj)]
+  have hreal := congrArg ENNReal.toReal hmass
+  simp only [ENNReal.toReal_mul, ENNReal.toReal_natCast] at hreal
+  rw [← he₀, div_mul_eq_mul_div, eq_div_iff (by exact_mod_cast hk'.ne')]
+  linarith
 
 end PercLib.Probability
