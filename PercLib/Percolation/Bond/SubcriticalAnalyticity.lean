@@ -209,7 +209,7 @@ theorem exists_nnreal_bound_chi_of_lt_rootCriticalIntensity {V : Type*} [Countab
 /-- An exponential bound on the mass at each size gives a summable majorant even after
 multiplication by a polynomial and a smaller exponential. -/
 theorem summable_pow_mul_exp_mul_of_size_mass_le {ι : Type*} (size : ι → ℕ) (p : ι → ℝ)
-    (hp : Summable p) (hp₀ : ∀ i, 0 ≤ p i) {C α ε : ℝ} (hC : 0 ≤ C) (hε : ε < α)
+    (hp : Summable p) (hp₀ : ∀ i, 0 ≤ p i) {C α ε : ℝ} (_hC : 0 ≤ C) (hε : ε < α)
     (hmass : ∀ n, (∑' i : {i // size i = n}, p i) ≤ C * Real.exp (-α * n)) (m : ℕ) :
     Summable fun i => ((size i : ℝ) + 1) ^ m * Real.exp (ε * size i) * p i := by
   classical
@@ -221,7 +221,7 @@ theorem summable_pow_mul_exp_mul_of_size_mass_le {ι : Type*} (size : ι → ℕ
   · intro n
     have h (i : S n) : size i = n := i.2
     simp only [h]
-    exact (hp.subtype (S n)).mul_left (W n)
+    exact (hp.subtype (fun i => i ∈ S n)).mul_left (W n)
   · have hsum (n : ℕ) :
         (∑' i : S n, W (size i) * p i) = W n * ∑' i : S n, p i := by
       have h (i : S n) : size i = n := i.2
@@ -237,7 +237,7 @@ theorem summable_pow_mul_exp_mul_of_size_mass_le {ι : Type*} (size : ι → ℕ
       have h := (summable_pow_mul_geometric_of_norm_lt_one m
         (show ‖q‖ < 1 by rwa [Real.norm_eq_abs, abs_of_pos hq])).comp_injective Nat.succ_injective
       have h' := h.mul_right q⁻¹
-      simpa only [Nat.cast_succ, pow_succ, mul_assoc, mul_inv_cancel₀ hq.ne', mul_one] using h'
+      simpa only [Function.comp_apply, Nat.cast_succ, pow_succ, mul_assoc, mul_inv_cancel₀ hq.ne', mul_one] using h'
     apply (hgeom.mul_left C).congr
     intro n
     dsimp [W, q]
@@ -337,5 +337,142 @@ theorem exists_differentiable_clusterProbability {V : Type*} [Countable V]
   · rw [hreal b]
     have h := norm_edgeWeight_sum_mul_closed_le Finset.univ U (fun e : S => J e) z B hb
     simpa only [F, Finset.sum_attach] using h
+
+/-- If the complex cluster coefficients incur at most an exponential cost in cluster size,
+uniform exponential tails make their polynomially weighted series real analytic. -/
+theorem analyticOnNhd_re_tsum_of_cluster_bound {ι : Type*} (size : ι → ℕ)
+    (F : ι → ℂ → ℂ) (p : ℝ → ι → ℝ) (w : ι → ℝ) (m : ℕ)
+    {b R α C K : ℝ} (hR : 0 ≤ R) (hα : 0 < α) (hC : 0 ≤ C) (hK : 0 ≤ K)
+    (hw : ∀ i, |w i| ≤ K * ((size i : ℝ) + 1) ^ m)
+    (hF : ∀ i, Differentiable ℂ (F i))
+    (hp : ∀ u ∈ Ioo 0 b, Summable (p u) ∧ ∀ i, 0 ≤ p u i)
+    (hmass : ∀ u ∈ Ioo 0 b, ∀ n,
+      (∑' i : {i // size i = n}, p u i) ≤ C * Real.exp (-α * n))
+    (hbound : ∀ i z u, u ∈ Ioo 0 b → ‖z‖ ≤ u →
+      ‖F i z‖ ≤ Real.exp ((u - z.re) * R * size i) * p u i) :
+    AnalyticOnNhd ℝ (fun β : ℝ => (∑' i, (w i : ℂ) * F i β).re) (Ioo 0 b) := by
+  intro β hβ
+  let δ := min ((b - β) / 2) (α / (4 * (R + 1)))
+  have hδ : 0 < δ := lt_min (by linarith [hβ.2]) (by positivity)
+  have hδβ : δ ≤ (b - β) / 2 := min_le_left _ _
+  have hδR : δ ≤ α / (4 * (R + 1)) := min_le_right _ _
+  have hε : 2 * δ * R < α := by
+    have h := (le_div_iff₀ (show 0 < 4 * (R + 1) by positivity)).mp hδR
+    nlinarith
+  let u := β + δ
+  have hu : u ∈ Ioo 0 b := ⟨by dsimp [u]; linarith [hβ.1], by dsimp [u]; linarith [hβ.2]⟩
+  obtain ⟨hpu, hp₀⟩ := hp u hu
+  have hs := summable_pow_mul_exp_mul_of_size_mass_le size (p u) hpu hp₀
+    hC hε (hmass u hu) m
+  refine analyticAt_re_tsum_of_summable_majorant Metric.isOpen_ball (Metric.mem_ball_self hδ)
+    (hs.mul_left K) (fun i => (hF i).const_mul _) ?_
+  intro i z hz
+  have hzδ : ‖z - (β : ℂ)‖ < δ := by simpa only [Metric.mem_ball, dist_eq_norm] using hz
+  have hzNorm : ‖z‖ ≤ u := by
+    calc ‖z‖ = ‖(z - (β : ℂ)) + (β : ℂ)‖ := by rw [sub_add_cancel]
+         _ ≤ ‖z - (β : ℂ)‖ + ‖(β : ℂ)‖ := norm_add_le _ _
+         _ ≤ u := by
+           rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hβ.1]
+           dsimp [u]
+           linarith
+  have hzRe : u - z.re ≤ 2 * δ := by
+    have h := Complex.abs_re_le_norm (z - (β : ℂ))
+    rw [Complex.sub_re, Complex.ofReal_re] at h
+    have h' := (neg_le_abs (z.re - β)).trans h
+    dsimp [u]
+    linarith
+  have hcost : Real.exp ((u - z.re) * R * size i) ≤ Real.exp (2 * δ * R * size i) :=
+    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right hzRe hR) (Nat.cast_nonneg _))
+  rw [Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs]
+  calc
+    _ ≤ (K * ((size i : ℝ) + 1) ^ m) * (Real.exp ((u - z.re) * R * size i) * p u i) :=
+      mul_le_mul (hw i) (hbound i z u hu hzNorm) (norm_nonneg _) (by positivity)
+    _ ≤ (K * ((size i : ℝ) + 1) ^ m) * (Real.exp (2 * δ * R * size i) * p u i) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hcost (hp₀ i)) (by positivity)
+    _ = _ := by ring
+
+open Classical in
+/-- The internal and boundary intensities of a finite set together are at most the sum
+of the full rows at its vertices. In particular the boundary intensity is summable. -/
+theorem cluster_internal_boundary_intensity_le {V : Type*} (J : Sym2 V → ℝ≥0)
+    (hJ : ∀ u, Summable fun v => (J s(u, v) : ℝ)) (C : Finset V) {R : ℝ}
+    (hR : ∀ u, ∑' v, (J s(u, v) : ℝ) ≤ R) :
+    let S := (C ×ˢ C).image (fun p => s(p.1, p.2))
+    let j : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C} → ℝ := fun p => J s(p.1.1, p.1.2)
+    Summable j ∧ (∑ e ∈ S, (J e : ℝ)) + (∑' p, j p) ≤ R * C.card := by
+  let e : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C} ≃
+      (C : Set V) × ((C : Set V)ᶜ : Set V) := subtypeProdEquivProd
+  let f : (C : Set V) × ((C : Set V)ᶜ : Set V) → ℝ := fun p => J s(p.1, p.2)
+  have hf : Summable f :=
+    (summable_prod_of_nonneg (fun _ => NNReal.coe_nonneg _)).2
+      ⟨fun u => (hJ u).subtype (fun v => v ∉ C), Summable.of_finite _⟩
+  refine ⟨e.summable_iff.mpr hf, ?_⟩
+  have hboundary :
+      (∑' p : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C}, (J s(p.1.1, p.1.2) : ℝ)) =
+        ∑ u ∈ C, ∑' v : ((C : Set V)ᶜ : Set V), (J s(u, (v : V)) : ℝ) := by
+    calc
+      _ = ∑' p, f p := e.tsum_eq f
+      _ = ∑' u : (C : Set V), ∑' v : ((C : Set V)ᶜ : Set V), (J s(u, (v : V)) : ℝ) :=
+        hf.tsum_prod
+      _ = _ := by rw [tsum_fintype]; exact Finset.sum_attach _ _
+  have himage (D : Finset (V × V)) :
+      ∑ e ∈ D.image (fun p => s(p.1, p.2)), (J e : ℝ) ≤
+        ∑ p ∈ D, (J s(p.1, p.2) : ℝ) := by
+    induction D using Finset.induction_on with
+    | empty => simp
+    | insert a D ha ih =>
+      rw [Finset.image_insert, Finset.sum_insert ha]
+      by_cases h : s(a.1, a.2) ∈ D.image (fun p => s(p.1, p.2))
+      · rw [Finset.insert_eq_of_mem h]
+        exact ih.trans (le_add_of_nonneg_left (NNReal.coe_nonneg _))
+      · rw [Finset.sum_insert h]
+        exact add_le_add_left ih _
+  change (∑ e ∈ (C ×ˢ C).image (fun p => s(p.1, p.2)), (J e : ℝ)) + _ ≤ _
+  rw [hboundary]
+  calc
+    _ ≤ (∑ p ∈ C ×ˢ C, (J s(p.1, p.2) : ℝ)) +
+        ∑ u ∈ C, ∑' v : ((C : Set V)ᶜ : Set V), (J s(u, (v : V)) : ℝ) :=
+      add_le_add_right (himage (C ×ˢ C)) _
+    _ = ∑ u ∈ C, ∑' v, (J s(u, v) : ℝ) := by
+      rw [Finset.sum_product, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun u _ => (hJ u).sum_add_tsum_subtype_compl C
+    _ ≤ R * C.card := by
+      simpa [mul_comm] using Finset.sum_le_sum (s := C) (fun u _ => hR u)
+
+/-- The masses of the individual finite root clusters are summable. The total mass at a
+fixed size is bounded by the tail at that size. -/
+theorem summable_real_clusterMass_and_size_le {V : Type*} [Countable V]
+    (q : Sym2 V → unitInterval) (o : V) :
+    let K := {C : Finset V // o ∈ C}
+    let p : K → ℝ := fun C => (law q).real {ω | cluster ω o = (C.1 : Set V)}
+    Summable p ∧ ∀ n : ℕ, (∑' i : {C : K // C.1.card = n}, p i) ≤
+      (law q).real {ω | (n : ℕ∞) ≤ (cluster ω o).encard} := by
+  classical
+  let K := {C : Finset V // o ∈ C}
+  let E : K → Set (Config V) := fun C => {ω | cluster ω o = (C.1 : Set V)}
+  have hm (C : K) : MeasurableSet (E C) := measurableSet_cluster_eq_finset o C.1 C.2
+  have hd : Pairwise fun C D : K => Disjoint (E C) (E D) := by
+    intro C D hne
+    refine Set.disjoint_left.mpr fun ω hC hD => hne (Subtype.ext ?_)
+    exact Finset.coe_injective (hC.symm.trans hD)
+  have hsum : ∑' C : K, law q (E C) ≤ 1 := by
+    rw [← measure_iUnion hd hm]
+    exact prob_le_one
+  refine ⟨ENNReal.summable_toReal (ne_top_of_le_ne_top ENNReal.one_ne_top hsum), ?_⟩
+  intro n
+  let Kₙ := {C : K // C.1.card = n}
+  have hdₙ : Pairwise fun C D : Kₙ => Disjoint (E C) (E D) :=
+    fun _ _ hne => hd (fun h => hne (Subtype.ext h))
+  change ∑' C : Kₙ, (law q (E C)).toReal ≤ _
+  rw [← ENNReal.tsum_toReal_eq (fun _ => measure_ne_top _ _),
+    ← measure_iUnion hdₙ (fun C => hm C)]
+  apply ENNReal.toReal_mono (measure_ne_top _ _)
+  apply measure_mono
+  intro ω hω
+  obtain ⟨C, hC⟩ := Set.mem_iUnion.mp hω
+  change (n : ℕ∞) ≤ (cluster ω o).encard
+  rw [show cluster ω o = (C.1.1 : Set V) from hC]
+  simp [C.2]
 
 end PercLib.Percolation.Bond
