@@ -34,7 +34,7 @@ open scoped ENNReal NNReal
 private theorem lintegral_sum_smul_dirac {Z : Type*} [MeasurableSpace Z]
     [MeasurableSingletonClass Z] (r : Z → ℝ≥0) (f : Z → ℝ≥0∞) :
     ∫⁻ z, f z ∂(Measure.sum fun z => r z • Measure.dirac z) = ∑' z, (r z : ℝ≥0∞) * f z := by
-  simp only [lintegral_sum_measure, lintegral_smul_measure, lintegral_dirac, NNReal.smul_def,
+  simp only [lintegral_sum_measure, lintegral_smul_measure, lintegral_dirac, ENNReal.smul_def,
     smul_eq_mul]
 
 /-- Weighted Schur estimate for a nonnegative kernel on two countable sets. All series are
@@ -179,7 +179,10 @@ theorem lp.exists_schur_operator {X Y 𝕜 : Type*} [Countable X] [Countable Y]
       map_smul' := fun c f => by
         ext x
         change (∑' y, K x y * (c * f y)) = c * toFun f x
-        simpa only [mul_left_comm (K x _)] using ((habs f x).of_norm.tsum_mul_left c) }
+        calc
+          (∑' y, K x y * (c * f y)) = ∑' y, c * (K x y * f y) :=
+            tsum_congr fun _ => mul_left_comm _ _ _
+          _ = c * toFun f x := (habs f x).of_norm.tsum_mul_left c }
   have hS (f : lp (fun _ : Y => 𝕜) 2) : ‖S f‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) * ‖f‖ := by
     apply lp.norm_le_of_forall_sum_le (p := 2) (by norm_num) (by positivity)
     intro s
@@ -200,3 +203,18 @@ theorem lp.exists_schur_operator_of_row_col {X Y 𝕜 : Type*} [Countable X] [Co
     (fun _ => 1) (fun _ => 1) (fun _ => one_ne_zero) (fun _ => one_ne_zero) A B
     (by simpa only [ENNReal.coe_one, mul_one] using hrow)
     (by simpa only [ENNReal.coe_one, mul_one] using hcol)
+
+/-- The weighted Schur test for a nonnegative real kernel. -/
+theorem lp.exists_schur_operator_nnreal {X Y : Type*} [Countable X] [Countable Y]
+    (K : X → Y → ℝ≥0) (p : X → ℝ≥0) (q : Y → ℝ≥0)
+    (hp : ∀ x, p x ≠ 0) (hq : ∀ y, q y ≠ 0) (A B : ℝ≥0)
+    (hrow : ∀ x, (∑' y, (K x y : ℝ≥0∞) * q y) ≤ (A : ℝ≥0∞) * p x)
+    (hcol : ∀ y, (∑' x, (K x y : ℝ≥0∞) * p x) ≤ (B : ℝ≥0∞) * q y) :
+    ∃ T : lp (fun _ : Y => ℝ) 2 →L[ℝ] lp (fun _ : X => ℝ) 2,
+      (∀ f x, Summable (fun y => ‖(K x y : ℝ) * f y‖) ∧
+        HasSum (fun y => (K x y : ℝ) * f y) (T f x)) ∧
+      ‖T‖ ≤ Real.sqrt ((A : ℝ) * (B : ℝ)) :=
+  lp.exists_schur_operator (fun x y => (K x y : ℝ)) (fun x y => (K x y : ℝ≥0∞))
+    (fun x y => by
+      rw [← ofReal_norm, Real.norm_eq_abs, abs_of_nonneg (K x y).coe_nonneg,
+        ENNReal.ofReal_coe_nnreal]) p q hp hq A B hrow hcol
