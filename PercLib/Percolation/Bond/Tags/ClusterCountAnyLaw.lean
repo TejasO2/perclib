@@ -33,6 +33,6 @@ theorem card_connectedComponent_and_integral_eq_sum_inv {V : Type*} [Fintype V] 
     (∀ (μ : Measure (Config V)) [IsProbabilityMeasure μ],
       (∫ ω, (Nat.card (openGraph ω).ConnectedComponent : ℝ) ∂μ) =
         ∑ v, ∫ ω, 1 / ((cluster ω v).ncard : ℝ) ∂μ) :=
-  ⟨card_connectedComponent_eq_sum_inv, fun μ _ => integral_card_connectedComponent μ⟩
+  ⟨card_connectedComponent_eq_sum_inv, fun μ => integral_card_connectedComponent μ⟩
 
 end PercLib.Percolation.Bond
