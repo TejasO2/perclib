@@ -111,6 +111,7 @@ public import PercLib.Models.CompoundedLattice
 public import PercLib.Models.ConnectiveConstant
 public import PercLib.Models.DecoratedRay
 public import PercLib.Models.DirectionalDecay
+public import PercLib.Models.ErdosRenyi
 public import PercLib.Models.ErdosRenyi.Defs
 public import PercLib.Models.FiniteGraph
 public import PercLib.Models.FiniteRangeDecay
@@ -258,6 +259,7 @@ public import PercLib.Models.Tags.BinaryTree
 public import PercLib.Models.Tags.Boundary
 public import PercLib.Models.Tags.CompoundedLattice
 public import PercLib.Models.Tags.DirectionalDecay
+public import PercLib.Models.Tags.ErdosRenyi
 public import PercLib.Models.Tags.ErdosRenyiWindow
 public import PercLib.Models.Tags.FiniteRangeDecay
 public import PercLib.Models.Tags.FiniteRangeExit
