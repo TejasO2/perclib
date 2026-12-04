@@ -25,7 +25,7 @@ the reference power law.
 @[expose] public section
 
 open Asymptotics Filter Finset WithLp
-open scoped BigOperators
+open scoped BigOperators Topology
 
 namespace PercLib.Analysis
 
@@ -85,8 +85,15 @@ theorem mem_lattice_box_iff {d : ℕ} {R : ℝ} {x : Fin d → ℤ} :
   simp only [mem_Icc, Pi.le_def, ← forall_and]
   apply forall_congr'
   intro i
-  rw [abs_le, neg_le, ← Int.cast_neg, ← Int.le_floor, ← Int.le_floor]
-  exact ⟨fun h => ⟨neg_le.mp h.1, h.2⟩, fun h => ⟨neg_le.mpr h.1, h.2⟩⟩
+  rw [abs_le]
+  constructor
+  · intro h
+    have hl : -(⌊R⌋ : ℝ) ≤ (x i : ℝ) := by exact_mod_cast h.1
+    exact ⟨(neg_le_neg (Int.floor_le R)).trans hl,
+      (Int.le_floor.mp h.2)⟩
+  · intro h
+    have hl : -(x i) ≤ ⌊R⌋ := Int.le_floor.mpr (by exact_mod_cast (neg_le.mp h.1))
+    exact ⟨neg_le.mp hl, Int.le_floor.mpr h.2⟩
 
 /-- The box of integer radius `n` contains `(2n+1)^d` points. -/
 theorem card_lattice_box (d n : ℕ) :
@@ -129,10 +136,9 @@ theorem lattice_norm_le_of_mem_box {d : ℕ} {x : Fin d → ℤ} {R : ℝ}
         apply sum_le_sum
         intro j _
         rw [Real.norm_eq_abs]
-        gcongr
-        exact h j
+        exact (sq_le_sq₀ (abs_nonneg _) hR).2 (h j)
       _ = _ := by simp [nsmul_eq_mul]
-  nlinarith [norm_nonneg (toLp 2 (fun j => (x j : ℝ))), Real.sqrt_nonneg (d : ℝ)]
+  exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq
 
 private theorem sum_succ_rpow_le {α : ℝ} (hα : 0 < α) (n : ℕ) :
     (∑ k ∈ range n, ((k + 1 : ℕ) : ℝ) ^ (α - 1)) ≤
@@ -303,7 +309,10 @@ private theorem isTheta_latticePower_boxSum {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
       have hfloor := Int.lt_floor_add_one R
       have hn : (n : ℝ) = (⌊R⌋ : ℤ) := by exact_mod_cast hcast
       linarith
-    have hup : (n : ℝ) ≤ R := by exact_mod_cast (hcast ▸ Int.floor_le R)
+    have hup : (n : ℝ) ≤ R := by
+      have hncast : (n : ℝ) = (⌊R⌋ : ℤ) := by exact_mod_cast hcast
+      rw [hncast]
+      exact Int.floor_le R
     have hn : 1 ≤ n := by exact_mod_cast (show (1 : ℝ) ≤ n by linarith)
     have hF' : F R = ∑ x ∈ Icc (fun _ : Fin d => -(n : ℤ)) (fun _ => (n : ℤ)),
         ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α) := by simp only [F, hcast]
@@ -326,6 +335,23 @@ private theorem isTheta_latticePower_boxSum {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
       abs_of_nonneg (hF R), le_inv_mul_iff₀ hL]
     exact h.1
 
+private theorem tendsto_latticePower_boxSum_atTop {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
+    (hα : 0 < α) (hαd : α < d) :
+    Tendsto (fun R : ℝ => ∑ x ∈ Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋),
+      ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)) atTop atTop := by
+  let F (R : ℝ) := ∑ x ∈ Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋),
+    ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)
+  have hpower : Tendsto (fun R : ℝ => R ^ α) atTop atTop := Real.tendsto_rpow_atTop hα
+  obtain ⟨C, hC, hbound⟩ := (isTheta_latticePower_boxSum hd hα hαd).2.exists_pos
+  apply tendsto_atTop.mpr
+  intro M
+  filter_upwards [hpower.eventually_ge_atTop (C * M), hbound.bound,
+    eventually_ge_atTop (0 : ℝ)] with R hR hc hp
+  have hnonneg : 0 ≤ F R := sum_nonneg fun _ _ => by positivity
+  rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hp _), Real.norm_eq_abs,
+    abs_of_nonneg hnonneg] at hc
+  exact le_of_mul_le_mul_left (hR.trans hc) hC
+
 /-- A pointwise two-sided lattice power law gives the two-sided box-mass power law. -/
 theorem isTheta_boxSum_of_isTheta {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
     (hα : 0 < α) (hαd : α < d) (a : (Fin d → ℤ) → ℝ) (ha : 0 ≤ a)
@@ -336,20 +362,104 @@ theorem isTheta_boxSum_of_isTheta {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
   let b (x : Fin d → ℤ) := ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + α)
   have hb : 0 ≤ b := fun _ => by dsimp [b]; positivity
   have hmodel := isTheta_latticePower_boxSum hd hα hαd
-  have hpower : Tendsto (fun R : ℝ => R ^ α) atTop atTop := Real.tendsto_rpow_atTop hα
-  have hbdiv : Tendsto (fun R => ∑ x ∈ s R, b x) atTop atTop := by
-    obtain ⟨C, hC, hbound⟩ := hmodel.2.exists_pos
-    apply tendsto_atTop.mpr
-    intro M
-    filter_upwards [hpower.eventually_ge_atTop (C * M), hbound.bound,
-      eventually_ge_atTop (0 : ℝ)] with R hR hc hp
-    have hnonneg : 0 ≤ ∑ x ∈ s R, b x := sum_nonneg fun x _ => hb x
-    rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hp _), Real.norm_eq_abs,
-      abs_of_nonneg hnonneg] at hc
-    exact le_of_mul_le_mul_left (hR.trans hc) hC
+  have hbdiv := tendsto_latticePower_boxSum_atTop hd hα hαd
   have hadiv := tendsto_sum_atTop_of_isBigO_cofinite atTop s hb ha h.2 hbdiv
   exact (show (fun R => ∑ x ∈ s R, a x) =Θ[atTop] (fun R => ∑ x ∈ s R, b x) from
     ⟨isBigO_sum_of_cofinite atTop s ha hb h.1 hbdiv,
       isBigO_sum_of_cofinite atTop s hb ha h.2 hadiv⟩).trans hmodel
+
+private theorem tendsto_lattice_norm_cofinite (d : ℕ) :
+    Tendsto (fun x : Fin d → ℤ => ‖toLp 2 (fun j => (x j : ℝ))‖) cofinite atTop := by
+  apply tendsto_atTop.mpr
+  intro R
+  rw [eventually_cofinite]
+  refine (Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋)).finite_toSet.subset ?_
+  intro x hx
+  apply mem_lattice_box_iff.mpr
+  intro i
+  exact (abs_coord_le_lattice_norm x i).trans (le_of_lt (lt_of_not_ge hx))
+
+/-- A pointwise logarithmic lattice exponent gives the logarithmic box-mass exponent. -/
+theorem tendsto_log_boxSum_div_log {d : ℕ} (hd : 1 ≤ d) {α : ℝ}
+    (hα : 0 < α) (hαd : α < d) (a : (Fin d → ℤ) → ℝ) (ha : 0 ≤ a)
+    (hpos : ∀ᶠ x in cofinite, 0 < a x)
+    (h : Tendsto (fun x => Real.log (a x) / Real.log ‖toLp 2 (fun j => (x j : ℝ))‖)
+      cofinite (𝓝 (-(d : ℝ) + α))) :
+    Tendsto (fun R : ℝ =>
+      Real.log (∑ x ∈ Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋), a x) / Real.log R)
+      atTop (𝓝 α) := by
+  let s (R : ℝ) := Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋)
+  let F (R : ℝ) := ∑ x ∈ s R, a x
+  let b (p : ℝ) (x : Fin d → ℤ) := ‖toLp 2 (fun j => (x j : ℝ))‖ ^ (-(d : ℝ) + p)
+  have hb (p : ℝ) : 0 ≤ b p := fun _ => by dsimp [b]; positivity
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  let δ := min (ε / 3) (min (α / 2) ((d - α) / 2))
+  have hδ : 0 < δ := by dsimp [δ]; positivity
+  have hδε : δ ≤ ε / 3 := min_le_left _ _
+  have hδlo : δ ≤ α / 2 := (min_le_right _ _).trans (min_le_left _ _)
+  have hδhi : δ ≤ (d - α) / 2 := (min_le_right _ _).trans (min_le_right _ _)
+  have hbnds : ∀ᶠ x in cofinite, b (α - δ) x ≤ a x ∧ a x ≤ b (α + δ) x := by
+    filter_upwards [hpos, (tendsto_lattice_norm_cofinite d).eventually_gt_atTop 1,
+      Metric.tendsto_nhds.mp h δ hδ] with x hx hnx hlim
+    let N := ‖toLp 2 (fun j => (x j : ℝ))‖
+    have hN : 0 < N := zero_lt_one.trans hnx
+    have hlogN : 0 < Real.log N := Real.log_pos hnx
+    rw [Real.dist_eq, abs_lt] at hlim
+    have hlo : -(d : ℝ) + α - δ < Real.log (a x) / Real.log N := by linarith [hlim.1]
+    have hhi : Real.log (a x) / Real.log N < -(d : ℝ) + α + δ := by linarith [hlim.2]
+    refine ⟨(Real.log_le_log_iff (Real.rpow_pos_of_pos hN _) hx).mp ?_,
+      (Real.log_le_log_iff hx (Real.rpow_pos_of_pos hN _)).mp ?_⟩
+    · rw [show b (α - δ) x = N ^ (-(d : ℝ) + (α - δ)) from rfl, Real.log_rpow hN]
+      linarith [(lt_div_iff₀ hlogN).mp hlo]
+    · rw [show b (α + δ) x = N ^ (-(d : ℝ) + (α + δ)) from rfl, Real.log_rpow hN]
+      linarith [(div_lt_iff₀ hlogN).mp hhi]
+  have hlow : b (α - δ) =O[cofinite] a := IsBigO.of_bound' <|
+    hbnds.mono fun x hx => by simpa [Real.norm_eq_abs, abs_of_nonneg (ha x),
+      abs_of_nonneg (hb _ x)] using hx.1
+  have hupp : a =O[cofinite] b (α + δ) := IsBigO.of_bound' <|
+    hbnds.mono fun x hx => by simpa [Real.norm_eq_abs, abs_of_nonneg (ha x),
+      abs_of_nonneg (hb _ x)] using hx.2
+  have hdiv := tendsto_sum_atTop_of_isBigO_cofinite atTop s (hb _) ha hlow
+    (tendsto_latticePower_boxSum_atTop hd (by linarith : 0 < α - δ) (by linarith))
+  have hlow' : (fun R : ℝ => R ^ (α - δ)) =O[atTop] F :=
+    (isTheta_latticePower_boxSum hd (by linarith : 0 < α - δ) (by linarith)).2.trans
+      (isBigO_sum_of_cofinite atTop s (hb _) ha hlow hdiv)
+  have hupp' : F =O[atTop] (fun R : ℝ => R ^ (α + δ)) :=
+    (isBigO_sum_of_cofinite atTop s ha (hb _) hupp
+      (tendsto_latticePower_boxSum_atTop hd (by linarith : 0 < α + δ) (by linarith))).trans
+      (isTheta_latticePower_boxSum hd (by linarith : 0 < α + δ) (by linarith)).1
+  obtain ⟨C, hC, hupper⟩ := hupp'.exists_pos
+  obtain ⟨D, hD, hlower⟩ := hlow'.exists_pos
+  filter_upwards [hupper.bound, hlower.bound, eventually_gt_atTop (1 : ℝ),
+    hdiv.eventually_gt_atTop 0,
+    Real.tendsto_log_atTop.eventually_ge_atTop (max (Real.log C) (Real.log D) / δ)] with
+    R hRU hRL hR hFR hlog
+  have hp : 0 < R := zero_lt_one.trans hR
+  have hlogR : 0 < Real.log R := Real.log_pos hR
+  have hu : F R ≤ C * R ^ (α + δ) := by
+    simpa only [Real.norm_eq_abs, abs_of_nonneg hFR.le,
+      abs_of_nonneg (Real.rpow_nonneg hp.le _)] using hRU
+  have hl : R ^ (α - δ) ≤ D * F R := by
+    simpa only [Real.norm_eq_abs, abs_of_nonneg hFR.le,
+      abs_of_nonneg (Real.rpow_nonneg hp.le _)] using hRL
+  have hlogU := Real.log_le_log hFR hu
+  have hlogL := Real.log_le_log (Real.rpow_pos_of_pos hp _) hl
+  rw [Real.log_mul hC.ne' (Real.rpow_pos_of_pos hp _).ne', Real.log_rpow hp] at hlogU
+  rw [Real.log_mul hD.ne' hFR.ne', Real.log_rpow hp] at hlogL
+  have hconst := (div_le_iff₀ hδ).mp hlog
+  have hlogC := (le_max_left (Real.log C) (Real.log D)).trans hconst
+  have hlogD := (le_max_right (Real.log C) (Real.log D)).trans hconst
+  change dist (Real.log (F R) / Real.log R) α < ε
+  rw [Real.dist_eq, abs_lt]
+  constructor
+  · have hh : α - 2 * δ ≤ Real.log (F R) / Real.log R := by
+      apply (le_div_iff₀ hlogR).mpr
+      nlinarith
+    linarith
+  · have hh : Real.log (F R) / Real.log R ≤ α + 2 * δ := by
+      apply (div_le_iff₀ hlogR).mpr
+      nlinarith
+    linarith
 
 end PercLib.Analysis
