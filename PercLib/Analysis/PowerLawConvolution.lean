@@ -114,7 +114,7 @@ theorem tsum_ite_le_rpow_le_of_count (hw1 : ∀ y, 1 ≤ w y)
         · have := hmin (k - 1) (Nat.sub_lt hpos one_pos)
           rw [show k - 1 + 1 = k by omega] at this
           exact not_lt.1 this
-      refine le_trans ?_ (ENNReal.le_tsum k)
+      refine le_trans ?_ (le_tsum _ k)
       rw [ite_eq_left_of_eq_true _ _ (eq_true hk')]
       exact ENNReal.ofReal_le_ofReal
         (Real.rpow_le_rpow_of_nonpos (by positivity) hk.le (by linarith))
@@ -123,10 +123,10 @@ theorem tsum_ite_le_rpow_le_of_count (hw1 : ∀ y, 1 ≤ w y)
   calc ∑' y, (if w y ≤ R then ENNReal.ofReal (w y ^ (-u)) else 0)
       ≤ ∑' y, ∑' k : ℕ,
           (if w y ≤ R / 2 ^ k then ENNReal.ofReal ((R / 2 ^ (k + 1)) ^ (-u)) else 0) :=
-        ENNReal.tsum_le_tsum hpt
+        tsum_le_tsum hpt
     _ = ∑' k : ℕ, ∑' y,
           (if w y ≤ R / 2 ^ k then ENNReal.ofReal ((R / 2 ^ (k + 1)) ^ (-u)) else 0) :=
-        ENNReal.tsum_comm
+        tsum_comm
     _ = ∑' k : ℕ, ENNReal.ofReal ((R / 2 ^ (k + 1)) ^ (-u)) *
           ∑' y, (if w y ≤ R / 2 ^ k then (1 : ℝ≥0∞) else 0) := by
         congr 1
@@ -137,7 +137,7 @@ theorem tsum_ite_le_rpow_le_of_count (hw1 : ∀ y, 1 ≤ w y)
         split_ifs <;> simp
     _ ≤ ∑' k : ℕ, ENNReal.ofReal ((R / 2 ^ (k + 1)) ^ (-u)) *
           ENNReal.ofReal (K * (R / 2 ^ k) ^ D) :=
-        ENNReal.tsum_le_tsum fun k => mul_le_mul_right (hcount _ (by positivity)) _
+        tsum_le_tsum fun k => mul_le_mul_right (hcount _ (by positivity)) _
     _ = ∑' k : ℕ, ENNReal.ofReal (K * 2 ^ u * R ^ (D - u) * (2 ^ (u - D)) ^ k) := by
         congr 1
         funext k
@@ -185,7 +185,7 @@ theorem tsum_ite_ge_rpow_le_of_count
         · have := hmin (k - 1) (Nat.sub_lt hpos one_pos)
           rw [show k - 1 + 1 = k by omega] at this
           exact not_lt.1 this
-      refine le_trans ?_ (ENNReal.le_tsum k)
+      refine le_trans ?_ (le_tsum _ k)
       rw [ite_eq_left_of_eq_true _ _ (eq_true hk.le)]
       exact ENNReal.ofReal_le_ofReal
         (Real.rpow_le_rpow_of_nonpos (by positivity) hk' (by linarith))
@@ -194,10 +194,10 @@ theorem tsum_ite_ge_rpow_le_of_count
   calc ∑' y, (if T ≤ w y then ENNReal.ofReal (w y ^ (-s)) else 0)
       ≤ ∑' y, ∑' k : ℕ,
           (if w y ≤ T * 2 ^ (k + 1) then ENNReal.ofReal ((T * 2 ^ k) ^ (-s)) else 0) :=
-        ENNReal.tsum_le_tsum hpt
+        tsum_le_tsum hpt
     _ = ∑' k : ℕ, ∑' y,
           (if w y ≤ T * 2 ^ (k + 1) then ENNReal.ofReal ((T * 2 ^ k) ^ (-s)) else 0) :=
-        ENNReal.tsum_comm
+        tsum_comm
     _ = ∑' k : ℕ, ENNReal.ofReal ((T * 2 ^ k) ^ (-s)) *
           ∑' y, (if w y ≤ T * 2 ^ (k + 1) then (1 : ℝ≥0∞) else 0) := by
         congr 1
@@ -208,7 +208,7 @@ theorem tsum_ite_ge_rpow_le_of_count
         split_ifs <;> simp
     _ ≤ ∑' k : ℕ, ENNReal.ofReal ((T * 2 ^ k) ^ (-s)) *
           ENNReal.ofReal (K * (T * 2 ^ (k + 1)) ^ D) :=
-        ENNReal.tsum_le_tsum fun k => mul_le_mul_right (hcount _ (by positivity)) _
+        tsum_le_tsum fun k => mul_le_mul_right (hcount _ (by positivity)) _
     _ = ∑' k : ℕ, ENNReal.ofReal (K * 2 ^ D * T ^ (D - s) * (2 ^ (D - s)) ^ k) := by
         congr 1
         funext k
@@ -305,9 +305,9 @@ theorem tsum_rpow_mul_rpow_sub_le_three (hw1 : ∀ y, 1 ≤ w y)
       ≤ ∑' y, ((if w y ≤ r then ENNReal.ofReal (r ^ (-b) * w y ^ (-a)) else 0) +
         (if w (x - y) ≤ r then ENNReal.ofReal (r ^ (-a) * w (x - y) ^ (-b)) else 0) +
         (if r ≤ w y then ENNReal.ofReal (3 ^ b * w y ^ (-(a + b))) else 0)) :=
-        ENNReal.tsum_le_tsum hpt
+        tsum_le_tsum hpt
     _ = _ := by
-        rw [ENNReal.tsum_add, ENNReal.tsum_add, hB]
+        rw [tsum_add, tsum_add, hB]
         simp_rw [ite_ofReal_mul (Real.rpow_nonneg hr.le _),
           ite_ofReal_mul (Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 3) b), ENNReal.tsum_mul_left]
 
@@ -406,7 +406,7 @@ theorem exists_tsum_rpow_mul_rpow_sub_le_of_lt_right (hw1 : ∀ y, 1 ≤ w y)
           ≤ ENNReal.ofReal (r ^ (-b)) *
             (ENNReal.ofReal (r ^ (b - a)) * ENNReal.ofReal Sb) := by
             gcongr
-            refine (ENNReal.tsum_le_tsum hpt).trans ?_
+            refine (tsum_le_tsum hpt).trans ?_
             rw [ENNReal.tsum_mul_left]
             exact mul_le_mul_right (tsum_rpow_le_of_count hw1 hcount hK hb.le hbD) _
         _ = ENNReal.ofReal (Sb * r ^ (-m)) := by
@@ -423,7 +423,7 @@ theorem exists_tsum_rpow_mul_rpow_sub_le_of_lt_right (hw1 : ∀ y, 1 ≤ w y)
             ∑' y, (if w y ≤ r then ENNReal.ofReal (w y ^ (-a)) else 0)
           ≤ ENNReal.ofReal (r ^ (-b)) * ENNReal.ofReal (K * 2 ^ D / (1 - 2 ^ (D - a))) := by
             gcongr
-            refine (ENNReal.tsum_le_tsum fun y => ?_).trans
+            refine (tsum_le_tsum fun y => ?_).trans
               (tsum_rpow_le_of_count hw1 hcount hK ha.le (by linarith : D < a))
             split_ifs
             · exact le_rfl
@@ -444,7 +444,7 @@ theorem exists_tsum_rpow_mul_rpow_sub_le_of_lt_right (hw1 : ∀ y, 1 ≤ w y)
       ENNReal.ofReal (2 ^ (a - m) * Sb * r ^ (-m)) := by
     calc _ ≤ ENNReal.ofReal (r ^ (-a)) * ENNReal.ofReal Sb := by
           gcongr
-          refine (ENNReal.tsum_le_tsum fun y => ?_).trans
+          refine (tsum_le_tsum fun y => ?_).trans
             (tsum_rpow_le_of_count hw1 hcount hK hb.le hbD)
           split_ifs
           · exact le_rfl

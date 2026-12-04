@@ -315,8 +315,8 @@ theorem renewal_ball (q : Sym2 V → unitInterval) (o : V) (r k : ℕ)
           law q {ω | (openGraph ω).edist x y ≤ k} := by
     intro y
     refine (measure_mono_ae (hcov y)).trans ((measure_union_le _ _).trans (add_le_add le_rfl ?_))
-    refine (measure_iUnion_le _).trans (ENNReal.tsum_le_tsum fun A => ?_)
-    refine (measure_iUnion_le _).trans (ENNReal.tsum_le_tsum fun x => ?_)
+    refine (measure_iUnion_le _).trans (tsum_le_tsum fun A => ?_)
+    refine (measure_iUnion_le _).trans (tsum_le_tsum fun x => ?_)
     rw [hF, hOut, law_inter_outside_eq]
     refine mul_le_mul' le_rfl (measure_mono fun ω hω => ?_)
     exact (SimpleGraph.edist_anti (fun a b hab => by
@@ -327,26 +327,26 @@ theorem renewal_ball (q : Sym2 V → unitInterval) (o : V) (r k : ℕ)
   calc ∑' y, law q {ω : Config V | (openGraph ω).edist o y ≤ (r + 1 + k : ℕ)}
       ≤ ∑' y, (law q {ω | (openGraph ω).edist o y ≤ (r + 1 : ℕ)} +
         ∑' A : Finset V, ∑' x : V, law q (F A x) *
-          law q {ω | (openGraph ω).edist x y ≤ k}) := ENNReal.tsum_le_tsum hy
+          law q {ω | (openGraph ω).edist x y ≤ k}) := tsum_le_tsum hy
     _ = ∑' y, law q {ω | (openGraph ω).edist o y ≤ (r + 1 : ℕ)} +
         ∑' x : V, ∑' A : Finset V, law q (F A x) *
           ∑' y, law q {ω | (openGraph ω).edist x y ≤ k} := by
-        rw [ENNReal.tsum_add]
+        rw [tsum_add]
         congr 1
         calc ∑' y, ∑' A : Finset V, ∑' x : V, law q (F A x) *
               law q {ω | (openGraph ω).edist x y ≤ k}
             = ∑' y, ∑' x : V, ∑' A : Finset V, law q (F A x) *
-              law q {ω | (openGraph ω).edist x y ≤ k} := tsum_congr fun y => ENNReal.tsum_comm
+              law q {ω | (openGraph ω).edist x y ≤ k} := tsum_congr fun y => tsum_comm
           _ = ∑' x : V, ∑' y, ∑' A : Finset V, law q (F A x) *
-              law q {ω | (openGraph ω).edist x y ≤ k} := ENNReal.tsum_comm
+              law q {ω | (openGraph ω).edist x y ≤ k} := tsum_comm
           _ = ∑' x : V, ∑' A : Finset V, ∑' y, law q (F A x) *
-              law q {ω | (openGraph ω).edist x y ≤ k} := tsum_congr fun x => ENNReal.tsum_comm
+              law q {ω | (openGraph ω).edist x y ≤ k} := tsum_congr fun x => tsum_comm
           _ = _ := tsum_congr fun x => tsum_congr fun A => ENNReal.tsum_mul_left
     _ ≤ ∑' y, law q {ω | (openGraph ω).edist o y ≤ (r + 1 : ℕ)} +
         ∑' x : V, law q {ω | (openGraph ω).edist o x = ((r + 1 : ℕ) : ℕ∞)} * b := by
-        refine add_le_add le_rfl (ENNReal.tsum_le_tsum fun x => ?_)
+        refine add_le_add le_rfl (tsum_le_tsum fun x => ?_)
         calc ∑' A : Finset V, law q (F A x) * ∑' y, law q {ω | (openGraph ω).edist x y ≤ k}
-            ≤ ∑' A : Finset V, law q (F A x) * b := ENNReal.tsum_le_tsum fun A =>
+            ≤ ∑' A : Finset V, law q (F A x) * b := tsum_le_tsum fun A =>
               mul_le_mul' le_rfl (by rw [← lintegral_encard_ball]; exact hb x)
           _ = (∑' A : Finset V, law q (F A x)) * b := ENNReal.tsum_mul_right
           _ ≤ law q {ω | (openGraph ω).edist o x = ((r + 1 : ℕ) : ℕ∞)} * b := by
@@ -390,7 +390,7 @@ example {W : Type*} [Countable W] (o : W) (r k : ℕ) :
       ((fun _ : Sym2 W => (0 : unitInterval)) e)) v ≤ 0 := by
     intro v
     rw [rowSum_toENNReal]
-    refine le_of_eq (ENNReal.tsum_eq_zero.2 fun w => ?_)
+    refine le_of_eq (tsum_eq_zero_iff.2 fun w => ?_)
     split_ifs
     · rfl
     · simp [unitInterval.toNNReal]; rfl

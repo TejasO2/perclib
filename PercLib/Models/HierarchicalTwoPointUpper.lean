@@ -134,7 +134,7 @@ theorem law_localConn_ball_succ_le (K : ℕ → ℝ≥0∞) (hK : ∀ j, (f j : 
     refine tsum_congr fun y => ?_
     simp only [hP, mem_singleton_iff, exists_eq_left, ofPred_mem_eq]
     rw [localConn_comm]
-  have hτsum : ∑ a ∈ S, τ a ≤ ∑' a, τ a := ENNReal.sum_le_tsum S
+  have hτsum : ∑ a ∈ S, τ a ≤ ∑' a, τ a := sum_le_tsum S
   calc _ ≤ τ x + law q {ω | ∃ b ∈ ({x} : Set _),
         (ω ∈ localConn A 0 b) ∧
         ¬ ω ∈ localConn Bm 0 b} :=
@@ -142,7 +142,7 @@ theorem law_localConn_ball_succ_le (K : ℕ → ℝ≥0∞) (hK : ∀ j, (f j : 
     _ ≤ τ x + ∑ a ∈ S, τ a * (β * K (m + 1)) * ∑' y, P y := by
         refine add_le_add le_rfl (h1.trans (Finset.sum_le_sum fun a ha => ?_))
         rw [← ENNReal.tsum_mul_left]
-        refine ENNReal.tsum_le_tsum fun y => ?_
+        refine tsum_le_tsum fun y => ?_
         split_ifs with hy
         · exact zero_le
         · exact mul_le_mul' (mul_le_mul' le_rfl (hq a y ha hy)) le_rfl
@@ -191,7 +191,7 @@ theorem tau_le_localConn_ball_add (K : ℕ → ℝ≥0∞) (hK : ∀ j, (f j : �
   rw [tau_eq_iSup_localConn _ hmono (fun v => ⟨_, le_refl (v.support.sup Nat.succ)⟩)]
   refine iSup_le fun N => ?_
   calc P N ≤ P (n + N) := hPmono (Nat.le_add_left N n)
-    _ ≤ _ := (step N).trans (add_le_add le_rfl (mul_le_mul' le_rfl (ENNReal.sum_le_tsum _)))
+    _ ≤ _ := (step N).trans (add_le_add le_rfl (mul_le_mul' le_rfl (sum_le_tsum _)))
 
 /-! ### Power-law kernels -/
 
@@ -290,9 +290,9 @@ theorem tsum_tau_ball_le_powerLaw (hL : 1 ≤ L) {α : ℝ} (hα : 0 < α) (C₀
   set D := β * C₀ * A ^ 2 * (L : ℝ≥0∞) ^ (-(d : ℝ)) * (1 - (L : ℝ≥0∞) ^ (-((d : ℝ) - α)))⁻¹
   have hfin : Finite {x : ℕ →₀ (Fin d → ZMod L) // x.support.sup Nat.succ ≤ N} :=
     (finite_level_ball N).to_subtype
-  refine (ENNReal.tsum_le_tsum fun x =>
+  refine (tsum_le_tsum fun x =>
     tau_le_localConn_ball_add_powerLaw J f hJ hL hα C₀ hf β A hμ x.2).trans ?_
-  rw [ENNReal.tsum_add, ENNReal.tsum_const, ENat.card_eq_coe_natCard, ENat.toENNReal_coe,
+  rw [tsum_add, ENNReal.tsum_const, ENat.card_eq_coe_natCard, ENat.toENNReal_coe,
     card_ball]
   refine add_le_add le_rfl (le_of_eq ?_)
   have h0 : (L : ℝ≥0∞) ≠ 0 := by exact_mod_cast (show L ≠ 0 by omega)
@@ -313,7 +313,7 @@ theorem tsum_localConn_le_chi {W : Type*} [Countable W] (q : Sym2 W → unitInte
     ∑' z, law q (localConn D x z) ≤
       chi q x := by
   rw [chi_eq_tsum_tau]
-  exact ENNReal.tsum_le_tsum fun z => measure_mono fun ω ⟨hx, hz, r⟩ =>
+  exact tsum_le_tsum fun z => measure_mono fun ω ⟨hx, hz, r⟩ =>
     conn_of_localConn ω D ⟨x, hx⟩ ⟨z, hz⟩ r
 
 /-- `4^(-j) = 2^(-(1+1) j)`. -/

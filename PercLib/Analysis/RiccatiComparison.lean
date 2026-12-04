@@ -322,7 +322,7 @@ theorem inv_eq_of_hasDerivWithinAt {f f' h : ℝ → ℝ} {A α r₀ C : ℝ}
     intro t ht
     have htr : r₀ ≤ t := hr.trans ht.1
     exact (((hderiv t htr).continuousWithinAt.mono
-      (fun x hx => mem_Ici.2 (hr.trans hx.1))).inv₀ (ne_of_gt (hpos t htr))).neg
+      (fun x hx => by exact mem_Ici.2 (hr.trans hx.1))).inv₀ (ne_of_gt (hpos t htr))).neg
   have hderivinv : ∀ t ∈ Ioo r R,
       HasDerivWithinAt (fun u => -(f u)⁻¹) (f' t / (f t) ^ 2) (Ioi t) t := by
     intro t ht

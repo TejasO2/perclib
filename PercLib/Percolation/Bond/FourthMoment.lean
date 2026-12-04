@@ -440,7 +440,7 @@ theorem integral_indicator_cluster_eq_le [Fintype V] (q : Sym2 V → unitInterva
       · have hω' : ω ∩ S ∉ E := fun h => hω (hd.2 h)
         simp [Set.indicator_of_notMem hω, Set.indicator_of_notMem hω']
     · intro ω
-      simp [g, Set.inter_assoc]
+      simp [g]
   rw [step1]
   have hmul := hindep.integral_mul_eq_mul_integral
     (Measurable.of_discrete).aestronglyMeasurable (Measurable.of_discrete).aestronglyMeasurable

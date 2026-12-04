@@ -175,7 +175,7 @@ theorem tau_inl_inl [Countable V₁] [Countable V₂] (q : Sym2 (V₁ ⊕ V₂) 
   have hae : conn (Sum.inl a) (Sum.inl b) =ᵐ[law q]
       {ω : Config (V₁ ⊕ V₂) | Sym2.map Sum.inl ⁻¹' ω ∈ conn a b} := by
     filter_upwards [ae_no_cross q hq] with ω hω
-    refine propext ?_
+    refine ?_
     change Sum.inl b ∈ cluster ω (Sum.inl a) ↔ b ∈ cluster _ a
     rw [cluster_inl_eq hω, Sum.inl_injective.mem_set_image]
   rw [tau, measure_congr hae]
@@ -201,7 +201,7 @@ theorem tau_inr_inr [Countable V₁] [Countable V₂] (q : Sym2 (V₁ ⊕ V₂) 
   have hae : conn (Sum.inr a) (Sum.inr b) =ᵐ[law q]
       {ω : Config (V₁ ⊕ V₂) | Sym2.map Sum.inr ⁻¹' ω ∈ conn a b} := by
     filter_upwards [ae_no_cross q hq] with ω hω
-    refine propext ?_
+    refine ?_
     change Sum.inr b ∈ cluster ω (Sum.inr a) ↔ b ∈ cluster _ a
     rw [cluster_inr_eq hω, Sum.inr_injective.mem_set_image]
   rw [tau, measure_congr hae]
@@ -216,7 +216,7 @@ theorem law_cluster_inl_infinite [Countable V₁] [Countable V₂]
   have hae : {ω : Config (V₁ ⊕ V₂) | (cluster ω (Sum.inl a)).Infinite} =ᵐ[law q]
       {ω : Config (V₁ ⊕ V₂) | Sym2.map Sum.inl ⁻¹' ω ∈ {ω' | (cluster ω' a).Infinite}} := by
     filter_upwards [ae_no_cross q hq] with ω hω
-    refine propext ?_
+    refine ?_
     rw [cluster_inl_eq hω, Set.infinite_image_iff Sum.inl_injective.injOn]
   rw [measure_congr hae]
   exact prodBernoulli_preimage_preimage q (Sym2.map.injective Sum.inl_injective)
@@ -230,7 +230,7 @@ theorem law_cluster_inr_infinite [Countable V₁] [Countable V₂]
   have hae : {ω : Config (V₁ ⊕ V₂) | (cluster ω (Sum.inr b)).Infinite} =ᵐ[law q]
       {ω : Config (V₁ ⊕ V₂) | Sym2.map Sum.inr ⁻¹' ω ∈ {ω' | (cluster ω' b).Infinite}} := by
     filter_upwards [ae_no_cross q hq] with ω hω
-    refine propext ?_
+    refine ?_
     rw [cluster_inr_eq hω, Set.infinite_image_iff Sum.inr_injective.injOn]
   rw [measure_congr hae]
   exact prodBernoulli_preimage_preimage q (Sym2.map.injective Sum.inr_injective)
@@ -282,7 +282,7 @@ theorem law_exists_cluster_infinite_sum [Countable V₁] [Countable V₂]
       {ω | Sym2.map Sum.inl ⁻¹' ω ∈ {ω' : Config V₁ | ∃ x, (cluster ω' x).Infinite}ᶜ} ∩
         {ω | Sym2.map Sum.inr ⁻¹' ω ∈ {ω' : Config V₂ | ∃ x, (cluster ω' x).Infinite}ᶜ} := by
     filter_upwards [ae_no_cross q hq] with ω hω
-    refine propext ?_
+    refine ?_
     simp only [mem_compl_iff, mem_ofPred_eq, mem_inter_iff, not_exists]
     constructor
     · intro h

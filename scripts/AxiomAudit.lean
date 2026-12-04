@@ -9,7 +9,9 @@ Axiom audit of the library (D-4, D-34). Run from the repository root after a bui
 Every constant declared in a module under ROOT (public or private, theorems and
 definitions alike) must depend on no axiom other than `propext`, `Classical.choice`
 and `Quot.sound`. A `sorry` shows up as `sorryAx` and fails the audit. Exits 1 and lists
-each offending declaration otherwise.
+each offending declaration otherwise. Mathlib and Tau Ceti (a pinned upstream dependency)
+are not audited themselves, but the axioms a PercLib constant reaches through them are
+collected transitively and must lie in the same allowlist.
 -/
 import Lean
 

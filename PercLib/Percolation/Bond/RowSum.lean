@@ -112,19 +112,19 @@ theorem chi_le_tsum_walkSum [Countable V] (q : Sym2 V → unitInterval) (x : V) 
     chi q x = ∑' y, tau q x y := chi_eq_tsum_tau q x
     _ ≤ ∑' y, ∑' p : (⊤ : SimpleGraph V).Path x y,
         ∏ e ∈ p.1.edges.toFinset, (unitInterval.toNNReal (q e) : ℝ≥0∞) :=
-      ENNReal.tsum_le_tsum (tau_le_tsum_paths q x)
+      tsum_le_tsum (tau_le_tsum_paths q x)
     _ = ∑' p : Σ y, (⊤ : SimpleGraph V).Path x y,
         walkWeight a x p.2.1.support.tail.get := by
       simp_rw [path_prod_eq_weight]
-      exact (ENNReal.tsum_sigma' (fun p : Σ y, (⊤ : SimpleGraph V).Path x y =>
+      exact (tsum_sigma' (fun p : Σ y, (⊤ : SimpleGraph V).Path x y =>
         walkWeight a x p.2.1.support.tail.get)).symm
     _ ≤ ∑' l : List V, walkWeight a x l.get :=
-      ENNReal.tsum_comp_le_tsum_of_injective (path_tail_injective x)
+      tsum_comp_le_tsum_of_injective (path_tail_injective x)
         (fun l => walkWeight a x l.get)
     _ = ∑' t : Σ n, Fin n → V, walkWeight a x t.2 :=
       (List.equivSigmaTuple.tsum_eq (fun t => walkWeight a x t.2))
     _ = ∑' n, walkSum a n x := by
-      rw [ENNReal.tsum_sigma']
+      rw [tsum_sigma']
       simp_rw [walkSum_eq_tsum_walkWeight]
 
 /-- The uniform off-diagonal row bound controls susceptibility. No diagonal
@@ -161,7 +161,7 @@ theorem ae_all_clusters_finite_of_rowSum [Countable V] (q : Sym2 V → unitInter
 theorem one_le_chi [Countable V] (q : Sym2 V → unitInterval) (x : V) :
     1 ≤ chi q x := by
   rw [chi_eq_tsum_tau, ← tau_self q x]
-  exact ENNReal.le_tsum x
+  exact le_tsum _ x
 
 /-- Vanishing off-diagonal rates give susceptibility exactly one, regardless of loops. -/
 theorem chi_eq_one_of_offDiagonal_zero [Countable V] (q : Sym2 V → unitInterval)

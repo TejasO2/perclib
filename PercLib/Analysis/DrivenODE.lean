@@ -75,7 +75,7 @@ theorem absolutelyContinuousOnInterval_of_hasDerivAt_of_norm_le {f f' : ℝ → 
     AbsolutelyContinuousOnInterval f a b := by
   have hC : 0 ≤ C := le_trans (norm_nonneg (f' a)) (hbound a left_mem_uIcc)
   apply LipschitzOnWith.absolutelyContinuousOnInterval (K := ⟨C, hC⟩)
-  apply (convex_uIcc a b).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+  apply (convex_uIcc a b).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
   · intro x hx
     exact (hderiv x hx).hasDerivWithinAt
   · intro x hx
@@ -94,7 +94,7 @@ theorem AbsolutelyContinuousOnInterval.exp {H : ℝ → ℝ} {a b : ℝ}
   obtain ⟨B, hB⟩ := hH.exists_bound
   let K : NNReal := ⟨Real.exp B, (Real.exp_pos B).le⟩
   have hK : LipschitzOnWith K Real.exp (Icc (-B) B) := by
-    apply (convex_Icc _ _).lipschitzOnWith_of_nnnorm_deriv_le
+    apply (convex_Icc _ _).lipschitzOnWith_of_nnNorm_deriv_le
     · intro x _
       exact (Real.hasDerivAt_exp x).differentiableAt
     · intro x hx
@@ -396,7 +396,7 @@ theorem tendsto_div_of_driving_ode {f f' h δ : ℝ → ℝ} {a b x₀ r₀ : �
       rw [Real.norm_eq_abs, abs_of_pos (hpos s ((le_trans hrD hx).trans hs.1))]
       exact hC s ((le_trans hrD hx).trans hs.1) hs.2
     have hcont : ContinuousOn (fun s => (s * w s)⁻¹) (Icc x y) := by
-      apply (continuousOn_id.mul (hwcont.mono (fun s hs => le_trans hx hs.1))).inv₀
+      apply (continuousOn_id.mul (hwcont.mono (fun s hs => by exact le_trans hx hs.1))).inv₀
       intro s hs
       have hs0 : 0 < s := (lt_of_lt_of_le hr₀ hx).trans_le hs.1
       exact (mul_pos hs0 (hwpos s hs0)).ne'
@@ -844,7 +844,7 @@ theorem regularlyVarying_and_tendsto_of_tendsto_deriv_ratio_of_lt_of_measurable
       rw [Real.norm_eq_abs, abs_of_pos (hpos₀ s ((le_trans hrD hx).trans hs.1))]
       exact hC s ((le_trans hrD hx).trans hs.1) hs.2
     have hcont : ContinuousOn (fun s => (s * w s)⁻¹) (Icc x y) := by
-      apply (continuousOn_id.mul (hwcont.mono (fun s hs => le_trans hx hs.1))).inv₀
+      apply (continuousOn_id.mul (hwcont.mono (fun s hs => by exact le_trans hx hs.1))).inv₀
       intro s hs
       have hs0 : 0 < s := (lt_of_lt_of_le hr₀ hx).trans_le hs.1
       exact (mul_pos hs0 (hwpos s hs0)).ne'

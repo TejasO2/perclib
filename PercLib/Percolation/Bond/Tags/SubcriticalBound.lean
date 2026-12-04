@@ -78,7 +78,7 @@ theorem susceptibility_walk_geometric_chain [Countable V] (q : Sym2 V → unitIn
         ∑' n : ℕ, m^n ∧
     (∑' n : ℕ, m^n) = (1-m)⁻¹ :=
   ⟨chi_eq_tsum_tau q x, chi_le_tsum_walkSum q x,
-    ENNReal.tsum_le_tsum (fun n => walkSum_le_pow _ m hrow n x), ENNReal.tsum_geometric m⟩
+    tsum_le_tsum (fun n => walkSum_le_pow _ m hrow n x), ENNReal.tsum_geometric m⟩
 
 /-- Finite expected cluster volumes give zero probability of an infinite root cluster
 and simultaneous almost-sure finiteness on a countable vertex type. -/
@@ -128,7 +128,7 @@ theorem critical_intensity_bounds_and_zero_case [Countable V]
     rootCriticalIntensity_eq_top_of_rowSum_zero J hz⟩
   intro v w hvw
   have hterm : (if w = v then 0 else (J s(v,w) : ℝ≥0∞)) ≤ 0 :=
-    (ENNReal.le_tsum w).trans (hz v)
+    (le_tsum _ w).trans (hz v)
   simpa [hvw] using hterm
 
 -- Nonzero subcritical profile; diagonal coordinates need not be masked in the law.

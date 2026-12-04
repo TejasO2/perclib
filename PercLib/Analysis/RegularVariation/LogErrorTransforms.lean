@@ -428,7 +428,7 @@ theorem ofReal_mul_intervalIntegral {h : ℝ → ℝ} {a r r₀ : ℝ} (ha : 0 <
   have hrpos : 0 < r := lt_trans hr₀ hr
   have hInt : IntegrableOn (fun s => s ^ (a - 1) * |h s|) (Set.Ioc r₀ r) volume := by
     have hbase : IntegrableOn (fun s => r ^ a * (|h s| / s)) (Set.Ioc r₀ r) volume :=
-      (hint.mono_set (fun x hx => hx.1)).const_mul _
+      (hint.mono_set (fun x hx => by exact hx.1)).const_mul _
     refine hbase.mono' ?_ ?_
     · have hcont : ContinuousOn (fun s : ℝ => s ^ (a - 1)) (Ioi r₀) :=
         fun s hs => (Real.continuousAt_rpow_const s (a - 1)
@@ -606,7 +606,7 @@ theorem integrableOn_rpow_mul_abs_Ioc {h : ℝ → ℝ} {a r₀ L U : ℝ} (ha :
     (hint : IntegrableOn (fun s => |h s| / s) (Ioi r₀) volume) :
     IntegrableOn (fun s => s ^ (a - 1) * |h s|) (Set.Ioc L U) volume := by
   have hbase : IntegrableOn (fun s => U ^ a * (|h s| / s)) (Set.Ioc L U) volume :=
-    (hint.mono_set (fun x hx => lt_of_le_of_lt hL hx.1)).const_mul _
+    (hint.mono_set (fun x hx => by exact lt_of_le_of_lt hL hx.1)).const_mul _
   refine hbase.mono' ?_ ?_
   · have hcont : ContinuousOn (fun s : ℝ => s ^ (a - 1)) (Set.Ioc L U) :=
       fun s hs => (Real.continuousAt_rpow_const s (a - 1)

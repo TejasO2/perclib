@@ -273,7 +273,7 @@ theorem tsum_radial_eq [NeZero L] (f : ℕ → ℝ≥0∞) :
   have hfib : (∑' z : ℕ →₀ (Fin d → ZMod L), f (z.support.sup Nat.succ)) =
       ∑' n : ℕ, (Nat.card {z : ℕ →₀ (Fin d → ZMod L) // z.support.sup Nat.succ = n} : ℝ≥0∞) *
           f n := by
-    rw [← ENNReal.tsum_fiberwise (fun z : ℕ →₀ (Fin d → ZMod L) => f (z.support.sup Nat.succ))
+    rw [← tsum_fiberwise (fun z : ℕ →₀ (Fin d → ZMod L) => f (z.support.sup Nat.succ))
       (fun z => z.support.sup Nat.succ)]
     apply tsum_congr
     intro n
@@ -285,7 +285,7 @@ theorem tsum_radial_eq [NeZero L] (f : ℕ → ℝ≥0∞) :
       _ = ∑' _z : {z : ℕ →₀ (Fin d → ZMod L) // z.support.sup Nat.succ = n}, f n :=
         tsum_congr (fun z => congrArg f z.2)
       _ = _ := by simp [tsum_fintype, Nat.card_eq_fintype_card]
-  rw [hfib, tsum_eq_zero_add' ENNReal.summable, card_shell_zero, Nat.cast_one, one_mul]
+  rw [hfib, tsum_eq_zero_add' CompleteLattice.summable, card_shell_zero, Nat.cast_one, one_mul]
   congr 1
   apply tsum_congr
   intro n

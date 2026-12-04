@@ -117,9 +117,9 @@ theorem tau_intensity_le_hierarchical (J : Sym2 (ℕ →₀ (Fin d → ZMod L)) 
     intro u w _
     calc ∑' z, offDiagonal a u z * offDiagonal a z w
         ≤ ∑' z, a u w * (offDiagonal a z w + offDiagonal a u z) :=
-          ENNReal.tsum_le_tsum fun z => hterm u w z
+          tsum_le_tsum fun z => hterm u w z
       _ = a u w * ((β : ℝ≥0∞) * M + (β : ℝ≥0∞) * M) := by
-          rw [ENNReal.tsum_mul_left, ENNReal.tsum_add, hcol_eq, hrow_eq]
+          rw [ENNReal.tsum_mul_left, tsum_add, hcol_eq, hrow_eq]
       _ = (2 * (β : ℝ≥0∞) * M) * a u w := by ring
   have hqa : ∀ v w, v ≠ w →
       (unitInterval.toNNReal (intensityProfile J β s(v, w)) : ℝ≥0∞) ≤ a v w := by

@@ -366,7 +366,7 @@ theorem binaryTree_law_cluster_eq (p : unitInterval) (q : Sym2 (List (Fin 2)) �
       law q₀ {ω : Config (List (Fin 2)) | ω ∩ ((I ∪ D : Finset _) : Set _) = (I : Set _)} := by
     refine measure_congr ?_
     filter_upwards [hsupp] with ω hω
-    refine propext ?_
+    refine ?_
     show cluster ω [] = (C : Set (List (Fin 2))) ↔ ω ∩ ((I ∪ D : Finset _) : Set _) = (I : Set _)
     rw [cluster_nil_eq_iff_of_subset hω h0 hC]
     have hI' : (∀ w ∈ C, w ≠ [] → s(w.tail, w) ∈ ω) ↔ ∀ e ∈ I, e ∈ ω := by

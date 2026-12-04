@@ -118,7 +118,7 @@ theorem exists_forall_exists_add_mem {T : Set ℝ} (hT : MeasurableSet T) (hTpos
     exact ⟨ht.1, fun n hn => ht.2 n (le_trans hNM hn)⟩
   have hBunion : (⋃ N, B N) = K := by
     apply Subset.antisymm
-    · exact iUnion_subset fun N => inter_subset_left
+    · exact iUnion_subset fun N _ ht => ht.1
     · intro t ht
       have htT : t ∈ T := hKT ht
       obtain ⟨N, hN⟩ := hcon t htT

@@ -159,7 +159,7 @@ example : rootCriticalIntensity (fun _ : Sym2 ℕ => (1 : ℝ≥0)) 0 < ((1 : �
     simp only [Sym2.eq_iff] at h
     omega
   have hind : iIndepSet E (law (intensityProfile J (1 / 2))) :=
-    (prodBernoulli_iIndepSet_mem _).precomp hg
+    (prodBernoulli_iIndepSet_mem _).precomp (g := fun n : ℕ => s(0, n + 1)) hg
   have hc : law (intensityProfile J (1 / 2)) (E 0) ≠ 0 := by
     simp only [E, law, prodBernoulli_setOf_mem, ne_eq, ENNReal.coe_eq_zero]
     intro h0

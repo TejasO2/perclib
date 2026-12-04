@@ -75,7 +75,7 @@ theorem tau_nil_eq (p : unitInterval) (q : Sym2 (List (Fin k)) → unitInterval)
   have hev : law q₀ (conn [] w) = law q₀ {ω : Config (List (Fin k)) | (F : Set _) ⊆ ω} := by
     refine measure_congr ?_
     filter_upwards [hsupp] with ω hω
-    refine propext ?_
+    refine ?_
     change (openGraph ω).Reachable [] w ↔ (F : Set _) ⊆ ω
     rw [reachable_nil_iff_of_subset hω]
     constructor
@@ -118,7 +118,7 @@ theorem tau_nil_eq (p : unitInterval) (q : Sym2 (List (Fin k)) → unitInterval)
 theorem tsum_pow_length (r : ℝ≥0∞) :
     ∑' w : List (Fin k), r ^ w.length = ∑' n : ℕ, ((k : ℝ≥0∞) * r) ^ n := by
   rw [← (Equiv.sigmaFiberEquiv (List.length : List (Fin k) → ℕ)).tsum_eq,
-    ENNReal.tsum_sigma']
+    tsum_sigma']
   refine tsum_congr fun n => ?_
   have h1 : ∀ b : {w : List (Fin k) // w.length = n},
       r ^ ((Equiv.sigmaFiberEquiv (List.length : List (Fin k) → ℕ)) ⟨n, b⟩).length =
@@ -209,7 +209,7 @@ theorem binaryTree_theta_of_lt (p : unitInterval) (q : Sym2 (List (Fin 2)) → u
   have hinf : law q₀ {ω | (cluster ω []).Infinite} = law q₀ (⋂ n, B n) := by
     refine measure_congr ?_
     filter_upwards [hsupp] with ω hω
-    refine propext ?_
+    refine ?_
     rw [mem_iInter]
     exact cluster_nil_infinite_iff hω
   have hanti : Antitone B := by

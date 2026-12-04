@@ -103,21 +103,21 @@ theorem lintegral_encard_ball_le_of_rowSum [Countable V] (q : Sym2 V → unitInt
       = ∑' y, law q {ω | (openGraph ω).edist o y ≤ r} := lintegral_encard_ball _ o r
     _ ≤ ∑' y, ∑' p : {p : (⊤ : SimpleGraph V).Path o y // p.1.length ≤ r},
           ∏ e ∈ p.1.1.edges.toFinset, (unitInterval.toNNReal (q e) : ℝ≥0∞) :=
-        ENNReal.tsum_le_tsum fun y => law_edist_le_le_tsum_paths q o y r
+        tsum_le_tsum fun y => law_edist_le_le_tsum_paths q o y r
     _ = ∑' p : Σ y, {p : (⊤ : SimpleGraph V).Path o y // p.1.length ≤ r},
           f p.2.1.1.support.tail := by
-        rw [ENNReal.tsum_sigma']
+        rw [tsum_sigma']
         refine tsum_congr fun y => tsum_congr fun p => ?_
         have hl : p.1.1.support.tail.length ≤ r := by
           rw [List.length_tail, SimpleGraph.Walk.length_support]; simpa using p.2
         simp only [f, hl, ite_true]
         exact path_prod_eq_weight q p.1
-    _ ≤ ∑' l : List V, f l := ENNReal.tsum_comp_le_tsum_of_injective hinj f
+    _ ≤ ∑' l : List V, f l := tsum_comp_le_tsum_of_injective hinj f
     _ = ∑' t : Σ n, Fin n → V, (if t.1 ≤ r then walkWeight a o t.2 else 0) :=
         List.equivSigmaTuple.tsum_eq
           (fun t : Σ n, Fin n → V => if t.1 ≤ r then walkWeight a o t.2 else 0)
     _ = ∑' n : ℕ, if n ≤ r then walkSum a n o else 0 := by
-        rw [ENNReal.tsum_sigma']
+        rw [tsum_sigma']
         refine tsum_congr fun n => ?_
         split_ifs with hn
         · rw [walkSum_eq_tsum_walkWeight]

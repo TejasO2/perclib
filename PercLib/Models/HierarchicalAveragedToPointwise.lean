@@ -235,7 +235,7 @@ theorem localConn_ball_and_tau_bounds_of_averaged (hL : 2 ≤ L) (hd : 1 ≤ d) 
           (if z.support.sup Nat.succ ≤ m + 1 then tau q 0 z else 0) := by
       simp only [tsum_subtype_eq_tsum_ite
         (fun z : ℕ →₀ (Fin d → ZMod L) => z.support.sup Nat.succ = m + 1)]
-      refine ENNReal.tsum_le_tsum fun z => ?_
+      refine tsum_le_tsum fun z => ?_
       split_ifs with h1 h2 <;> first | exact le_rfl | exact zero_le | omega
     have hS := (ENNReal.inv_mul_le_iff hN0 hNt).1 (hup (m + 1) (by omega))
     calc c⁻¹ * ∑' z : {z : ℕ →₀ (Fin d → ZMod L) // z.support.sup Nat.succ = m + 1},

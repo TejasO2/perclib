@@ -101,7 +101,7 @@ theorem exists_supp_infinite_sup_fromEdgeSet_singleton_iff (G : SimpleGraph V) (
         · exact ⟨u, h⟩
       · exact ⟨v, h⟩
   · rintro ⟨a, ha⟩
-    exact ⟨a, ha.mono fun w hw => hw.mono le_sup_left⟩
+    exact ⟨a, ha.mono fun w hw => by exact hw.mono le_sup_left⟩
 
 /-- **Adding finitely many edges** does not change whether an infinite component exists. -/
 theorem exists_supp_infinite_sup_fromEdgeSet_iff (G : SimpleGraph V) {s : Set (Sym2 V)}

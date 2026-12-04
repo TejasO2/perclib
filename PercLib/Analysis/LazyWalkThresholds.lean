@@ -358,7 +358,7 @@ theorem convPow_eq_sum_prod {Γ : Type*} [AddCommGroup Γ] [DecidableEq Γ] {α 
   | succ n ih =>
     rw [hs]
     simp_rw [ih, hp, Finset.sum_mul]
-    rw [Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
+    rw [Summable.tsum_finsetSum fun _ _ => CompleteLattice.summable]
     conv_rhs => rw [← (Fin.snocEquiv fun _ => α).sum_comp, Fintype.sum_prod_type,
       Finset.sum_comm]
     refine Finset.sum_congr rfl fun s _ => ?_
@@ -401,7 +401,7 @@ theorem tsum_sq_tsum_convPow_eq_lintegral
   calc ∑' u, (∑' n, P n u) ^ 2 = ∑' u, ∑' n, ∑' m, P n u * P m u := by
         simp_rw [sq, tsum_mul_tsum']
     _ = ∑' n, ∑' m, ∑' u, P n u * P m u := by
-        rw [ENNReal.tsum_comm]; congr 1; funext n; rw [ENNReal.tsum_comm]
+        rw [tsum_comm]; congr 1; funext n; rw [tsum_comm]
     _ = ∑' n, ∑' m, ∫⁻ x, f x ^ n * f x ^ m ∂μ := by simp_rw [hpair, hret, pow_add]
     _ = ∫⁻ x, ∑' n, ∑' m, f x ^ n * f x ^ m ∂μ := by
         have hm : ∀ n m, Measurable fun x => f x ^ n * f x ^ m := fun n m =>
@@ -424,20 +424,20 @@ theorem tsum_triangle_tsum_convPow_eq_lintegral
   have htwo : ∀ v, ∑' u, (∑' n, P n u) * (∑' n, P n (v - u)) =
       ∑' n, ∑' m, P (n + m) v := fun v => by
     simp_rw [tsum_mul_tsum']
-    rw [ENNReal.tsum_comm]; congr 1; funext n; rw [ENNReal.tsum_comm]; congr 1; funext m
+    rw [tsum_comm]; congr 1; funext n; rw [tsum_comm]; congr 1; funext m
     rw [hadd]; simp_rw [sub_eq_neg_add]
   have hm : ∀ n m l, Measurable fun x => f x ^ n * f x ^ m * f x ^ l := fun n m l =>
     ((hf.pow_const n).mul (hf.pow_const m)).mul (hf.pow_const l)
   calc ∑' u, ∑' v, (∑' n, P n u) * (∑' n, P n (v - u)) * (∑' n, P n v)
       = ∑' v, (∑' n, ∑' m, P (n + m) v) * ∑' l, P l v := by
-        rw [ENNReal.tsum_comm]; congr 1; funext v; rw [ENNReal.tsum_mul_right, htwo]
+        rw [tsum_comm]; congr 1; funext v; rw [ENNReal.tsum_mul_right, htwo]
     _ = ∑' v, ∑' n, ∑' m, ∑' l, P (n + m) v * P l v := by
         congr 1; funext v; rw [← ENNReal.tsum_mul_right]; congr 1; funext n
         rw [← ENNReal.tsum_mul_right]; congr 1; funext m; rw [← ENNReal.tsum_mul_left]
     _ = ∑' n, ∑' m, ∑' l, ∑' v, P (n + m) v * P l v := by
-        rw [ENNReal.tsum_comm]; congr 1; funext n
-        rw [ENNReal.tsum_comm]; congr 1; funext m
-        rw [ENNReal.tsum_comm]
+        rw [tsum_comm]; congr 1; funext n
+        rw [tsum_comm]; congr 1; funext m
+        rw [tsum_comm]
     _ = ∑' n, ∑' m, ∑' l, ∫⁻ x, f x ^ n * f x ^ m * f x ^ l ∂μ := by
         simp_rw [hpair, hret, pow_add]
     _ = ∫⁻ x, ∑' n, ∑' m, ∑' l, f x ^ n * f x ^ m * f x ^ l ∂μ := by

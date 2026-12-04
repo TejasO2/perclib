@@ -309,7 +309,7 @@ theorem tsum_topWeightLeft_body_ne_top (μ : Measure (Config (Fin d → ℤ))) (
     rw [heq]
     exact ENNReal.mul_ne_top (by simp) (ENNReal.mul_ne_top (by simp)
       (ENNReal.mul_ne_top (by simp) (ENNReal.mul_ne_top hB hmom)))
-  rw [Summable.tsum_finsetSum (fun l _ => ENNReal.summable)]
+  rw [Summable.tsum_finsetSum (fun l _ => CompleteLattice.summable)]
   exact finset_sum_ne_top _ _ hterm
 
 open Classical in
@@ -346,7 +346,7 @@ theorem tsum_topWeightRight_body_ne_top (μ : Measure (Config (Fin d → ℤ))) 
     rw [heq]
     exact ENNReal.mul_ne_top (by simp) (ENNReal.mul_ne_top
       (ENNReal.mul_ne_top (by simp) hD) hmom)
-  rw [Summable.tsum_finsetSum (fun _ _ => ENNReal.summable)]
+  rw [Summable.tsum_finsetSum (fun _ _ => CompleteLattice.summable)]
   exact finset_sum_ne_top _ _ hterm
 
 open Classical in
@@ -459,7 +459,7 @@ theorem exists_window_uniform_hwin {N : Analysis.ModelNorm (Fin d → ℝ)} {K :
   have hR : ∑' x : Fin d → ℤ, TR x ≠ ⊤ := by
     rw [hTR]; exact tsum_topWeightRight_ne_top _ o S p hmomv
   have hsum : ∑' x : Fin d → ℤ, (TL x + TR x) ≠ ⊤ := by
-    rw [ENNReal.tsum_add]; exact ENNReal.add_ne_top.2 ⟨hL, hR⟩
+    rw [tsum_add]; exact ENNReal.add_ne_top.2 ⟨hL, hR⟩
   obtain ⟨W, hW⟩ := exists_finset_tsum_compl_le_of_tsum_ne_top
     (fun x : Fin d → ℤ => TL x + TR x) hsum hδ
   refine ⟨W, fun r hrv => ?_⟩
@@ -467,7 +467,7 @@ theorem exists_window_uniform_hwin {N : Analysis.ModelNorm (Fin d → ℝ)} {K :
     o p hp hrv hmomv W) ?_
   rw [← hTL, ← hTR]
   refine le_trans (le_of_eq ?_) hW
-  rw [← ENNReal.tsum_add, ← tsum_ite_mem_eq_tsum_compl W (fun x : Fin d → ℤ => TL x + TR x)]
+  rw [← tsum_add, ← tsum_ite_mem_eq_tsum_compl W (fun x : Fin d → ℤ => TL x + TR x)]
   exact tsum_congr fun x => (mul_add _ _ _).symm
 
 end PercLib.Percolation.Bond

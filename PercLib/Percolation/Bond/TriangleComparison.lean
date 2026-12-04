@@ -46,11 +46,11 @@ theorem connProb_sq_entry_le_triangle (μ : Measure (Config V)) [IsProbabilityMe
     (x y : V) :
     ∑' u, connProb μ x u * connProb μ u y ≤
       ∑' u, ∑' w, connProb μ x u * connProb μ u w * connProb μ w y := by
-  refine ENNReal.tsum_le_tsum fun u => ?_
+  refine tsum_le_tsum fun u => ?_
   calc connProb μ x u * connProb μ u y = connProb μ x u * connProb μ u y * connProb μ y y := by
         rw [connProb_self, mul_one]
     _ ≤ ∑' w, connProb μ x u * connProb μ u w * connProb μ w y :=
-        ENNReal.le_tsum (f := fun w => connProb μ x u * connProb μ u w * connProb μ w y) y
+        le_tsum (f := fun w => connProb μ x u * connProb μ u w * connProb μ w y) y
 
 /-- **`T³(x,y) ≤ D`**, from `T³(x,y) ≤ (Δₓ Δ_y)^{1/2}`. -/
 theorem triangle_le_iSup_triangle [Countable V] (μ : Measure (Config V)) [IsFiniteMeasure μ]

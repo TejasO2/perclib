@@ -270,8 +270,8 @@ theorem tsum_omittedKernel_le (hd : 1 ≤ d) {α c κ : ℝ} (hα : 0 < α) (hc 
             _ = _ := by rw [this]; ring
   calc ∑' z : Fin d → ℤ, (if z = 0 then 0 else
         (((radialKernel N.toSeminorm K - cutoffKernel N.toSeminorm K r) s(x, z + x) : ℝ≥0) : ℝ≥0∞))
-      ≤ ∑' z, (A z + B z) := ENNReal.tsum_le_tsum hpt
-    _ = ∑' z, A z + ∑' z, B z := ENNReal.tsum_add
+      ≤ ∑' z, (A z + B z) := tsum_le_tsum hpt
+    _ = ∑' z, A z + ∑' z, B z := tsum_add
     _ ≤ ENNReal.ofReal (c * (1 + 2 / κ) ^ d * r ^ (-α)) +
           ENNReal.ofReal (c * (κ ^ (-(d : ℝ)) * C0) * r ^ (-α)) := add_le_add hAsum hBsum
     _ = ENNReal.ofReal (c * ((1 + 2 / κ) ^ d + κ ^ (-(d : ℝ)) * C0) * r ^ (-α)) := by
@@ -298,7 +298,7 @@ theorem tsum_omittedLayer_le (hd : 1 ≤ d) {α c κ : ℝ} (hα : 0 < α) (hc :
   refine le_trans ?_ (mul_le_mul' le_rfl (tsum_omittedKernel_le hd hα hc hκ hN hr x))
   simp only [rowSum_def]
   rw [← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun y => ?_
+  refine tsum_le_tsum fun y => ?_
   split_ifs
   · simp
   · rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul β.coe_nonneg]

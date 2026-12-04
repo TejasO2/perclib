@@ -153,7 +153,7 @@ theorem lintegral_maxClusterIntersection_pow_le [Countable V]
         have := Nat.mod_lt z hMpos
         rw [hj, show z / M - 1 + 2 = z / M + 1 by omega, add_mul, one_mul]
         nlinarith [Nat.mul_comm M (z / M)]
-      refine le_trans ?_ (ENNReal.le_tsum j)
+      refine le_trans ?_ (le_tsum _ j)
       rw [Set.indicator_of_mem (show ω ∈ {ω : Config V |
         (j + 1) * M ≤ maxClusterIntersection Λ ω} from hlow)]
       gcongr
@@ -180,7 +180,7 @@ theorem lintegral_maxClusterIntersection_pow_le [Countable V]
         simp_rw [lintegral_indicator_const (hS _)]
     _ ≤ (M : ℝ≥0∞) ^ k + ∑' j : ℕ, (M : ℝ≥0∞) ^ k * ((k ! * 18 ^ k : ℝ≥0∞) *
           ENNReal.ofReal (Real.exp (-1 / 18)) ^ j) := by
-        refine add_le_add_right (ENNReal.tsum_le_tsum fun j => ?_) _
+        refine add_le_add_right (tsum_le_tsum fun j => ?_) _
         calc (((j + 2) * M : ℕ) : ℝ≥0∞) ^ k *
               law q {ω : Config V | (j + 1) * M ≤ maxClusterIntersection Λ ω}
             ≤ (((j + 2) * M : ℕ) : ℝ≥0∞) ^ k *

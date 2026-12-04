@@ -217,7 +217,7 @@ private theorem sum_triangle_eq_ofReal (μ : Measure (Config V)) [IsFiniteMeasur
 private theorem sum_triangle_le_tsum (μ : Measure (Config V)) (F : Finset V) (x y : V) :
     ∑ u ∈ F, ∑ v ∈ F, connProb μ x u * connProb μ u v * connProb μ v y ≤
       ∑' u, ∑' v, connProb μ x u * connProb μ u v * connProb μ v y :=
-  (Finset.sum_le_sum fun _ _ => ENNReal.sum_le_tsum F).trans (ENNReal.sum_le_tsum F)
+  (Finset.sum_le_sum fun _ _ => sum_le_tsum F).trans (sum_le_tsum F)
 
 /-- Finite truncations of `T³(x,y)` obey Cauchy–Schwarz against `Δₓ Δ_y`. -/
 private theorem sum_triangle_sq_le [Countable V] (μ : Measure (Config V)) [IsFiniteMeasure μ]
@@ -261,8 +261,8 @@ theorem triangle_le_rpow [Countable V] (μ : Measure (Config V)) [IsFiniteMeasur
       have := ENNReal.pow_rpow_inv_natCast (n := 2) (by norm_num) z
       simpa [one_div] using this
     rwa [he] at h
-  rw [← ENNReal.tsum_prod]
-  refine ENNReal.summable.tsum_le_of_sum_le fun s => hroot _ ?_
+  rw [← tsum_prod]
+  refine CompleteLattice.summable.tsum_le_of_sum_le fun s => hroot _ ?_
   set F : Finset V := s.image Prod.fst ∪ s.image Prod.snd
   have hsub : s ⊆ F ×ˢ F := fun p hp => Finset.mem_product.mpr
     ⟨Finset.mem_union_left _ (Finset.mem_image_of_mem _ hp),
@@ -300,11 +300,11 @@ theorem triangle_le_sqrt [Countable V] (μ : Measure (Config V)) [IsFiniteMeasur
 /-- Diagonal bound: `∑' u, T(x,u)² ≤ Δₓ`. -/
 theorem tsum_connProb_sq_le_triangle (μ : Measure (Config V)) [IsProbabilityMeasure μ] (x : V) :
     ∑' u, connProb μ x u ^ 2 ≤ ∑' u, ∑' v, connProb μ x u * connProb μ u v * connProb μ v x := by
-  refine ENNReal.tsum_le_tsum fun u => ?_
+  refine tsum_le_tsum fun u => ?_
   calc connProb μ x u ^ 2 = connProb μ x u * connProb μ u u * connProb μ u x := by
         rw [connProb_self, mul_one, connProb_comm μ u x, sq]
     _ ≤ ∑' v, connProb μ x u * connProb μ u v * connProb μ v x :=
-        ENNReal.le_tsum (f := fun v => connProb μ x u * connProb μ u v * connProb μ v x) u
+        le_tsum (f := fun v => connProb μ x u * connProb μ u v * connProb μ v x) u
 
 /-! ### The weighted triangle (C2YT) -/
 
@@ -312,7 +312,7 @@ theorem tsum_connProb_sq_le_triangle (μ : Measure (Config V)) [IsProbabilityMea
 theorem triangle_eq_tsum_connProb_mul (μ : Measure (Config V)) (o : V) :
     ∑' u, ∑' v, connProb μ o u * connProb μ u v * connProb μ v o =
       ∑' v, connProb μ o v * ∑' u, connProb μ o u * connProb μ u v := by
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   refine tsum_congr fun v => ?_
   rw [← ENNReal.tsum_mul_left]
   refine tsum_congr fun u => ?_
@@ -342,7 +342,7 @@ theorem triangle_weighted_le [Countable V] (μ : Measure (Config V)) [IsFiniteMe
       _ = D := hDD
   constructor
   · calc _ ≤ ∑' v, connProb μ o v * (∑' u, connProb μ o u * connProb μ u v) * D :=
-          ENNReal.tsum_le_tsum fun v => mul_le_mul' le_rfl (hT3 v)
+          tsum_le_tsum fun v => mul_le_mul' le_rfl (hT3 v)
       _ = D * Δ o := by
           rw [ENNReal.tsum_mul_right, mul_comm]
           congr 1

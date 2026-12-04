@@ -50,20 +50,20 @@ variable {Γ : Type*} [Group Γ]
 theorem tsum_mul_le_Lp_mul_Lq {ι : Type*} (f g : ι → ℝ≥0∞) {p q : ℝ}
     (hpq : p.HolderConjugate q) :
     ∑' i, f i * g i ≤ (∑' i, f i ^ p) ^ (1 / p) * (∑' i, g i ^ q) ^ (1 / q) := by
-  refine ENNReal.summable.tsum_le_of_sum_le fun s => ?_
+  refine CompleteLattice.summable.tsum_le_of_sum_le fun s => ?_
   refine (ENNReal.inner_le_Lp_mul_Lq s f g hpq).trans (mul_le_mul' ?_ ?_)
-  · exact ENNReal.rpow_le_rpow (ENNReal.sum_le_tsum s) (by have := hpq.pos; positivity)
-  · exact ENNReal.rpow_le_rpow (ENNReal.sum_le_tsum s) (by have := hpq.symm.pos; positivity)
+  · exact ENNReal.rpow_le_rpow (sum_le_tsum s) (by have := hpq.pos; positivity)
+  · exact ENNReal.rpow_le_rpow (sum_le_tsum s) (by have := hpq.symm.pos; positivity)
 
 /-- **Weighted Hölder** for `ℝ≥0∞` series: `∑ w f ≤ (∑ w)^{1-1/p} (∑ w f^p)^{1/p}`. -/
 theorem tsum_mul_le_weight_mul_Lp {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (w f : ι → ℝ≥0∞) :
     ∑' i, w i * f i ≤ (∑' i, w i) ^ (1 - p⁻¹) * (∑' i, w i * f i ^ p) ^ p⁻¹ := by
   have h1 : 0 ≤ 1 - p⁻¹ := sub_nonneg.2 (inv_le_one_of_one_le₀ hp)
   have h2 : 0 ≤ p⁻¹ := inv_nonneg.2 (by linarith)
-  refine ENNReal.summable.tsum_le_of_sum_le fun s => ?_
+  refine CompleteLattice.summable.tsum_le_of_sum_le fun s => ?_
   refine (ENNReal.inner_le_weight_mul_Lp_of_nonneg s hp w f).trans (mul_le_mul' ?_ ?_)
-  · exact ENNReal.rpow_le_rpow (ENNReal.sum_le_tsum s) h1
-  · exact ENNReal.rpow_le_rpow (ENNReal.sum_le_tsum s) h2
+  · exact ENNReal.rpow_le_rpow (sum_le_tsum s) h1
+  · exact ENNReal.rpow_le_rpow (sum_le_tsum s) h2
 
 /-- Left translation does not change a series. -/
 theorem tsum_comp_mul_left (g : Γ → ℝ≥0∞) (y : Γ) : ∑' x, g (y⁻¹ * x) = ∑' x, g x :=
@@ -80,7 +80,7 @@ theorem conv_assoc (f g h : Γ → ℝ≥0∞) (x : Γ) :
     ∑' z, (∑' y, f y * g (y⁻¹ * z)) * h (z⁻¹ * x) =
       ∑' y, f y * ∑' w, g w * h (w⁻¹ * (y⁻¹ * x)) := by
   simp_rw [← ENNReal.tsum_mul_right, ← ENNReal.tsum_mul_left]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   refine tsum_congr fun y => ?_
   rw [← (Equiv.mulLeft y).tsum_eq]
   refine tsum_congr fun w => ?_
@@ -96,7 +96,7 @@ theorem conv_eq_tsum_mul_inv (f g : Γ → ℝ≥0∞) (x : Γ) :
 /-- **Total mass.** `∑ (f ⋆ g) = (∑ f)(∑ g)`. -/
 theorem tsum_conv (f g : Γ → ℝ≥0∞) :
     ∑' x, ∑' y, f y * g (y⁻¹ * x) = (∑' y, f y) * ∑' x, g x := by
-  rw [ENNReal.tsum_comm, ← ENNReal.tsum_mul_right]
+  rw [tsum_comm, ← ENNReal.tsum_mul_right]
   refine tsum_congr fun y => ?_
   rw [ENNReal.tsum_mul_left, tsum_comp_mul_left]
 
@@ -123,7 +123,7 @@ theorem young_conv (f g : Γ → ℝ≥0∞) {p : ℝ} (hp : 1 ≤ p) :
           field_simp
   have hsum : ∑' x, (∑' y, f y * g (y⁻¹ * x)) ^ p ≤ F ^ p * ∑' x, g x ^ p := by
     calc ∑' x, (∑' y, f y * g (y⁻¹ * x)) ^ p
-        ≤ ∑' x, F ^ (p - 1) * ∑' y, f y * g (y⁻¹ * x) ^ p := ENNReal.tsum_le_tsum hpt
+        ≤ ∑' x, F ^ (p - 1) * ∑' y, f y * g (y⁻¹ * x) ^ p := tsum_le_tsum hpt
       _ = F ^ (p - 1) * (F * ∑' x, g x ^ p) := by
           rw [ENNReal.tsum_mul_left, tsum_conv f (fun x => g x ^ p)]
       _ = F ^ p * ∑' x, g x ^ p := by

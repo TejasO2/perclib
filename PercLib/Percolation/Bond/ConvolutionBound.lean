@@ -63,13 +63,13 @@ theorem tsum_sum_range_pow_mul_pow (K m : ℝ≥0∞) :
   have hC : ∀ k : ℕ, (∑' n : ℕ, if k ≤ n then K ^ k * m ^ (n - k) else 0) =
       K ^ k * ∑' j : ℕ, m ^ j := by
     intro k
-    rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := k)]
+    rw [← CompleteLattice.summable.sum_add_tsum_nat_add' (k := k)]
     rw [sum_eq_zero fun i hi => ite_eq_right (by rw [Finset.mem_range] at hi; omega), zero_add,
       ← ENNReal.tsum_mul_left]
     refine tsum_congr fun j => ?_
     rw [ite_eq_left (by omega), Nat.add_sub_cancel]
   simp_rw [hA]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   simp_rw [hC]
   rw [ENNReal.tsum_mul_right, ENNReal.tsum_geometric, ENNReal.tsum_geometric]
 
@@ -94,13 +94,13 @@ theorem le_sum_range_mul_of_convolution (a : V → V → ℝ≥0∞) (m K : ℝ�
     simp
   | succ n ih =>
     intro x y hxy
-    rw [hFs, ENNReal.tsum_eq_add_tsum_ite y, sum_range_pow_mul_pow_succ, add_mul]
+    rw [hFs, tsum_eq_add_tsum_ite y, sum_range_pow_mul_pow_succ, add_mul]
     refine add_le_add ?_ ?_
     · calc a x y * F (n + 1) y y ≤ a x y * m ^ (n + 1) := by gcongr; exact hdiag (n + 1) y
         _ = m ^ (n + 1) * a x y := mul_comm _ _
     · calc ∑' z, (if z = y then 0 else a x z * F (n + 1) z y)
           ≤ ∑' z, a x z * ((∑ k ∈ range (n + 1), K ^ k * m ^ (n - k)) * a z y) := by
-            refine ENNReal.tsum_le_tsum fun z => ?_
+            refine tsum_le_tsum fun z => ?_
             split_ifs with hz
             · exact bot_le
             · gcongr; exact ih z y hz
@@ -125,7 +125,7 @@ theorem tsum_walkWeight_end_succ (a : V → V → ℝ≥0∞) (n : ℕ) (x y : V
   rw [← (Fin.consEquiv (fun _ : Fin (n + 1) => V)).tsum_eq]
   change (∑' p : V × (Fin n → V), if (List.ofFn (Fin.cons p.1 p.2 : Fin (n + 1) → V)).getLastD x =
       y then walkWeight a x (Fin.cons p.1 p.2) else 0) = _
-  rw [ENNReal.tsum_prod']
+  rw [tsum_prod']
   congr 1
   funext z
   rw [← ENNReal.tsum_mul_left]
@@ -148,7 +148,7 @@ theorem tsum_walkWeight_end_le_walkSum (a : V → V → ℝ≥0∞) (n : ℕ) (x
       if (List.ofFn p).getLastD x = y then walkWeight a x p else 0) ≤
       walkSum a n x := by
   rw [walkSum_eq_tsum_walkWeight]
-  refine ENNReal.tsum_le_tsum fun p => ?_
+  refine tsum_le_tsum fun p => ?_
   split_ifs
   · exact le_rfl
   · exact bot_le
@@ -186,13 +186,13 @@ theorem tsum_path_weight_le (b : V → V → ℝ≥0∞) (x y : V) :
         congr 1
         funext p
         simp only [hg, hend p, ite_true]
-    _ ≤ ∑' l : List V, g l := ENNReal.tsum_comp_le_tsum_of_injective hinj g
+    _ ≤ ∑' l : List V, g l := tsum_comp_le_tsum_of_injective hinj g
     _ = ∑' t : Σ n, Fin n → V, if (List.ofFn t.2).getLastD x = y
           then walkWeight b x t.2 else 0 :=
         (List.equivSigmaTuple.tsum_eq (fun t : Σ n, Fin n → V =>
           if (List.ofFn t.2).getLastD x = y
             then walkWeight b x t.2 else 0))
-    _ = _ := ENNReal.tsum_sigma' _
+    _ = _ := tsum_sigma' _
 
 /-! ### The two-point bound -/
 
@@ -232,16 +232,16 @@ theorem tau_le_of_convolution [Countable V] (q : Sym2 V → unitInterval) (a : V
         simp_rw [path_prod_eq_weight]
         rfl
     _ ≤ ∑' p : (⊤ : SimpleGraph V).Path x y, walkWeight b x p.1.support.tail.get :=
-        ENNReal.tsum_le_tsum fun p => Finset.prod_le_prod fun i _ => hle _ _
+        tsum_le_tsum fun p => Finset.prod_le_prod fun i _ => hle _ _
     _ ≤ ∑' n, F n x y := tsum_path_weight_le b x y
     _ = ∑' n, F (n + 1) x y := by
-        rw [tsum_eq_zero_add' ENNReal.summable]
+        rw [tsum_eq_zero_add' CompleteLattice.summable]
         have h0 : F 0 x y = 0 := by
           simp only [hF]
           rw [tsum_walkWeight_end_zero, ite_eq_right hxy]
         rw [h0, zero_add]
     _ ≤ ∑' n, (∑ k ∈ range (n + 1), K ^ k * m ^ (n - k)) * a x y := by
-        refine ENNReal.tsum_le_tsum fun n => ?_
+        refine tsum_le_tsum fun n => ?_
         rw [← hbxy x y hxy]
         exact hbound n x y hxy
     _ = a x y * ((1 - K)⁻¹ * (1 - m)⁻¹) := by

@@ -165,7 +165,7 @@ example (G : SimpleGraph V) (x y : V) :
     siteBernoulli (fun _ : V => 0) (siteConn G x y) = 0 := by
   apply le_antisymm _ bot_le
   calc
-    _ ≤ siteBernoulli (fun _ : V => 0) {ω | x ∈ ω} := measure_mono (fun _ h => h.1)
+    _ ≤ siteBernoulli (fun _ : V => 0) {ω | x ∈ ω} := measure_mono (fun _ h => by exact h.1)
     _ = 0 := by simp [siteBernoulli, prodBernoulli_setOf_mem]
 
 /-- For adjacent vertices, opening both endpoints is necessary and sufficient. -/

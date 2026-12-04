@@ -59,7 +59,7 @@ theorem tsum_convPow_add (U : A → ℝ≥0∞) (n : ℕ) :
   | succ n ih =>
     change ∑' x, ∑' y, (Nat.rec (fun z => if z = 0 then 1 else 0)
         (fun _ ν z => ∑' y, ν y * U (z - y)) n : A → ℝ≥0∞) y * U (x - y) = _
-    rw [ENNReal.tsum_comm, pow_succ, ← ih, ← ENNReal.tsum_mul_right]
+    rw [tsum_comm, pow_succ, ← ih, ← ENNReal.tsum_mul_right]
     refine tsum_congr fun y => ?_
     rw [ENNReal.tsum_mul_left]
     congr 1
@@ -70,7 +70,7 @@ theorem tsum_tsum_mul_convPow_add {ι : Type*} (T : ι → ℝ≥0∞) (n : ι �
     ∑' x, ∑' i, T i * (Nat.rec (fun z => if z = 0 then 1 else 0)
         (fun _ ν z => ∑' y, ν y * U (z - y)) (n i) : A → ℝ≥0∞) x =
       ∑' i, T i * (∑' x, U x) ^ n i := by
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   refine tsum_congr fun i => ?_
   rw [ENNReal.tsum_mul_left, tsum_convPow_add]
 

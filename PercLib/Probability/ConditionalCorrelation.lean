@@ -210,7 +210,7 @@ theorem condExp_comap_snd_fairBits (F : Bool × Bool → ℝ) :
         integral_uniformOfFintype_bool_prod, integral_uniformOfFintype_bool_prod]
       by_cases h1 : true ∈ B <;> by_cases h0 : false ∈ B
       all_goals simp [h1, h0, G]
-      all_goals ring
+      ring
     · refine Measurable.aestronglyMeasurable ?_
       exact (measurable_of_countable (fun b : Bool ↦ (F (false, b) + F (true, b)) / 2)).comp
         (Measurable.of_comap_le le_rfl)

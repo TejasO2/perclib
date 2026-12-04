@@ -128,7 +128,7 @@ theorem tsum_mul_pow_sub_pow_eq_sum_choose (w B : ι → ℝ≥0∞) (A : ℝ≥
     intro y
     rw [mul_pow_sub_pow_eq_sum_choose_ennreal_of_finite hA p, Finset.mul_sum]
   simp_rw [hterm]
-  rw [Summable.tsum_finsetSum (s := range p) (fun ℓ _ => ENNReal.summable)]
+  rw [Summable.tsum_finsetSum (s := range p) (fun ℓ _ => CompleteLattice.summable)]
   refine Finset.sum_congr rfl fun ℓ _ => ?_
   rw [← ENNReal.tsum_mul_left]
   exact tsum_congr fun y => by ac_rfl

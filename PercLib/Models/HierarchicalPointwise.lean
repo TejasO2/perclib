@@ -113,14 +113,14 @@ theorem law_localConn_ball_succ_le_add_of_translationInvariant
     refine tsum_congr fun y => ?_
     simp only [hP, mem_singleton_iff, exists_eq_left, ofPred_mem_eq]
     rw [localConn_comm]
-  have hτsum : ∑ a ∈ S, τ a ≤ ∑' a, τ a := ENNReal.sum_le_tsum S
+  have hτsum : ∑ a ∈ S, τ a ≤ ∑' a, τ a := sum_le_tsum S
   calc _ ≤ τ x + law q {ω | ∃ b ∈ ({x} : Set _),
         (ω ∈ localConn A 0 b) ∧ ¬ ω ∈ localConn Bm 0 b} :=
         (measure_mono hcover).trans (measure_union_le _ _)
     _ ≤ τ x + ∑ a ∈ S, τ a * (β * K (m + 1)) * ∑' y, P y := by
         refine add_le_add le_rfl (h1.trans (Finset.sum_le_sum fun a ha => ?_))
         rw [← ENNReal.tsum_mul_left]
-        refine ENNReal.tsum_le_tsum fun y => ?_
+        refine tsum_le_tsum fun y => ?_
         split_ifs with hy
         · exact zero_le
         · exact mul_le_mul' (mul_le_mul' le_rfl (hq a y ha hy)) le_rfl

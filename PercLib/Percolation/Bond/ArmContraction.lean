@@ -145,7 +145,7 @@ theorem law_exists_conn_norm_ge_le_boundaryFlux_mul (q : Sym2 (Fin d → ℤ) �
   calc _ ≤ ∑' x, ∑' y, (if y ∈ (S : Set (Fin d → ℤ)) then 0 else
           law q (localConn (S : Set (Fin d → ℤ)) 0 x) *
             (unitInterval.toNNReal (q s(x, y)) : ℝ≥0∞)) * a :=
-        ENNReal.tsum_le_tsum fun x => ENNReal.tsum_le_tsum fun y => by convert hterm x y
+        tsum_le_tsum fun x => tsum_le_tsum fun y => by convert hterm x y
     _ = (∑' x, ∑' y, if y ∈ (S : Set (Fin d → ℤ)) then 0 else
           law q (localConn (S : Set (Fin d → ℤ)) 0 x) *
             (unitInterval.toNNReal (q s(x, y)) : ℝ≥0∞)) * a := by
@@ -296,7 +296,7 @@ theorem mem_and_one_le_of_boundaryFlux_pos {L : ℕ} {S : Finset (Fin d → ℤ)
     · refine absurd hφ (not_lt.2 (le_of_eq ?_))
       rw [boundaryFlux_eq, ENNReal.toReal_eq_zero_iff]
       left
-      refine Finset.sum_eq_zero fun u _ => ENNReal.tsum_eq_zero.2 fun v => ?_
+      refine Finset.sum_eq_zero fun u _ => tsum_eq_zero_iff.2 fun v => ?_
       have hv : v = 0 := Subsingleton.elim v 0
       simp [hv]
     · exact hd

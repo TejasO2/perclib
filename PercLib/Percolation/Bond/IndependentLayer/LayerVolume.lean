@@ -68,10 +68,10 @@ theorem encard_cluster_union_le (ω₁ ω₂ : Config V) (o : V) :
         exact encard_eq_tsum_indicator_one _
       · simp [h]
     simp_rw [this]
-    refine (tsum_congr fun u => ENNReal.tsum_comm).trans ?_
-    exact ENNReal.tsum_comm
-  rw [hswap, encard_eq_tsum_indicator_one, encard_eq_tsum_indicator_one C, ← ENNReal.tsum_add]
-  refine ENNReal.tsum_le_tsum fun y => ?_
+    refine (tsum_congr fun u => tsum_comm).trans ?_
+    exact tsum_comm
+  rw [hswap, encard_eq_tsum_indicator_one, encard_eq_tsum_indicator_one C, ← tsum_add]
+  refine tsum_le_tsum fun y => ?_
   by_cases hy : y ∈ cluster (ω₁ ∪ ω₂) o
   · rw [indicator_of_mem hy]
     rcases cluster_union_subset ω₁ ω₂ o hy with hyC | hyC
@@ -81,8 +81,8 @@ theorem encard_cluster_union_le (ω₁ ω₂ : Config V) (o : V) :
       obtain ⟨v, hv, hy'⟩ := mem_iUnion₂.1 hy'
       obtain ⟨huv, hy'⟩ := mem_iUnion.1 hy'
       refine le_trans ?_ le_add_self
-      refine le_trans ?_ (ENNReal.le_tsum u)
-      refine le_trans ?_ (ENNReal.le_tsum v)
+      refine le_trans ?_ (le_tsum _ u)
+      refine le_trans ?_ (le_tsum _ v)
       rw [ite_eq_left_of_eq_true _ _ (eq_true ⟨hu, hv, huv⟩), indicator_of_mem hy']
   · rw [indicator_of_notMem hy]
     exact zero_le
@@ -271,11 +271,11 @@ theorem lintegral_encard_union_mul_le [Countable V] (q₀ s : Sym2 V → I) (o :
       refine le_trans (mul_le_mul_of_nonneg_right (encard_cluster_union_le _ _ o) zero_le) ?_
       rw [add_mul]
       refine add_le_add le_rfl ?_
-      refine le_trans ?_ (ENNReal.le_tsum S0)
+      refine le_trans ?_ (le_tsum _ S0)
       rw [mul_comm, ← ENNReal.tsum_mul_left]
-      refine ENNReal.tsum_le_tsum fun u => ?_
+      refine tsum_le_tsum fun u => ?_
       rw [← ENNReal.tsum_mul_left]
-      refine ENNReal.tsum_le_tsum fun v => le_of_eq ?_
+      refine tsum_le_tsum fun v => le_of_eq ?_
       rw [hZeq S0 E hE u v, hc]
       simp only [Finset.mem_coe, hX_def]
     · have htop : ((cluster (Sum.inl ⁻¹' E : Config V) o).encard : ℝ≥0∞) = ⊤ := by
@@ -337,8 +337,8 @@ theorem lintegral_encard_union_mul_le [Countable V] (q₀ s : Sym2 V → I) (o :
         · rw [indicator_of_notMem (show y ∉ _ from hy),
             indicator_of_notMem (show E ∉ A1 S ∩ A3 u v ∩ B y from fun h => hy h.2)]
       · rw [indicator_of_notMem hE]
-        exact (ENNReal.tsum_eq_zero.2 fun y =>
-          indicator_of_notMem (fun h => hE h.1) _).symm
+        exact (tsum_eq_zero_iff.2 fun y =>
+          indicator_of_notMem (fun h => by exact hE h.1) _).symm
     simp_rw [hXsum]
     rw [lintegral_tsum fun y => (measurable_const.indicator
       (((hA1m S).inter (hA3m u v)).inter (hBm y))).aemeasurable]
@@ -354,7 +354,7 @@ theorem lintegral_encard_union_mul_le [Countable V] (q₀ s : Sym2 V → I) (o :
     have hchi : ∑' y, P2 (B y) ≤ χ := by
       refine le_trans ?_ (hχ v)
       rw [chi_eq_tsum_tau]
-      refine ENNReal.tsum_le_tsum fun y => ?_
+      refine tsum_le_tsum fun y => ?_
       rw [tau, ← prodBernoulli_map_union_preimage,
         Measure.map_apply measurable_union_preimage (measurableSet_conn v y)]
       exact measure_mono fun E hE => cluster_mono inter_subset_left v hE
@@ -388,11 +388,11 @@ theorem lintegral_encard_union_mul_le [Countable V] (q₀ s : Sym2 V → I) (o :
     _ ≤ ∫⁻ ω, ((cluster ω o).encard : ℝ≥0∞) * f (cluster ω o) ∂(law q₀) +
           ∑' S : Finset V, law q₀ {ω | cluster ω o = S} *
             (((S : Set V).encard : ℝ≥0∞) * f S) * (ε * χ) := by
-        refine add_le_add le_rfl (ENNReal.tsum_le_tsum fun S => ?_)
+        refine add_le_add le_rfl (tsum_le_tsum fun S => ?_)
         calc ∑' u, ∑' v, ∫⁻ E, Z S u v E ∂P2
             ≤ ∑' u, ∑' v, f S * (law q₀ {ω | cluster ω o = S} * χ *
                 (if u ∈ S ∧ v ∉ S then (unitInterval.toNNReal (s s(u, v)) : ℝ≥0∞) else 0)) :=
-              ENNReal.tsum_le_tsum fun u => ENNReal.tsum_le_tsum fun v => hZint S u v
+              tsum_le_tsum fun u => tsum_le_tsum fun v => hZint S u v
           _ = f S * (law q₀ {ω | cluster ω o = S} * χ) * ∑' u, ∑' v,
                 (if u ∈ S ∧ v ∉ S then (unitInterval.toNNReal (s s(u, v)) : ℝ≥0∞) else 0) := by
               rw [← ENNReal.tsum_mul_left]

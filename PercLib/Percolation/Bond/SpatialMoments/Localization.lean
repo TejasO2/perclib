@@ -57,7 +57,7 @@ theorem spatialMoment_add [Countable V] (q : Sym2 V → unitInterval) (o : V)
     (w w' : V → ℝ≥0∞) :
     spatialMoment q o (w + w') = spatialMoment q o w + spatialMoment q o w' := by
   simp only [spatialMoment_eq_tsum, Pi.add_apply, add_mul]
-  exact ENNReal.tsum_add
+  exact tsum_add
 
 /-- Homogeneity in the weight. -/
 theorem spatialMoment_const_mul [Countable V] (q : Sym2 V → unitInterval) (o : V) (c : ℝ≥0∞)
@@ -114,7 +114,7 @@ theorem lintegral_encard_diff_ball_eq (q : Sym2 V → unitInterval) (o : V) (N :
     · rw [indicator_of_notMem (show x ∉ cluster ω o \ {x | N (x - o) ≤ R} from
         fun h => h.2 (not_lt.1 hN)), indicator_of_mem hx]
       simp [hN]
-  · rw [indicator_of_notMem (fun h => hx h.1), indicator_of_notMem hx]
+  · rw [indicator_of_notMem (fun h => by exact hx h.1), indicator_of_notMem hx]
 
 /-- **Localization from the spatial moment.** Let `p, r, C > 0` and `C_p ≥ 0`. If
 `E[∑_{x ∈ K_o} N(x - o)^p] ≤ (C_p r)^p χ`, then `E|K_o \ B(o, C r)| ≤ (C_p / C)^p χ`. -/

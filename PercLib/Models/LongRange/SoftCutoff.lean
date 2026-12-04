@@ -183,7 +183,7 @@ theorem tsum_cutoff_sub_le (hα : 0 < α) (hA : 0 ≤ A)
         rw [le_div_iff₀ hr0]; linarith [h']) (show (1 : ℝ) < 2 by norm_num)
       rw [le_div_iff₀ hr0] at hk1
       rw [div_lt_iff₀ hr0] at hk2
-      refine le_trans ?_ (ENNReal.le_tsum k)
+      refine le_trans ?_ (le_tsum _ k)
       simp only [outer, hk2, ite_true]
       apply ENNReal.ofReal_le_ofReal
       refine (hjA _ hez).trans ?_
@@ -191,9 +191,9 @@ theorem tsum_cutoff_sub_le (hα : 0 < α) (hA : 0 ≤ A)
       exact Real.rpow_le_rpow_of_nonpos (by positivity) hk1 (by linarith [d.cast_nonneg (α := ℝ)])
   calc ∑' z : Fin d → ℤ, (if z = 0 then 0 else
         ENNReal.ofReal (if e z ≤ r then j r else j (e z)))
-      ≤ ∑' z, (inner z + ∑' k, outer k z) := ENNReal.tsum_le_tsum hpt
+      ≤ ∑' z, (inner z + ∑' k, outer k z) := tsum_le_tsum hpt
     _ = ∑' z, inner z + ∑' k, ∑' z, outer k z := by
-        rw [ENNReal.tsum_add, ENNReal.tsum_comm]
+        rw [tsum_add, tsum_comm]
     _ ≤ ENNReal.ofReal ((3 * r) ^ d) * ENNReal.ofReal (A * r ^ (-(d : ℝ) - α)) +
           ∑' k : ℕ, ENNReal.ofReal ((3 * (2 ^ (k + 1) * r)) ^ d) *
             ENNReal.ofReal (A * (2 ^ k * r) ^ (-(d : ℝ) - α)) := by
@@ -207,7 +207,8 @@ theorem tsum_cutoff_sub_le (hα : 0 < α) (hA : 0 ≤ A)
           gcongr
           calc (({z : Fin d → ℤ | e z < 2 ^ (k + 1) * r}.encard : ℕ∞) : ℝ≥0∞)
               ≤ (({z : Fin d → ℤ | e z ≤ 2 ^ (k + 1) * r}.encard : ℕ∞) : ℝ≥0∞) := by
-                exact_mod_cast Set.encard_le_encard fun z (hz : e z < _) => hz.le
+                exact_mod_cast Set.encard_le_encard <|
+                  Set.ofPred_subset_ofPred_of_imp fun z (hz : e z < _) => hz.le
             _ ≤ _ := encard_euclid_le (by
                 have : (1 : ℝ) ≤ 2 ^ (k + 1) := one_le_pow₀ (by norm_num)
                 nlinarith)
@@ -245,7 +246,7 @@ theorem tsum_added_layer_le (hα : 0 < α) (hA : 0 ≤ A)
   rw [ENNReal.ofReal_mul hβ]
   refine le_trans ?_ (mul_le_mul' le_rfl (tsum_cutoff_sub_le hα hA hjA hr u))
   rw [← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun v => ?_
+  refine tsum_le_tsum fun v => ?_
   have hX : ∀ X : ℝ, 1 - Real.exp (-β * X) ≤ β * X := fun X => by
     have := Real.add_one_le_exp (-β * X)
     linarith

@@ -402,7 +402,7 @@ theorem law_cluster_nil_infinite_pos_iff (hk : 1 ≤ k) (p : unitInterval)
   have hinf : law q₀ {ω | (cluster ω []).Infinite} = law q₀ (⋂ n, B n) := by
     refine measure_congr ?_
     filter_upwards [hsupp] with ω hω
-    refine propext ?_
+    refine ?_
     rw [mem_iInter]
     exact cluster_nil_infinite_iff hω
   have hanti : Antitone B := by
@@ -526,7 +526,7 @@ theorem law_reach_depth_eq_law_depth_open (p : unitInterval)
       rw [← openGraph_sdiff_diagSet ω, h, openGraph_sdiff_diagSet]]
   refine measure_congr ?_
   filter_upwards [ae_config_subset_host G q₀ fun e he => by simp [q₀, he]] with ω hω
-  exact propext (exists_reachable_nil_iff_of_subset hω n)
+  exact (exists_reachable_nil_iff_of_subset hω n)
 
 /-- **The depth recursion for an arbitrary diagonal.** With open probability `p` on tree edges
 and `0` on the other pairs (any value on the diagonal), `r_n = P(the root reaches depth n)`
@@ -565,7 +565,7 @@ theorem tendsto_law_reach_depth (p : unitInterval) (q : Sym2 (List (Fin k)) → 
   have hinf : law q₀ {ω | (cluster ω []).Infinite} = law q₀ (⋂ n, B n) := by
     refine measure_congr ?_
     filter_upwards [ae_config_subset_host G q₀ fun e he => by simp [q₀, he]] with ω hω
-    refine propext ?_
+    refine ?_
     rw [mem_iInter]
     exact cluster_nil_infinite_iff hω
   have hfun : (fun n => law q {ω | ∃ w : List (Fin k), w.length = n ∧

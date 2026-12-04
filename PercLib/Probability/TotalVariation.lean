@@ -76,7 +76,7 @@ theorem prodBernoulli_le_add_tsum_of_le [Countable ι] (r q : ι → unitInterva
         γ {z : Set ι × Set ι | i ∈ z.1} := by
       refine measure_congr ?_
       filter_upwards [hord] with z hz
-      refine propext ⟨fun h => h.2, fun h => ⟨hz h, h⟩⟩
+      refine ⟨fun h => h.2, fun h => ⟨hz h, h⟩⟩
     rw [hinter, hfst, hsnd] at hsplit
     have hle : (r i : ℝ) ≤ q i := hrq i
     rw [ENNReal.ofReal_sub _ (r i).2.1]
@@ -138,7 +138,7 @@ theorem prodBernoulli_le_add_tsum_dist [Countable ι] (q q' : ι → unitInterva
     _ ≤ prodBernoulli q' A + ∑' i, ENNReal.ofReal ((q' i : ℝ) - r i) +
           ∑' i, ENNReal.ofReal ((q i : ℝ) - r i) := by gcongr
     _ = prodBernoulli q' A + ∑' i, ENNReal.ofReal |(q i : ℝ) - q' i| := by
-        rw [add_assoc, ← ENNReal.tsum_add]
+        rw [add_assoc, ← tsum_add]
         congr 1
         refine tsum_congr fun i => ?_
         rw [add_comm]

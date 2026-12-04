@@ -163,7 +163,7 @@ theorem tsum_law_cluster_eq_finset_mul_le_set [Countable V] (q : Sym2 V → I) (
         simp only [indicator, mem_ofPred_eq, ite_eq_right_iff]
         intro h
         exact absurd (Finset.coe_injective (by simp [h])) hC
-    · rw [ENNReal.tsum_eq_zero.2 fun C => ?_]
+    · rw [tsum_eq_zero_iff.2 fun C => ?_]
       · exact zero_le
       simp only [indicator, mem_ofPred_eq, ite_eq_right_iff]
       intro h
@@ -199,7 +199,7 @@ theorem tsum_tsum_ite_mem_not_mem_le (s : Sym2 V → I) (C : Finset V) {a : ℝ�
   classical
   calc ∑' u, ∑' v, (if u ∈ C ∧ v ∉ C then (unitInterval.toNNReal (s s(u, v)) : ℝ≥0∞) else 0)
       ≤ ∑' u, (if u ∈ C then a else 0) := by
-        refine ENNReal.tsum_le_tsum fun u => ?_
+        refine tsum_le_tsum fun u => ?_
         by_cases hu : u ∈ C
         · simp only [hu, true_and, ite_true]
           exact (tsum_ite_not_mem_le s C hu).trans (ha u)
@@ -285,7 +285,7 @@ theorem lintegral_ghost_added_mul_le [Countable V] (q₀ s : Sym2 V → I) (o : 
       ∑' S : Finset V, (A1 S ∩ E).indicator (fun _ => f S) η := by
     filter_upwards [hfin3] with η hη
     by_cases hηE : η ∈ E
-    · refine le_trans (le_of_eq ?_) (ENNReal.le_tsum hη.toFinset)
+    · refine le_trans (le_of_eq ?_) (le_tsum _ hη.toFinset)
       have hc : cluster (Sum.inl ⁻¹' (Sum.inl ⁻¹' η) : Config V) o = (hη.toFinset : Set V) := by
         simp
       have hmem : η ∈ A1 hη.toFinset ∩ E := ⟨hc, hηE⟩
@@ -359,10 +359,10 @@ theorem lintegral_ghost_added_mul_le [Countable V] (q₀ s : Sym2 V → I) (o : 
     have hle2 : P3 (A1 S ∩ E) ≤ law q₀ {ω | cluster ω o = S} * (a * Mx * ((S : Set V).encard)) := by
       calc P3 (A1 S ∩ E) ≤ P3 (⋃ u, ⋃ v, T u v) := measure_mono hsubT
         _ ≤ ∑' u, ∑' v, P3 (T u v) :=
-            (measure_iUnion_le _).trans (ENNReal.tsum_le_tsum fun u => measure_iUnion_le _)
+            (measure_iUnion_le _).trans (tsum_le_tsum fun u => measure_iUnion_le _)
         _ ≤ ∑' u, ∑' v, law q₀ {ω | cluster ω o = S} * Mx *
               (if u ∈ S ∧ v ∉ S then (unitInterval.toNNReal (s s(u, v)) : ℝ≥0∞) else 0) :=
-            ENNReal.tsum_le_tsum fun u => ENNReal.tsum_le_tsum fun v => hTle u v
+            tsum_le_tsum fun u => tsum_le_tsum fun v => hTle u v
         _ = law q₀ {ω | cluster ω o = S} * Mx * ∑' u, ∑' v,
               (if u ∈ S ∧ v ∉ S then (unitInterval.toNNReal (s s(u, v)) : ℝ≥0∞) else 0) := by
             rw [← ENNReal.tsum_mul_left]
@@ -385,7 +385,7 @@ theorem lintegral_ghost_added_mul_le [Countable V] (q₀ s : Sym2 V → I) (o : 
         exact tsum_congr fun S => lintegral_indicator_const ((hA1m S).inter hEm) _
     _ ≤ ∑' S : Finset V, law q₀ {ω | cluster ω o = S} *
           (min 1 (a * Mx * ((S : Set V).encard)) * f S) := by
-        refine ENNReal.tsum_le_tsum fun S => ?_
+        refine tsum_le_tsum fun S => ?_
         calc f S * P3 (A1 S ∩ E)
             ≤ f S * (law q₀ {ω | cluster ω o = S} * min 1 (a * Mx * ((S : Set V).encard))) := by
               gcongr

@@ -460,8 +460,8 @@ theorem integral_twoPoint (hακ : α ≤ κ)
   rw [hμ, integral_add_measure, integral_smul_measure, integral_smul_measure, integral_dirac,
     integral_dirac, ENNReal.toReal_ofReal hp0, ENNReal.toReal_ofReal (by linarith),
     smul_eq_mul, smul_eq_mul]
-  · exact (integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top
-  · exact (integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top
+  · exact (integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top
+  · exact (integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top
 
 /-- The two-point law is a probability measure for `r ≥ 1`. -/
 theorem isProbabilityMeasure_twoPoint (hακ : α ≤ κ)
@@ -471,7 +471,7 @@ theorem isProbabilityMeasure_twoPoint (hακ : α ≤ κ)
   have hp0 : 0 ≤ r ^ (α - κ) := rpow_nonneg (zero_le_one.trans hr) _
   have hp1 : r ^ (α - κ) ≤ 1 := rpow_le_one_of_one_le_of_nonpos hr (by linarith)
   constructor
-  rw [hμ, Measure.add_apply, Measure.smul_apply, Measure.smul_apply, measure_univ,
+  rw [hμ, add_apply, smul_apply, smul_apply, measure_univ,
     measure_univ, smul_eq_mul, smul_eq_mul, mul_one, mul_one,
     ← ENNReal.ofReal_add hp0 (by linarith)]
   simp
@@ -622,8 +622,8 @@ theorem tendsto_twoPoint (hα : 0 < α) (hακ : α ≤ κ) (hκ : κ < 2 * α)
     (by fun_prop) hα (IsEquivalent.refl) zero_le_one
     (fun m hm => ae_deriv_twoPoint hα hακ hμ hm)
   rw [hμ]
-  exact ((integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top).add_measure
-    ((integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top)
+  exact ((integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top).add_measure
+    ((integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top)
 
 end Witness
 

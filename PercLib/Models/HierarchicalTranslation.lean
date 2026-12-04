@@ -135,7 +135,7 @@ theorem law_localConn_ball_succ_le_of_translationInvariant (K : ℕ → ℝ≥0�
     refine tsum_congr fun y => ?_
     simp only [hP, mem_singleton_iff, exists_eq_left, ofPred_mem_eq]
     rw [localConn_comm]
-  have hτsum : ∑ a ∈ S, τ a ≤ ∑' a, τ a := ENNReal.sum_le_tsum S
+  have hτsum : ∑ a ∈ S, τ a ≤ ∑' a, τ a := sum_le_tsum S
   calc _ ≤ τ x + law q {ω | ∃ b ∈ ({x} : Set _),
         (ω ∈ localConn A 0 b) ∧
         ¬ ω ∈ localConn Bm 0 b} :=
@@ -143,7 +143,7 @@ theorem law_localConn_ball_succ_le_of_translationInvariant (K : ℕ → ℝ≥0�
     _ ≤ τ x + ∑ a ∈ S, τ a * (β * K (m + 1)) * ∑' y, P y := by
         refine add_le_add le_rfl (h1.trans (Finset.sum_le_sum fun a ha => ?_))
         rw [← ENNReal.tsum_mul_left]
-        refine ENNReal.tsum_le_tsum fun y => ?_
+        refine tsum_le_tsum fun y => ?_
         split_ifs with hy
         · exact zero_le
         · exact mul_le_mul' (mul_le_mul' le_rfl (hq a y ha hy)) le_rfl
@@ -194,7 +194,7 @@ theorem tau_le_localConn_ball_add_of_translationInvariant (K : ℕ → ℝ≥0�
   rw [tau_eq_iSup_localConn _ hmono (fun v => ⟨_, le_refl (v.support.sup Nat.succ)⟩)]
   refine iSup_le fun N => ?_
   calc P N ≤ P (n + N) := hPmono (Nat.le_add_left N n)
-    _ ≤ _ := (step N).trans (add_le_add le_rfl (mul_le_mul' le_rfl (ENNReal.sum_le_tsum _)))
+    _ ≤ _ := (step N).trans (add_le_add le_rfl (mul_le_mul' le_rfl (sum_le_tsum _)))
 
 /-! ### Power-law envelopes -/
 
@@ -295,10 +295,10 @@ theorem tsum_tau_ball_le_powerLaw_of_translationInvariant (hL : 1 ≤ L) {α : �
           (L : ℝ≥0∞) ^ (α * N) := by
   have hfin : Finite {x : ℕ →₀ (Fin d → ZMod L) // x.support.sup Nat.succ ≤ N} :=
     (finite_level_ball N).to_subtype
-  refine (ENNReal.tsum_le_tsum fun x =>
+  refine (tsum_le_tsum fun x =>
     tau_le_localConn_ball_add_powerLaw_of_translationInvariant J hJt hL hα hαd C₀ hK β A hμ
       x.2).trans ?_
-  rw [ENNReal.tsum_add, ENNReal.tsum_const, ENat.card_eq_coe_natCard, ENat.toENNReal_coe,
+  rw [tsum_add, ENNReal.tsum_const, ENat.card_eq_coe_natCard, ENat.toENNReal_coe,
     card_ball]
   refine add_le_add le_rfl (le_of_eq ?_)
   have h0 : (L : ℝ≥0∞) ≠ 0 := by exact_mod_cast (show L ≠ 0 by omega)
@@ -339,6 +339,6 @@ theorem tsum_tau_ball_le_of_translationInvariant (hL : 1 ≤ L) {α : ℝ} (hα 
   rw [hif]
   refine (tsum_tau_ball_le_powerLaw_of_translationInvariant J hJt hL hα hαd C₀ hK β A hμ
     N).trans (add_le_add ?_ le_rfl)
-  exact (ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective _).trans (hμ N)
+  exact (tsum_comp_le_tsum_of_injective Subtype.val_injective _).trans (hμ N)
 
 end PercLib.Models

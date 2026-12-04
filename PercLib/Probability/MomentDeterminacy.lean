@@ -465,7 +465,7 @@ example : Measure.dirac (1 : ℝ) = Measure.dirac (1 : ℝ) := by
   refine Measure.eq_of_forall_moment_eq_of_summable (r := 1)
     ((ae_dirac_iff (measurableSet_le measurable_const measurable_id)).2 zero_le_one)
     ((ae_dirac_iff (measurableSet_le measurable_const measurable_id)).2 zero_le_one)
-    (fun n => integrable_dirac enorm_lt_top) (fun n => integrable_dirac enorm_lt_top)
+    (fun n => integrable_dirac eNorm_lt_top) (fun n => integrable_dirac eNorm_lt_top)
     (fun n => rfl) one_pos ?_
   simpa using Real.summable_pow_div_factorial 1
 

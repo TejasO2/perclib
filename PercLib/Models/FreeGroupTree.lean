@@ -131,7 +131,7 @@ theorem freeGroupTree_rowSum_pos :
           if e ∈ {f : Sym2 (FreeGroup (Fin 2)) | ∃ g i, f = s(g, g * FreeGroup.of i)}
           then (1 : ℝ≥0) else 0) e' : ℝ≥0) : ℝ≥0∞)) 1 := by
   rw [rowSum_def]
-  refine lt_of_lt_of_le ?_ (ENNReal.le_tsum (FreeGroup.of (0 : Fin 2)))
+  refine lt_of_lt_of_le ?_ (le_tsum _ (FreeGroup.of (0 : Fin 2)))
   have hmem : s(1, FreeGroup.of (0 : Fin 2)) ∈
       {f : Sym2 (FreeGroup (Fin 2)) | ∃ g i, f = s(g, g * FreeGroup.of i)} :=
     ⟨1, 0, by simp⟩
@@ -252,9 +252,9 @@ theorem freeGroupTree_chi_eq_top {β : ℝ≥0} (hβ : 1 ≤ β) :
           rw [Nat.cast_ofNat, ENNReal.mul_inv_cancel (by norm_num) (by norm_num)]]
         simp
     _ ≤ ∑' w : List (Fin 2), tau q 1 (FreeGroup.mk ((w.map fun j => (j, true)).reverse)) :=
-        ENNReal.tsum_le_tsum hword
+        tsum_le_tsum hword
     _ ≤ ∑' y, tau q 1 y :=
-        ENNReal.tsum_comp_le_tsum_of_injective freeGroupTree_mk_reverse_injective _
+        tsum_comp_le_tsum_of_injective freeGroupTree_mk_reverse_injective _
 
 open Classical in
 /-- **The endpoint witness.** On the free-group tree, `b_χ = sSup {β | χ_β(1) < ⊤}` is a

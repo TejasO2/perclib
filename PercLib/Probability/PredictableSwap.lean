@@ -132,7 +132,7 @@ theorem predictableSwap_injective {n : ℕ}
   have hall : ∀ m, ∀ hm : m < n, answers ω ⟨m, hm⟩ = answers ω' ⟨m, hm⟩ := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       intro hm
       set k : Fin n := ⟨m, hm⟩
       have hpre : ∀ j : Fin n, j.val ≤ m →

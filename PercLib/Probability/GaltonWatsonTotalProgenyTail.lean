@@ -89,7 +89,7 @@ theorem tendsto_laplace_totalProgeny_div_sqrt (hm : ∑' k : ℕ, (k : ℝ≥0�
           dsimp only
           rw [h, ENat.toENNReal_top, EReal.coe_ennreal_top, EReal.coe_mul_top_of_pos ht,
             EReal.neg_top, EReal.exp_bot]
-        refine ⟨hE.trans (ENNReal.tsum_eq_zero.2 fun k => ?_).symm, hE ▸ zero_le⟩
+        refine ⟨hE.trans (tsum_eq_zero_iff.2 fun k => ?_).symm, hE ▸ zero_le⟩
         simp [← hTc ω, h]
       · obtain ⟨m, hm⟩ := ENat.ne_top_iff_exists.1 h
         have hE : E ω = ENNReal.ofReal (Real.exp (-t)) ^ m := by

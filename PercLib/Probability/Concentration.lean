@@ -93,7 +93,7 @@ theorem hasSubgaussianMGF_centred_indicator (p : ι → unitInterval) (i : ι) :
 theorem sum_subgaussian_const (F : Finset ι) :
     2 * ((∑ _i ∈ F, ((‖(1 : ℝ) - 0‖₊ / 2) ^ 2 : ℝ≥0) : ℝ≥0) : ℝ) = F.card / 2 := by
   rw [NNReal.coe_sum]
-  simp only [sub_zero, nnnorm_one, Finset.sum_const, nsmul_eq_mul, NNReal.coe_pow,
+  simp only [sub_zero, nnNorm_one, Finset.sum_const, nsmul_eq_mul, NNReal.coe_pow,
     NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat]
   ring
 
@@ -224,7 +224,7 @@ theorem hasSubgaussianMGF_ncard_inter_finset_sub_sum (p : ι → unitInterval) (
       (F.card / 4) (prodBernoulli p) := by
   classical
   have hc : (∑ _i ∈ F, (‖(1 : ℝ) - 0‖₊ / 2) ^ 2 : ℝ≥0) = F.card / 4 := by
-    simp only [sub_zero, nnnorm_one, Finset.sum_const, nsmul_eq_mul]
+    simp only [sub_zero, nnNorm_one, Finset.sum_const, nsmul_eq_mul]
     ring
   rw [← hc]
   refine (HasSubgaussianMGF.sum_of_iIndepFun (iIndepFun_centred_indicator p) (s := F)

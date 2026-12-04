@@ -76,7 +76,7 @@ theorem intensity_rowSum_le (J : Sym2 V → ℝ≥0) (M : ℝ≥0)
       (β : ℝ≥0∞) * M := by
   calc (rowSum (fun e => unitInterval.toENNReal (intensityProfile J β e)) v)
       ≤ ∑' w, (β : ℝ≥0∞) * (if w = v then 0 else (J s(v,w) : ℝ≥0∞)) := by
-        refine ENNReal.tsum_le_tsum fun w => ?_
+        refine tsum_le_tsum fun w => ?_
         split_ifs
         · simp
         · rw [← ENNReal.coe_mul]
@@ -221,7 +221,7 @@ example :
   refine ⟨globalCriticalIntensity_eq_top_of_rowSum_zero _ ?_,
     rootCriticalIntensity_eq_top_of_rowSum_zero _ ?_ 0⟩ <;>
   · intro v
-    refine le_of_eq (ENNReal.tsum_eq_zero.2 fun w => ?_)
+    refine le_of_eq (tsum_eq_zero_iff.2 fun w => ?_)
     by_cases h : w = v
     · simp [h]
     · simp [h, Sym2.mk_isDiag_iff, Ne.symm h]

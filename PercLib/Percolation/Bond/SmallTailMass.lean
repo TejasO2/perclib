@@ -104,7 +104,7 @@ theorem exists_window_tsum_compl_le_of_majorant {ι : Type*} (U : Set ι)
     (hmaj : ∀ i ∈ U, τ i ≤ σ) {ε : ℝ≥0∞} (hε : 0 < ε) :
     ∃ W : Finset α, ∀ i ∈ U, ∑' x : {x : α // x ∉ W}, τ i x ≤ ε := by
   obtain ⟨W, hW⟩ := exists_finset_tsum_compl_le_of_tsum_ne_top σ hσ hε
-  exact ⟨W, fun i hi => le_trans (ENNReal.tsum_le_tsum fun x => hmaj i hi x) hW⟩
+  exact ⟨W, fun i hi => le_trans (tsum_le_tsum fun x => hmaj i hi x) hW⟩
 
 section Cutoff
 

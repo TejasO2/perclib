@@ -474,11 +474,11 @@ theorem measure_change_le {K : ℝ → ℝ} {β : ℝ≥0} {n : ℕ} {ρ : unitI
       = ∑' v, ∑' w, (if 0 < ‖w - v‖ ∧ ‖w - v‖ ≤ (n : ℝ) then
           P₀ {ω : Config (Fin d → ℤ) | v ∈ cluster ω o} *
             (↑(unitInterval.toNNReal ρ) : ℝ≥0∞) else 0) := by
-    rw [ENNReal.tsum_prod (f := fun (v w : Fin d → ℤ) => γ {z : Config (Fin d → ℤ) ×
+    rw [tsum_prod (f := fun (v w : Fin d → ℤ) => γ {z : Config (Fin d → ℤ) ×
       Config (Fin d → ℤ) | v ∈ cluster z.1 o ∧ 0 < ‖w - v‖ ∧ ‖w - v‖ ≤ (n : ℝ) ∧ s(v, w) ∈ z.2})]
     exact tsum_congr fun v => tsum_congr fun w => hterm (v, w)
   rw [heq]
-  refine (ENNReal.tsum_le_tsum fun v => hstep v).trans ?_
+  refine (tsum_le_tsum fun v => hstep v).trans ?_
   rw [ENNReal.tsum_mul_right, hchi]
   have hcast : (((2 * n + 1) ^ d : ℕ) : ℝ≥0∞) = (((1 + n * 2) ^ d : ℕ) : ℝ≥0∞) := by
     norm_num [show (2 * n + 1) = (1 + n * 2) from by ring]

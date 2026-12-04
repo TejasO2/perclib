@@ -209,7 +209,7 @@ theorem prodBernoulli_inter_bond_open {V : Type*} (p : Sym2 V → unitInterval)
   classical
   have heq : {ω : Set (Sym2 V) | ω ∩ {e} = {e}} = {ω | e ∈ ω} := by
     ext ω
-    simp [Set.inter_eq_right]
+    simp
   simpa [heq] using prodBernoulli_inter_pattern p {e} {e} (Finset.Subset.refl _)
     B hB (by simpa using houtside)
 

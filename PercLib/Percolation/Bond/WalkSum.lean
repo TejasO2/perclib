@@ -78,7 +78,7 @@ theorem walkSum_eq_tsum_walkWeight (a : V → V → ℝ≥0∞) (n : ℕ) (v : V
     rw [← (Fin.consEquiv (fun _ : Fin (n + 1) => V)).tsum_eq]
     change walkSum a (n + 1) v =
       ∑' p : V × (Fin n → V), walkWeight a v (Fin.cons p.1 p.2)
-    rw [ENNReal.tsum_prod']
+    rw [tsum_prod']
     simp_rw [walkWeight_cons, ENNReal.tsum_mul_left, ← ih]
     rfl
 
@@ -93,7 +93,7 @@ theorem walkSum_le_pow (a : V → V → ℝ≥0∞) (m : ℝ≥0∞)
     calc
       walkSum a (n + 1) v = ∑' w, a v w * walkSum a n w := rfl
       _ ≤ ∑' w, a v w * m ^ n := by
-        apply ENNReal.tsum_le_tsum
+        apply tsum_le_tsum
         intro w
         exact mul_le_mul_right (ih w) _
       _ = (∑' w, a v w) * m ^ n := ENNReal.tsum_mul_right
@@ -106,7 +106,7 @@ theorem walkSum_total_le (a : V → V → ℝ≥0∞) (m : ℝ≥0∞)
     (∑' n : ℕ, walkSum a n v) ≤ (1 - m)⁻¹ := by
   calc
     (∑' n : ℕ, walkSum a n v) ≤ ∑' n : ℕ, m ^ n :=
-      ENNReal.tsum_le_tsum (fun n => walkSum_le_pow a m hrow n v)
+      tsum_le_tsum (fun n => walkSum_le_pow a m hrow n v)
     _ = (1 - m)⁻¹ := ENNReal.tsum_geometric m
 
 /-- A strictly subunit row bound makes the total walk weight finite. -/
@@ -114,7 +114,7 @@ theorem walkSum_total_lt_top (a : V → V → ℝ≥0∞) (m : ℝ≥0∞)
     (hrow : ∀ v, (∑' w, a v w) ≤ m) (hm : m < 1) (v : V) :
     (∑' n : ℕ, walkSum a n v) < ⊤ := by
   exact lt_of_le_of_lt
-    (ENNReal.tsum_le_tsum (fun n => walkSum_le_pow a m hrow n v))
+    (tsum_le_tsum (fun n => walkSum_le_pow a m hrow n v))
     (tsum_geometric_lt_top.2 hm)
 
 /-- The off-diagonal part of a kernel, with no hypothesis on the original

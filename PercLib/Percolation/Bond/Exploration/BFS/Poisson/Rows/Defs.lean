@@ -56,7 +56,7 @@ theorem uniformRowBound_of_tsum_ennreal {p : Sym2 V → unitInterval} {M : ℝ} 
   calc ENNReal.ofReal (∑ y ∈ t, (p (s(x, y)) : ℝ))
       = ∑ y ∈ t, ENNReal.ofReal (p (s(x, y)) : ℝ) :=
         ENNReal.ofReal_sum_of_nonneg (fun y _ => (p (s(x, y))).2.1)
-    _ ≤ ∑' y : V, ENNReal.ofReal (p (s(x, y)) : ℝ) := ENNReal.sum_le_tsum t
+    _ ≤ ∑' y : V, ENNReal.ofReal (p (s(x, y)) : ℝ) := sum_le_tsum t
     _ ≤ ENNReal.ofReal M := h x
 
 /-- `UniformRowBound` is the bound `rowSum ≤ M` on every row of the `ℝ≥0∞` weight `p`
@@ -68,7 +68,7 @@ theorem uniformRowBound_iff_rowSum_le {p : Sym2 V → unitInterval} {M : ℝ} (h
   simp only [rowSum_eq_tsum_ne]
   constructor
   · intro h x
-    refine ENNReal.summable.tsum_le_of_sum_le fun s => ?_
+    refine CompleteLattice.summable.tsum_le_of_sum_le fun s => ?_
     have hx : x ∉ s.map (Function.Embedding.subtype (· ≠ x)) := by
       intro hx
       obtain ⟨a, -, ha⟩ := Finset.mem_map.mp hx
@@ -88,7 +88,7 @@ theorem uniformRowBound_iff_rowSum_le {p : Sym2 V → unitInterval} {M : ℝ} (h
       _ = ∑ y ∈ t.subtype (· ≠ x), ENNReal.ofReal (p (s(x, y.1)) : ℝ) :=
           (Finset.sum_subtype_of_mem (fun y => ENNReal.ofReal (p (s(x, y)) : ℝ))
             fun y hy => ne_of_mem_of_not_mem hy hxt).symm
-      _ ≤ ∑' y : {w // w ≠ x}, ENNReal.ofReal (p (s(x, y.1)) : ℝ) := ENNReal.sum_le_tsum _
+      _ ≤ ∑' y : {w // w ≠ x}, ENNReal.ofReal (p (s(x, y.1)) : ℝ) := sum_le_tsum _
       _ ≤ ENNReal.ofReal M := h x
 
 /-- **Row-sum charging.**  For a finite frontier `T`, a disjoint undiscovered set `U`, and a

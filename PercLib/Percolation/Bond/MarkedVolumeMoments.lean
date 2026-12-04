@@ -167,7 +167,7 @@ variable [Fintype V] (q : Sym2 V → unitInterval) {γ : unitInterval}
 /-- The event that the cluster of `x` meets the marks is measurable. -/
 theorem measurableSet_marked (x : V) :
     MeasurableSet {z : Config V × Set V | (cluster z.1 x ∩ z.2).Nonempty} :=
-  measurableSet_prod_inter_nonempty fun v => measurableSet_conn x v
+  measurableSet_prod_inter_nonempty (K := fun ω => cluster ω x) fun v => measurableSet_conn x v
 
 /-- **Mark probability on a bond event.** For a measurable event `E` of the bonds,
 `μ(E, x ↔ marks) = E[1_E (1 - r^{S_x})]`. -/

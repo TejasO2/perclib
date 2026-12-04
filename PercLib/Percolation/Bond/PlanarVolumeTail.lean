@@ -53,7 +53,7 @@ theorem exists_norm_eq_natCast (x : Fin d → ℤ) : ∃ m : ℕ, ‖x‖ = m :=
   obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin d))
     Finset.univ_nonempty fun j => ‖x j‖₊
   refine ⟨(x i).natAbs, ?_⟩
-  rw [Pi.norm_def, hi, coe_nnnorm, Int.norm_eq_abs, Nat.cast_natAbs, Int.cast_abs]
+  rw [Pi.norm_def, hi, coe_nnNorm, Int.norm_eq_abs, Nat.cast_natAbs, Int.cast_abs]
 
 /-- Box membership is a sup-norm bound. -/
 theorem mem_piFinset_Icc_iff_norm_le (r : ℕ) (x : Fin d → ℤ) :

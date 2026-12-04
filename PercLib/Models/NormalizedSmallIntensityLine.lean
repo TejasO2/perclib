@@ -45,7 +45,7 @@ namespace PercLib.Models.NormalizedSmallIntensity
 theorem tsum_pow_natAbs_mul_nat (P : ℝ≥0∞) (n : ℕ) :
     ∑' v : ℤ, P ^ (v - n).natAbs * P ^ (0 - v).natAbs =
       P ^ n * (n + (1 + P ^ 2) * (1 - P ^ 2)⁻¹) := by
-  rw [tsum_of_nat_of_neg_add_one ENNReal.summable ENNReal.summable]
+  rw [tsum_of_nat_of_neg_add_one CompleteLattice.summable CompleteLattice.summable]
   have hneg : ∀ k : ℕ, P ^ ((-((k : ℤ) + 1)) - n).natAbs * P ^ (0 - (-((k : ℤ) + 1))).natAbs =
       P ^ n * (P ^ 2) ^ (k + 1) := by
     intro k
@@ -57,7 +57,7 @@ theorem tsum_pow_natAbs_mul_nat (P : ℝ≥0∞) (n : ℕ) :
   rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric_add_one]
   set f : ℕ → ℝ≥0∞ := fun k => P ^ (((k : ℤ)) - n).natAbs * P ^ (0 - (k : ℤ)).natAbs with hf
   have hsplit : ∑' k, f k = ∑ i ∈ Finset.range n, f i + ∑' i, f (i + n) :=
-    (ENNReal.summable.sum_add_tsum_nat_add' (f := f) (k := n)).symm
+    (CompleteLattice.summable.sum_add_tsum_nat_add' (f := f) (k := n)).symm
   rw [hsplit]
   have hlow : ∀ i ∈ Finset.range n, f i = P ^ n := by
     intro i hi
@@ -99,7 +99,7 @@ theorem tsum_triangle_pow_natAbs (P : ℝ≥0∞) :
     simp_rw [mul_assoc, sub_zero]
     exact ENNReal.tsum_mul_left
   simp_rw [hinner]
-  rw [tsum_of_nat_of_neg_add_one ENNReal.summable ENNReal.summable]
+  rw [tsum_of_nat_of_neg_add_one CompleteLattice.summable CompleteLattice.summable]
   have hpos : ∀ n : ℕ, P ^ (n : ℤ).natAbs * ∑' v : ℤ, P ^ (v - n).natAbs * P ^ (0 - v).natAbs =
       (P ^ 2) ^ n * (n + c) := by
     intro n
@@ -112,14 +112,14 @@ theorem tsum_triangle_pow_natAbs (P : ℝ≥0∞) :
     rw [tsum_pow_natAbs_mul_neg, ← hpos (n + 1)]
     congr 1
   simp_rw [hpos, hneg]
-  rw [tsum_eq_zero_add' ENNReal.summable]
+  rw [tsum_eq_zero_add' CompleteLattice.summable]
   have hS : ∑' n : ℕ, (n : ℝ≥0∞) * (P ^ 2) ^ n = ∑' n : ℕ,
       ((n + 1 : ℕ) : ℝ≥0∞) * (P ^ 2) ^ (n + 1) := by
-    rw [tsum_eq_zero_add' ENNReal.summable]
+    rw [tsum_eq_zero_add' CompleteLattice.summable]
     simp
   have hsplit : ∑' n : ℕ, (P ^ 2) ^ (n + 1) * (((n + 1 : ℕ) : ℝ≥0∞) + c) =
       ∑' n : ℕ, (n : ℝ≥0∞) * (P ^ 2) ^ n + c * (P ^ 2 * (1 - P ^ 2)⁻¹) := by
-    rw [hS, ← ENNReal.tsum_geometric_add_one, ← ENNReal.tsum_mul_left, ← ENNReal.tsum_add]
+    rw [hS, ← ENNReal.tsum_geometric_add_one, ← ENNReal.tsum_mul_left, ← tsum_add]
     exact tsum_congr fun n => by ring
   simp only [pow_zero, CharP.cast_eq_zero, zero_add, one_mul]
   rw [hsplit]

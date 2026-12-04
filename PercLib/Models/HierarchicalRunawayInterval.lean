@@ -67,8 +67,8 @@ theorem summable_of_rowSum_ne_top {V : Type*} (J : Sym2 V → ℝ≥0) {u : V}
   calc ∑' v, (J s(u, v) : ℝ≥0∞)
       ≤ ∑' v, ((if v = u then 0 else (J s(u, v) : ℝ≥0∞)) +
           if v = u then (J s(u, u) : ℝ≥0∞) else 0) :=
-        ENNReal.tsum_le_tsum fun v => by split_ifs with hv <;> simp [hv]
-    _ = _ := by rw [ENNReal.tsum_add, tsum_ite_eq]
+        tsum_le_tsum fun v => by split_ifs with hv <;> simp [hv]
+    _ = _ := by rw [tsum_add, tsum_ite_eq]
 
 end PercLib.Percolation.Bond
 
@@ -150,7 +150,7 @@ theorem rowSum_pos_hierarchical (hd : 1 ≤ d) (hL : 2 ≤ L) {α c : ℝ} (hc :
   have hJv : (0 : ℝ) < J s(u, v) := (mul_pos hc (Real.rpow_pos_of_pos
     (by exact_mod_cast (show 0 < L by omega)) _)).trans_le (hJ u v hv.symm)
   rw [rowSum_def]
-  refine lt_of_lt_of_le ?_ (ENNReal.le_tsum v)
+  refine lt_of_lt_of_le ?_ (le_tsum _ v)
   simp only [hv, ↓reduceIte]
   exact ENNReal.coe_pos.2 (by exact_mod_cast hJv)
 

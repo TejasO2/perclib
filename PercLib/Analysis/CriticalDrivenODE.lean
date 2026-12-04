@@ -654,7 +654,7 @@ theorem regularlyVarying_and_tendsto_of_tendsto_deriv_ratio_of_eq {f f' h : ℝ 
       rw [Real.norm_eq_abs, abs_of_pos (hpos s ((le_trans hrx₀ hx).trans hs.1))]
       exact hC s ((le_trans hrx₀ hx).trans hs.1) hs.2
     have hcont : ContinuousOn (fun s => (s * w s)⁻¹) (Icc x y) := by
-      apply (continuousOn_id.mul (hwcont.mono (fun s hs => le_trans hx hs.1))).inv₀
+      apply (continuousOn_id.mul (hwcont.mono (fun s hs => by exact le_trans hx hs.1))).inv₀
       intro s hs
       have hs0 : 0 < s := (lt_of_lt_of_le hr₀ hx).trans_le hs.1
       exact (mul_pos hs0 (hwpos s hs0)).ne'

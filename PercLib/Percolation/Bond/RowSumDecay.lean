@@ -43,7 +43,7 @@ theorem tsum_walkSum_ge_le (a : V → V → ℝ≥0∞) (m : ℝ≥0∞)
     (hrow : ∀ v, ∑' w, offDiagonal a v w ≤ m) (_hm : m < 1) (k : ℕ) (v : V) :
     ∑' n, (if k ≤ n then walkSum (offDiagonal a) n v else 0) ≤ m ^ k * (1 - m)⁻¹ := by
   calc ∑' n, (if k ≤ n then walkSum (offDiagonal a) n v else 0)
-      ≤ ∑' n, (if k ≤ n then m ^ n else 0) := ENNReal.tsum_le_tsum fun n => by
+      ≤ ∑' n, (if k ≤ n then m ^ n else 0) := tsum_le_tsum fun n => by
         split_ifs
         · exact walkSum_masked_le_pow a m hrow n v
         · exact le_rfl
@@ -91,7 +91,7 @@ theorem tau_le_tsum_paths_ge [Countable V] (q : Sym2 V → unitInterval) {x y : 
       (if k ≤ p.1.support.tail.length then
         walkWeight (offDiagonal (fun v w => (unitInterval.toNNReal (q s(v,w)) : ℝ≥0∞)))
           x p.1.support.tail.get else 0) := by
-  refine (tau_le_tsum_paths q x y).trans (ENNReal.tsum_le_tsum fun p => ?_)
+  refine (tau_le_tsum_paths q x y).trans (tsum_le_tsum fun p => ?_)
   have hlen : p.1.support.tail.length = p.1.length := by simp
   split_ifs with h
   · exact (path_prod_eq_weight q p).le
@@ -107,7 +107,7 @@ theorem tsum_list_ge_eq (a : V → V → ℝ≥0∞) (k : ℕ) (x : V) :
   calc ∑' l : List V, (if k ≤ l.length then walkWeight a x l.get else 0)
       = ∑' l : List V, H (List.equivSigmaTuple l) := rfl
     _ = ∑' t, H t := List.equivSigmaTuple.tsum_eq H
-    _ = ∑' n, ∑' f : Fin n → V, H ⟨n, f⟩ := ENNReal.tsum_sigma' _
+    _ = ∑' n, ∑' f : Fin n → V, H ⟨n, f⟩ := tsum_sigma' _
     _ = ∑' n, (if k ≤ n then walkSum a n x else 0) := by
         refine tsum_congr fun n => ?_
         simp only [H]
@@ -129,7 +129,7 @@ theorem tau_le_pow_of_walk_length_ge [Countable V] (q : Sym2 V → unitInterval)
       exact eq_of_heq (Sigma.mk.inj_iff.1 this).2
   calc tau q x y ≤ _ := tau_le_tsum_paths_ge q hk
     _ ≤ ∑' l : List V, (if k ≤ l.length then walkWeight a x l.get else 0) :=
-        ENNReal.tsum_comp_le_tsum_of_injective hinj
+        tsum_comp_le_tsum_of_injective hinj
           (fun l => if k ≤ l.length then walkWeight a x l.get else 0)
     _ = ∑' n, (if k ≤ n then walkSum a n x else 0) := tsum_list_ge_eq a k x
     _ ≤ m ^ k * (1 - m)⁻¹ := tsum_walkSum_ge_le _ m hrow hm k x
@@ -145,7 +145,7 @@ theorem tau_le_pow_dist [Countable V] (q : Sym2 V → unitInterval) (m : ℝ≥0
 theorem tau_eq_zero_of_not_reachable [Countable V] (q : Sym2 V → unitInterval) {x y : V}
     (h : ¬ (SimpleGraph.fromEdgeSet {e | 0 < q e}).Reachable x y) : tau q x y = 0 := by
   refine le_antisymm ((tau_le_tsum_paths q x y).trans (le_of_eq ?_)) zero_le
-  refine ENNReal.tsum_eq_zero.2 fun p => ?_
+  refine tsum_eq_zero_iff.2 fun p => ?_
   exact path_prod_eq_zero_of_length_lt q (k := p.1.length + 1)
     (fun w => absurd ⟨w⟩ h) p (Nat.lt_succ_self _)
 
@@ -163,14 +163,14 @@ theorem tsum_tau_walk_length_ge_le [Countable V] (q : Sym2 V → unitInterval) (
   calc ∑' y, (if ∀ p : (SimpleGraph.fromEdgeSet {e | 0 < q e}).Walk x y, k ≤ p.length
         then tau q x y else 0)
       ≤ ∑' y, ∑' p : (⊤ : SimpleGraph V).Path x y, F p.1.support.tail :=
-        ENNReal.tsum_le_tsum fun y => by
+        tsum_le_tsum fun y => by
           split_ifs with hk
           · exact tau_le_tsum_paths_ge q hk
           · exact zero_le
     _ = ∑' p : Σ y, (⊤ : SimpleGraph V).Path x y, F p.2.1.support.tail :=
-        (ENNReal.tsum_sigma' (fun p : Σ y, (⊤ : SimpleGraph V).Path x y =>
+        (tsum_sigma' (fun p : Σ y, (⊤ : SimpleGraph V).Path x y =>
           F p.2.1.support.tail)).symm
-    _ ≤ ∑' l : List V, F l := ENNReal.tsum_comp_le_tsum_of_injective (path_tail_injective x) F
+    _ ≤ ∑' l : List V, F l := tsum_comp_le_tsum_of_injective (path_tail_injective x) F
     _ = ∑' n, (if k ≤ n then walkSum a n x else 0) := tsum_list_ge_eq a k x
     _ ≤ m ^ k * (1 - m)⁻¹ := tsum_walkSum_ge_le _ m hrow hm k x
 

@@ -141,14 +141,14 @@ theorem moment_ratio_le {μ : Measure Ω} {X : Ω → ℝ≥0∞} (hX : Measurab
   have hsum : ∑' n : ℕ, (((n : ℝ≥0∞) + 1) ^ k - (n : ℝ≥0∞) ^ k) * S n
       ≤ ∑' n : ℕ, A n + ∑' n : ℕ, B n := by
     calc ∑' n : ℕ, (((n : ℝ≥0∞) + 1) ^ k - (n : ℝ≥0∞) ^ k) * S n
-        ≤ ∑' n : ℕ, (A n + B n) := ENNReal.tsum_le_tsum hterm
-      _ = ∑' n : ℕ, A n + ∑' n : ℕ, B n := ENNReal.tsum_add
+        ≤ ∑' n : ℕ, (A n + B n) := tsum_le_tsum hterm
+      _ = ∑' n : ℕ, A n + ∑' n : ℕ, B n := tsum_add
   -- bound `∑ A`
   have hSA : ∑' n : ℕ, A n ≤ (k : ℝ≥0∞) * ENNReal.ofReal ((M + 1) ^ q) * ∫⁻ ω, X ω ^ p ∂μ := by
     have hpow := lintegral_pow_eq_tsum_meas_ge (μ := μ) hX hint p hp
     have hcmp : ∑' n : ℕ, ((n : ℝ≥0∞) + 1) ^ (p - 1) * S n ≤ ∫⁻ ω, X ω ^ p ∂μ := by
       rw [hpow]
-      refine ENNReal.tsum_le_tsum fun n => ?_
+      refine tsum_le_tsum fun n => ?_
       rw [hSapply]
       exact mul_le_mul_left (pow_sub_pow_ge p hp n) _
     calc ∑' n : ℕ, A n
@@ -323,7 +323,7 @@ lemma measure_toReal_le {μ : Measure Ω} {X : Ω → ℝ≥0∞} (hfin : μ {ω
   have haefin : ∀ᵐ ω ∂μ, X ω ≠ ⊤ := measure_eq_zero_iff_ae_notMem.mp hfin
   refine measure_congr ?_
   filter_upwards [haefin] with ω hω
-  exact propext (ENNReal.ofReal_le_iff_le_toReal hω).symm
+  exact (ENNReal.ofReal_le_iff_le_toReal hω).symm
 
 /-- Moments of `X` and of its real truncation agree. -/
 lemma lintegral_rpow_toReal {μ : Measure Ω} {X : Ω → ℝ≥0∞} (hfin : μ {ω | X ω = ⊤} = 0)

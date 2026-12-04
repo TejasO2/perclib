@@ -163,7 +163,7 @@ example (h : ℝ) (hh : 0 < h) :
     (fun x y => ⟨Equiv.addRight (y - x), by simp, fun _ => rfl⟩) ∅ (0 : ℤ) hh (δ := 0)
     (by simpa using hfin) (fun u => by
       simp only [mem_empty_iff_false, or_false, unitInterval.toNNReal, Icc.coe_zero,
-        nonpos_iff_eq_zero, ENNReal.tsum_eq_zero, ite_eq_left_iff]
+        nonpos_iff_eq_zero, tsum_eq_zero_iff, ite_eq_left_iff]
       intro _ _; rfl)
 
 end PercLib.Percolation.Bond

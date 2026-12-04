@@ -200,7 +200,7 @@ theorem law_exists_path_length_le (G : SimpleGraph V) [G.LocallyFinite]
     _ = ∑' r : P, ∏ e ∈ r.1.2.1.edges.toFinset, (unitInterval.toNNReal (q e) : ℝ≥0∞) := by
       simp only [law, prodBernoulli_subset]
     _ ≤ ∑' _r : P, (unitInterval.toNNReal p : ℝ≥0∞)^(n+1) := by
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro r
       calc
         _ ≤ ∏ _e ∈ r.1.2.1.edges.toFinset, (unitInterval.toNNReal p : ℝ≥0∞) :=
