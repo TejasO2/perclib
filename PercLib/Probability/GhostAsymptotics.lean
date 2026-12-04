@@ -123,7 +123,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {T : Ω → ℕ∞}
 /-- **Mean as a sum of tails.** `E T = ∑_{n ≥ 0} P(T ≥ n + 1)`. -/
 theorem lintegral_enat_eq_tsum (hT : Measurable T) :
     ∫⁻ ω, (T ω : ℝ≥0∞) ∂μ = ∑' n : ℕ, μ {ω | ((n + 1 : ℕ) : ℕ∞) ≤ T ω} := by
-  rw [MeasureTheory.lintegral_enat_eq_tsum μ (fun _ => measurableSet_lt measurable_const hT)]
+  rw [MeasureTheory.lintegral_enat_eq_tsum μ (fun n => hT (show MeasurableSet (Set.Ioi (n : ℕ∞)) from trivial))]
   congr 1
   ext n
   congr 1
