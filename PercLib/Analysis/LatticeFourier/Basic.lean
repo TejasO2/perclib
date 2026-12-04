@@ -7,6 +7,7 @@ module
 
 public import PercLib.Analysis.LatticeFourier.Defs
 public import Mathlib.Analysis.Normed.Group.FunctionSeries
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import TauCeti.Analysis.Fourier.Torus.Decay
 
 /-! # Fourier inversion on the dual torus
@@ -18,7 +19,7 @@ coefficient at `x` recovers `f x` because Mathlib uses the negative character in
 @[expose] public section
 
 open MeasureTheory UnitAddTorus
-open scoped ComplexConjugate
+open scoped ComplexConjugate Pointwise
 
 namespace PercLib.Analysis
 
@@ -123,5 +124,41 @@ theorem latticeFourierRadians_eq_tsum (k : d → ℝ) :
   refine Finset.sum_congr rfl fun i _ => ?_
   have hp : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   field_simp <;> ring
+
+/-- Integrating a function of the radian coordinates over the dual torus is normalized
+Lebesgue integration over the box of side length `2π`. -/
+theorem integral_torus_eq_radian_box (F : UnitAddTorus d → ℂ) :
+    (∫ θ, F θ) = ((2 * Real.pi) ^ Fintype.card d)⁻¹ •
+      ∫ k in Set.pi Set.univ (fun _ => Set.Icc (-Real.pi) Real.pi),
+        F (fun i => ((k i / (2 * Real.pi) : ℝ) : UnitAddCircle)) := by
+  classical
+  let R : ℝ := 2 * Real.pi
+  have hR : 0 < R := Real.two_pi_pos
+  let S : Set (d → ℝ) := {x | ∀ i, x i ∈ Set.Ioc (-1 / 2 : ℝ) (-1 / 2 + 1)}
+  let G : (d → ℝ) → ℂ := fun k => F (fun i => ((k i / R : ℝ) : UnitAddCircle))
+  have hG (x : d → ℝ) : G (R • x) = F (fun i => x i) := by
+    unfold G
+    congr 1
+    funext i
+    simp only [Pi.smul_apply, smul_eq_mul, mul_div_cancel_left₀ _ hR.ne']
+  have hS : R • S = Set.pi Set.univ (fun _ => Set.Ioc (-Real.pi) Real.pi) := by
+    ext x
+    rw [Set.mem_smul_set_iff_inv_smul_mem₀ hR.ne']
+    simp only [S, Set.mem_setOf_eq, Set.mem_pi, Set.mem_univ, true_implies, Pi.smul_apply,
+      smul_eq_mul, ← div_eq_inv_mul, Set.mem_Ioc]
+    refine forall_congr' fun i => ?_
+    rw [lt_div_iff₀ hR, div_le_iff₀ hR]
+    have hleft : (-1 / 2 : ℝ) * R = -Real.pi := by dsimp [R]; ring
+    have hright : (-1 / 2 + 1 : ℝ) * R = Real.pi := by dsimp [R]; ring
+    rw [hleft, hright]
+  calc
+    (∫ θ, F θ) = ∫ x in S, G (R • x) := by
+      simpa only [hG, S] using UnitAddTorus.integral_preimage F (fun _ => -1 / 2)
+    _ = (R ^ Fintype.card d)⁻¹ • ∫ k in R • S, G k := by
+      simpa only [Module.finrank_pi] using
+        Measure.setIntegral_comp_smul_of_pos volume G S hR
+    _ = _ := by
+      rw [hS, setIntegral_congr_set (Measure.pi_Ioc_ae_eq_pi_Icc (μ := fun _ : d => volume))]
+      rfl
 
 end PercLib.Analysis
