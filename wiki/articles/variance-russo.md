@@ -46,7 +46,7 @@
 
 <h3 id="section-derivative">A derivative bound</h3>
 <a id="tag-GI8Q" data-assertion="corollary" data-title="Elementary finite-event derivative inequality"></a>
-<p>Let $E$ be finite and $A\subseteq\{0,1\}^E$ be increasing and let $F(p)=\mathbb P_p(A)$ under the homogeneous Bernoulli law. For $0&lt;p&lt;1$,</p>
+<p>Let $E$ be finite, let $A\subseteq\{0,1\}^E$ be increasing, and let $F(p)=\mathbb P_p(A)$ under the homogeneous Bernoulli law. For $0&lt;p&lt;1$,</p>
 <div class="math-display">$$p(1-p)F'(p)\geq F(p)(1-F(p)).$$</div>
 
 <h3 id="section-odds">Integrated odds</h3>
@@ -59,7 +59,7 @@
 ## Examples and non-examples {#section-examples}
 
 <p>For a single coordinate the variance bound is an equality. If the event is that this coordinate is open, $F(p)=p$ and the odds bound is also an equality, even if the ambient product has other coordinates. For an arbitrary event, the squared increment of its indicator records a change in membership in either direction.</p>
-<p>Both constant events satisfy the inequality, with both sides zero. At $p=0$ and $p=1$, the polynomial extension also satisfies the displayed inequality with both sides zero; these endpoint identities cannot be divided by $p(1-p)$.</p>
+<p>Both constant events satisfy the derivative inequality, with both sides zero. At $p=0$ and $p=1$, the polynomial extension also satisfies the displayed inequality with both sides zero; these endpoint identities cannot be divided by $p(1-p)$.</p>
 
 ## Idea of the proof {#section-idea}
 
@@ -93,16 +93,16 @@
 ## Variants and generalisations {#section-polynomial}
 
 :::details Coordinate averaging and the polynomial extension
-<p>Write $\Phi_f(q)$ for the finite expectation polynomial of <a href="/tag/7WIO/">finite expectation formula</a>. For a coordinate $a$, put</p>
+<p>Write $\Phi_f(q)$ for the <a href="/tag/7WIO/">finite expectation polynomial</a> of $f$. For a coordinate $a$, put</p>
 <div class="math-display">$$A_a f(\omega)=q_a f(\omega^{a,1})+(1-q_a)f(\omega^{a,0}).$$</div>
 <p>For any real profile, finite coordinate pairing gives $\Phi_{A_a f}(q)=\Phi_f(q)$. Forcing twice at the same coordinate keeps the last prescribed value, while forcing distinct coordinates commutes. Consequently $\Delta_a A_a f=0$ and $\Delta_e A_a f=A_a\Delta_e f$ for $e\ne a$. These pointwise commutation facts do not need a finite index set; finiteness is used when forming $\Phi$.</p>
 <p>If $E$ is finite and $\Delta_e f=0$ for every $e\notin S$, changing the coordinates outside $S$ one at a time shows that $f$ depends only on $S$. In particular, vanishing of every increment makes $f$ constant. The <a href="/tag/R428/">tensorization proof</a> may therefore induct on $S$ and sum only its coordinate contributions. At a valid probability profile, nonnegativity of the weights and the two-point square identity in the variance section justify each inequality.</p>
 <p>Linearity, preservation of constants and</p>
 <div class="math-display">$$\Phi_{f^2}(q)-\Phi_f(q)^2=\Phi_{(f-\Phi_f(q))^2}(q)$$</div>
 <p>hold algebraically for every real profile. They do not imply nonnegativity outside the probability cube: for one coordinate with $q=2$ and $f=X$, the expression is $2-2^2=-2$. This separates the centered-square identity from the variance inequality.</p>
-<p>For an increasing finite event, the homogeneous derivative identity is a polynomial identity on the real line. The bound $p(1-p)F'(p)\geq F(p)(1-F(p))$ holds on $[0,1]$. At an endpoint, the probability family restricted to $[0,1]$ has a one-sided derivative; the clamped extension need not be differentiable, as the one-coordinate opening probability at zero shows. The odds ratio additionally requires a nonempty proper event and interior parameters so that its denominators are positive.</p>
+<p>For an increasing finite event, the homogeneous derivative identity is a polynomial identity on the real line. The bound $p(1-p)F'(p)\geq F(p)(1-F(p))$ holds on $[0,1]$. At an endpoint, the probability family restricted to $[0,1]$ has a one-sided derivative; the extension $p\mapsto F(\min\{\max\{p,0\},1\})$ need not be differentiable, as the one-coordinate opening probability at zero shows. The odds ratio additionally requires a nonempty proper event and interior parameters so that its denominators are positive.</p>
 :::
 
 ## History and attribution {#section-history}
 
-<p>For the finite-product variance inequality and its percolation applications, see [@hutchcroft-book].</p>
+<p>Variance tensorization is the Efron–Stein inequality (Efron and Stein, 1981; Steele, 1986), specialised to Bernoulli coordinates. The derivative of the event probability is given by Russo’s formula (Russo, 1981; Margulis, 1974).</p>
