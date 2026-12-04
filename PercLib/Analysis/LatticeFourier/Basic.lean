@@ -183,8 +183,9 @@ theorem latticeFourierRadians_inversion (hf : Summable fun x => ‖f x‖) (x : 
 theorem latticeFourier_convolution (hf : Summable fun x => ‖f x‖)
     (hg : Summable fun x => ‖g x‖) :
     (Summable fun x => ‖∑' y, f y * g (x - y)‖) ∧
-      ∀ θ, latticeFourier (fun x => ∑' y, f y * g (x - y)) θ =
-        latticeFourier f θ * latticeFourier g θ := by
+      (∀ θ, latticeFourier (fun x => ∑' y, f y * g (x - y)) θ =
+        latticeFourier f θ * latticeFourier g θ) ∧
+      (∑' x, ‖∑' y, f y * g (x - y)‖) ≤ (∑' x, ‖f x‖) * (∑' y, ‖g y‖) := by
   let e : ((d → ℤ) × (d → ℤ)) ≃ ((d → ℤ) × (d → ℤ)) :=
     { toFun := fun p => (p.2, p.1 - p.2)
       invFun := fun p => (p.1 + p.2, p.1)
@@ -192,8 +193,20 @@ theorem latticeFourier_convolution (hf : Summable fun x => ‖f x‖)
       right_inv := fun p => Prod.ext rfl (by abel) }
   have hsum : Summable fun p : (d → ℤ) × (d → ℤ) => ‖f p.2 * g (p.1 - p.2)‖ :=
     e.summable_iff.mpr (hf.mul_norm hg)
-  refine ⟨Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun x => ?_) hsum.prod, ?_⟩
-  · exact norm_tsum_le_tsum_norm (hsum.prod_factor x)
+  have hle (x : d → ℤ) : ‖∑' y, f y * g (x - y)‖ ≤ ∑' y, ‖f y * g (x - y)‖ :=
+    norm_tsum_le_tsum_norm (hsum.prod_factor x)
+  have hc := Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hle hsum.prod
+  refine ⟨hc, ?_, ?_⟩
+  swap
+  · calc
+      (∑' x, ‖∑' y, f y * g (x - y)‖) ≤ ∑' x, ∑' y, ‖f y * g (x - y)‖ :=
+        hc.tsum_le_tsum hle hsum.prod
+      _ = ∑' p : (d → ℤ) × (d → ℤ), ‖f p.2 * g (p.1 - p.2)‖ := hsum.tsum_prod.symm
+      _ = ∑' p : (d → ℤ) × (d → ℤ), ‖f p.1 * g p.2‖ := e.tsum_eq _
+      _ = (∑' x, ‖f x‖) * (∑' y, ‖g y‖) := by
+        simp only [norm_mul]
+        exact (hf.tsum_mul_tsum hg
+          (hf.mul_of_nonneg hg (fun _ => norm_nonneg _) (fun _ => norm_nonneg _))).symm
   intro θ
   let a : (d → ℤ) → ℂ := fun x => f x * mFourier x θ
   let b : (d → ℤ) → ℂ := fun x => g x * mFourier x θ
@@ -254,7 +267,7 @@ theorem latticeFourierRadians_convolution (hf : Summable fun x => ‖f x‖)
     (hg : Summable fun x => ‖g x‖) (k : d → ℝ) :
     latticeFourierRadians (fun x => ∑' y, f y * g (x - y)) k =
       latticeFourierRadians f k * latticeFourierRadians g k :=
-  (latticeFourier_convolution hf hg).2 _
+  (latticeFourier_convolution hf hg).2.1 _
 
 /-- The transform of an absolutely summable real even function is its real cosine series. -/
 theorem latticeFourierRadians_eq_cosine_tsum {u : (d → ℤ) → ℝ}
@@ -293,7 +306,8 @@ theorem latticeFourier_convolutionPow (hf : Summable fun x => ‖f x‖) (n : �
         refine (Set.finite_singleton (0 : d → ℤ)).subset ?_
         intro x hx
         by_contra hn
-        exact hx (by simp [latticeConvolutionPow, fun hz : x = 0 => hn (Set.mem_singleton_iff.mpr hz)])
+        have hx0 : x ≠ 0 := fun hz => hn (Set.mem_singleton_iff.mpr hz)
+        exact hx (by simp [latticeConvolutionPow, hx0])
       · intro θ
         rw [pow_zero, latticeFourier, tsum_eq_single 0]
         · simp [latticeConvolutionPow, mFourier_zero]
@@ -303,6 +317,6 @@ theorem latticeFourier_convolutionPow (hf : Summable fun x => ‖f x‖) (n : �
       have h := latticeFourier_convolution ih.1 hf
       refine ⟨h.1, fun θ => ?_⟩
       change latticeFourier (fun x => ∑' y, latticeConvolutionPow f n y * f (x - y)) θ = _
-      rw [h.2 θ, ih.2 θ, pow_succ]
+      rw [h.2.1 θ, ih.2 θ, pow_succ]
 
 end PercLib.Analysis
