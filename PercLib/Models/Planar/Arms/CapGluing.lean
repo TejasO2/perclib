@@ -145,7 +145,7 @@ theorem law_mul_prod_le_law_of_sides (q : Sym2 (LatticeSite 2) → unitInterval)
   swap
   · refine le_trans (le_of_eq ?_) zero_le
     refine mul_eq_zero_of_left ?_ _
-    convert measure_empty (μ := law q)
+    convert measure_empty (μ := law q) using 2
     ext ω
     simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
     rintro ⟨a, b, γ, h₁, -, -, h₄, h₅, -⟩
@@ -759,7 +759,7 @@ theorem pow_mul_law_le_law_separated_of_bins (q : Sym2 (LatticeSite 2) → unitI
   swap
   · refine le_trans (le_of_eq ?_) zero_le
     refine mul_eq_zero_of_right _ ?_
-    convert measure_empty (μ := law q)
+    convert measure_empty (μ := law q) using 2
     ext ω
     simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
     rintro ⟨a, b, γ, h₁, -, -, h₄, h₅, -⟩
@@ -1179,7 +1179,7 @@ theorem pow_mul_law_le_law_windows_of_bins (q : Sym2 (LatticeSite 2) → unitInt
   swap
   · refine le_trans (le_of_eq ?_) zero_le
     refine mul_eq_zero_of_right _ ?_
-    convert measure_empty (μ := law q)
+    convert measure_empty (μ := law q) using 2
     ext ω
     simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
     rintro ⟨a, b, γ, -, -, -, -, h₅, h₆, -⟩
