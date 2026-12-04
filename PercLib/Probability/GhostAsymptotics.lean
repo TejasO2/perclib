@@ -131,7 +131,9 @@ theorem lintegral_enat_eq_tsum (hT : Measurable T) :
   change (n : ℕ∞) < T ω ↔ ((n + 1 : ℕ) : ℕ∞) ≤ T ω
   induction T ω using ENat.recTopCoe with
   | top => simp
-  | coe m => simp [Nat.succ_le_iff]
+  | coe m =>
+    change (n : ℕ∞) < (m : ℕ∞) ↔ ((n + 1 : ℕ) : ℕ∞) ≤ (m : ℕ∞)
+    rw [ENat.natCast_lt_natCast, ENat.natCast_le_natCast, Nat.succ_le_iff]
 
 /-- Tails tending to zero force `P(T = ∞) = 0`. -/
 theorem measure_eq_top_eq_zero_of_tendsto [IsFiniteMeasure μ]
