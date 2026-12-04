@@ -5,8 +5,10 @@ Authors: PercLib contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Exponential
-public import Mathlib.Data.NNReal.Basic
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.Basic.NNReal.Basic
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-! # Subcritical analyticity
 
@@ -19,6 +21,8 @@ edge intensities.
 -/
 
 @[expose] public section
+
+open scoped NNReal
 
 namespace PercLib.Percolation.Bond
 
@@ -39,14 +43,14 @@ theorem norm_openEdgeWeight_le (z : ℂ) {j b : ℝ} (hj : 0 ≤ j) (hb : ‖z�
       Real.exp ((b - z.re) * j) * (1 - Real.exp (-(b * j))) := by
   let w : ℂ := z * (j : ℂ)
   have hw : ‖w‖ ≤ b * j := by
-    simpa only [w, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hj] using
+    simpa only [w, Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hj] using
       mul_le_mul_of_nonneg_right hb hj
   have hseries : ‖Complex.exp w - 1‖ ≤ Real.exp ‖w‖ - 1 := by
     simpa using Complex.norm_exp_sub_sum_le_exp_norm_sub_sum w 1
   have hsub : 1 - Complex.exp (-w) = Complex.exp (-w) * (Complex.exp w - 1) := by
     rw [mul_sub, mul_one, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero]
   change ‖1 - Complex.exp (-w)‖ ≤ _
-  rw [hsub, norm_mul]
+  rw [hsub, Complex.norm_mul]
   change ‖Complex.exp (-(z * (j : ℂ)))‖ * ‖Complex.exp w - 1‖ ≤ _
   rw [norm_closedEdgeWeight z j b, mul_assoc]
   refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
@@ -67,11 +71,11 @@ theorem norm_finset_edgeWeight_prod_le {E : Type*} [DecidableEq E] (S A : Finset
         ∏ e ∈ S, if e ∈ A then 1 - Real.exp (-(b * (j e : ℝ)))
           else Real.exp (-(b * (j e : ℝ))) := by
   classical
-  rw [norm_prod, Finset.mul_sum, Real.exp_sum, ← Finset.prod_mul_distrib]
-  refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun e _ => ?_
+  rw [Complex.norm_prod, Finset.mul_sum, Real.exp_sum, ← Finset.prod_mul_distrib]
+  refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun e _ => ?_
   by_cases he : e ∈ A
-  · simpa only [if_pos he] using norm_openEdgeWeight_le z (j e).coe_nonneg hb
-  · simpa only [if_neg he] using (norm_closedEdgeWeight z (j e) b).le
+  · simpa only [ite_eq_left he] using norm_openEdgeWeight_le z (j e).coe_nonneg hb
+  · simpa only [ite_eq_right he] using (norm_closedEdgeWeight z (j e) b).le
 
 /-- Summing over any family of internal configurations and imposing a closed boundary
 retains the same exponential penalty in the internal plus boundary intensity. -/
@@ -83,7 +87,7 @@ theorem norm_edgeWeight_sum_mul_closed_le {E : Type*} [DecidableEq E] (S : Finse
         ((∑ A ∈ C, ∏ e ∈ S, if e ∈ A then 1 - Real.exp (-(b * (j e : ℝ)))
           else Real.exp (-(b * (j e : ℝ)))) * Real.exp (-(b * B))) := by
   classical
-  rw [norm_mul, norm_closedEdgeWeight z B b, mul_add, Real.exp_add]
+  rw [Complex.norm_mul, norm_closedEdgeWeight z B b, mul_add, Real.exp_add]
   calc
     _ ≤ (∑ A ∈ C, ‖∏ e ∈ S, if e ∈ A then 1 - Complex.exp (-(z * (j e : ℂ)))
         else Complex.exp (-(z * (j e : ℂ)))‖) *
@@ -96,5 +100,34 @@ theorem norm_edgeWeight_sum_mul_closed_le {E : Type*} [DecidableEq E] (S : Finse
       apply mul_le_mul_of_nonneg_right _ (by positivity)
       exact Finset.sum_le_sum fun A _ => norm_finset_edgeWeight_prod_le S A j z hb
     _ = _ := by rw [← Finset.mul_sum]; ring
+
+/-- The polynomial in the internal edge weights times the closed-boundary exponential
+is holomorphic for every complex intensity. -/
+theorem differentiable_edgeWeight_sum_mul_closed {E : Type*} [DecidableEq E]
+    (S : Finset E) (C : Finset (Finset E)) (j : E → ℝ≥0) (B : ℝ) :
+    Differentiable ℂ (fun z =>
+      (∑ A ∈ C, ∏ e ∈ S, if e ∈ A then 1 - Complex.exp (-(z * (j e : ℂ)))
+        else Complex.exp (-(z * (j e : ℂ)))) * Complex.exp (-(z * (B : ℂ)))) := by
+  apply Differentiable.mul
+  · apply Differentiable.fun_sum
+    intro A _
+    apply Differentiable.fun_finsetProd
+    intro e _
+    by_cases he : e ∈ A
+    · simp only [ite_eq_left he]
+      fun_prop
+    · simp only [ite_eq_right he]
+      fun_prop
+  · fun_prop
+
+/-- A summable majorant on a complex neighborhood gives real analyticity of the
+real part of the summed configuration weights. -/
+theorem analyticAt_re_tsum_of_summable_majorant {ι : Type*} {F : ι → ℂ → ℂ}
+    {U : Set ℂ} (hU : IsOpen U) {β : ℝ} (hβ : (β : ℂ) ∈ U) {a : ι → ℝ}
+    (ha : Summable a) (hF : ∀ i, Differentiable ℂ (F i))
+    (hbound : ∀ i z, z ∈ U → ‖F i z‖ ≤ a i) :
+    AnalyticAt ℝ (fun x : ℝ => (∑' i, F i x).re) β :=
+  ((Complex.differentiableOn_tsum_of_summable_norm ha
+    (fun i => (hF i).differentiableOn) hU hbound).analyticOnNhd hU _ hβ).re_ofReal
 
 end PercLib.Percolation.Bond
