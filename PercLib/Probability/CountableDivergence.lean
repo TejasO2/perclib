@@ -19,7 +19,7 @@ ratios when the first law is absolutely continuous and the sum is finite.
 @[expose] public section
 
 open MeasureTheory InformationTheory
-open scoped ENNReal Classical
+open scoped ENNReal
 
 namespace PercLib.Probability
 
@@ -41,10 +41,13 @@ theorem summable_klTerm_negPart (μ ν : PMF S) :
   have hp' := lt_of_le_of_ne hp (Ne.symm hμ)
   have hq' := lt_of_le_of_ne hq (Ne.symm hν)
   have h := Real.log_le_sub_one_of_pos (div_pos hq' hp')
-  rw [show (ν s).toReal / (μ s).toReal = ((μ s).toReal / (ν s).toReal)⁻¹ by
-    rw [inv_div], Real.log_inv] at h
-  have hmul := mul_le_mul_of_nonneg_left h hp
-  rw [mul_sub, mul_one, mul_comm (μ s).toReal, div_mul_cancel₀ _ hμ] at hmul
+  have hlog : -Real.log ((μ s).toReal / (ν s).toReal) ≤ (ν s).toReal / (μ s).toReal - 1 := by
+    rw [← Real.log_inv, inv_div]
+    exact h
+  have hmul := mul_le_mul_of_nonneg_left hlog hp
+  have hcancel : (μ s).toReal * ((ν s).toReal / (μ s).toReal) = (ν s).toReal := by
+    rw [mul_comm, div_mul_cancel₀ _ hμ]
+  rw [mul_sub, mul_one, hcancel] at hmul
   linarith
 
 variable [Countable S] [MeasurableSpace S] [MeasurableSingletonClass S]
@@ -56,7 +59,7 @@ private theorem pmf_absolutelyContinuous_iff (μ ν : PMF S) :
     simpa [PMF.toMeasure_apply_singleton] using
       h (s := {s}) (by simpa [PMF.toMeasure_apply_singleton] using hs)
   · intro h A hA
-    rw [measure_null_iff_singleton] at hA ⊢
+    rw [measure_null_iff_singleton (Set.to_countable A)] at hA ⊢
     intro s hs
     simpa [PMF.toMeasure_apply_singleton] using
       h s (by simpa [PMF.toMeasure_apply_singleton] using hA s hs)
@@ -74,8 +77,7 @@ private theorem llr_eq_log_pmf (μ ν : PMF S) (h : μ.toMeasure ≪ ν.toMeasur
     simpa [PMF.toMeasure_apply_singleton] using hderiv
   have hr := congrArg ENNReal.toReal ha
   rw [ENNReal.toReal_mul] at hr
-  have hν' : (ν s).toReal ≠ 0 := fun hz =>
-    (ENNReal.toReal_eq_zero_iff.mp hz).elim hν (ν.apply_ne_top s)
+  have hν' : (ν s).toReal ≠ 0 := (ENNReal.toReal_pos hν (ν.apply_ne_top s)).ne'
   unfold llr
   rw [eq_div_iff hν' |>.mpr hr]
 
@@ -105,6 +107,7 @@ theorem klDiv_toMeasure_eq_top_of_missing_atom (μ ν : PMF S)
   obtain ⟨s, hμ, hν⟩ := h
   exact klDiv_of_not_ac fun hac => hμ ((pmf_absolutelyContinuous_iff μ ν).mp hac s hν)
 
+open scoped Classical in
 /-- The countable log-ratio formula with its two infinite cases. -/
 theorem klDiv_toMeasure_eq (μ ν : PMF S) :
     klDiv μ.toMeasure ν.toMeasure =
@@ -118,10 +121,11 @@ theorem klDiv_toMeasure_eq (μ ν : PMF S) :
     fun s hs => not_not.mp fun h => hm ⟨s, h, hs⟩
   have hiff := integrable_llr_pmf_iff μ ν hac
   by_cases hi : Integrable (llr μ.toMeasure ν.toMeasure) μ.toMeasure
-  · simp only [hm, hiff.mp hi, not_true_eq_false, or_self, if_false]
-    rw [klDiv_of_ac_of_integrable hac hi, show ν.toMeasure.real Set.univ = 1 by simp [measureReal_def],
+  · simp only [hm, hiff.mp hi, not_true_eq_false, or_self, ite_false]
+    rw [klDiv_of_ac_of_integrable hac hi,
+      show ν.toMeasure.real Set.univ = 1 by simp [measureReal_def],
       show μ.toMeasure.real Set.univ = 1 by simp [measureReal_def],
-      sub_add_cancel, integral_congr_ae (llr_eq_log_pmf μ ν hac),
+      add_sub_cancel_right, integral_congr_ae (llr_eq_log_pmf μ ν hac),
       PMF.integral_eq_tsum _ _ (hi.congr (llr_eq_log_pmf μ ν hac))]
     simp only [smul_eq_mul]
   · simp [hm, mt hiff.mpr hi, klDiv_of_not_integrable hi]

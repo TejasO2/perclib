@@ -13,10 +13,11 @@ public import PercLib.Probability.CountableDivergence
 @[expose] public section
 
 open MeasureTheory InformationTheory
-open scoped ENNReal Classical
+open scoped ENNReal
 
 namespace PercLib.Probability
 
+open scoped Classical in
 /-- The countable log-ratio series computes relative entropy. Its negative part is
 summable, and its sum is nonnegative when both terms are supported and the series converges. -/
 @[tag "UVKE"]
