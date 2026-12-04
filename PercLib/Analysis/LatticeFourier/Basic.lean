@@ -11,7 +11,9 @@ public import Mathlib.Analysis.Normed.Group.FunctionSeries
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import TauCeti.Analysis.Fourier.Monomial
 public import TauCeti.Analysis.Fourier.Torus.Decay
+public import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 
 /-! # Fourier inversion on the dual torus
 
@@ -31,11 +33,11 @@ variable {d : Type*} [Fintype d] {f g : (d → ℤ) → ℂ}
 theorem continuous_latticeFourier (hf : Summable fun x => ‖f x‖) :
     Continuous (latticeFourier f) :=
   continuous_tsum (fun x => (mFourier x).continuous.const_smul (f x)) hf
-    (fun x θ => by simp [norm_smul])
+    (fun x θ => by simp [smul_eq_mul])
 
 theorem norm_latticeFourier_le (hf : Summable fun x => ‖f x‖) (θ : UnitAddTorus d) :
     ‖latticeFourier f θ‖ ≤ ∑' x, ‖f x‖ := by
-  have hnorm (x : d → ℤ) : ‖f x • mFourier x θ‖ = ‖f x‖ := by simp [norm_smul]
+  have hnorm (x : d → ℤ) : ‖f x • mFourier x θ‖ = ‖f x‖ := by simp [smul_eq_mul]
   simpa only [latticeFourier, hnorm] using
     (norm_tsum_le_tsum_norm (f := fun x => f x • mFourier x θ)
       (by simpa only [hnorm] using hf))
@@ -48,6 +50,8 @@ theorem eq_of_latticeFourier_ae_eq (hf : Summable fun x => ‖f x‖)
     (hg : Summable fun x => ‖g x‖) (h : latticeFourier f =ᵐ[volume] latticeFourier g) : f = g := by
   funext x
   rw [← mFourierCoeff_latticeFourier hf x, ← mFourierCoeff_latticeFourier hg x]
+  rw [TauCeti.UnitAddTorus.mFourierCoeff_eq_integral_volume,
+    TauCeti.UnitAddTorus.mFourierCoeff_eq_integral_volume]
   apply integral_congr_ae
   filter_upwards [h] with θ hθ
   rw [hθ]
@@ -57,36 +61,55 @@ theorem hasSum_latticeFourier_pairing (hf : Summable fun x => ‖f x‖)
     (hg : Summable fun x => ‖g x‖) :
     HasSum (fun x => f x * conj (g x))
       (∫ θ, latticeFourier f θ * conj (latticeFourier g θ)) := by
+  let H : Measure (UnitAddTorus d) := Measure.pi fun _ => AddCircle.haarAddCircle
+  have hH : H = volume := TauCeti.UnitAddTorus.volume_eq_pi_haarAddCircle.symm
+  let _ : IsFiniteMeasure H := hH ▸ inferInstanceAs (IsFiniteMeasure (volume : Measure (UnitAddTorus d)))
   let F : C(UnitAddTorus d, ℂ) := ⟨latticeFourier f, continuous_latticeFourier hf⟩
   let G : C(UnitAddTorus d, ℂ) := ⟨latticeFourier g, continuous_latticeFourier hg⟩
-  have hfCoeff (x : d → ℤ) : mFourierCoeff (F.toLp 2 volume ℂ) x = f x :=
-    (mFourierCoeff_toLp F x).trans (mFourierCoeff_latticeFourier hf x)
-  have hgCoeff (x : d → ℤ) : mFourierCoeff (G.toLp 2 volume ℂ) x = g x :=
-    (mFourierCoeff_toLp G x).trans (mFourierCoeff_latticeFourier hg x)
+  have hfCoeff (x : d → ℤ) : mFourierCoeff (F.toLp 2 H ℂ) x = f x :=
+    by with_unfolding_all exact (mFourierCoeff_toLp F x).trans (mFourierCoeff_latticeFourier hf x)
+  have hgCoeff (x : d → ℤ) : mFourierCoeff (G.toLp 2 H ℂ) x = g x :=
+    by with_unfolding_all exact (mFourierCoeff_toLp G x).trans (mFourierCoeff_latticeFourier hg x)
   have hIntegral :
-      (∫ θ, conj ((G.toLp 2 volume ℂ) θ) * (F.toLp 2 volume ℂ) θ) =
-        ∫ θ, latticeFourier f θ * conj (latticeFourier g θ) := by
+      (∫ θ, conj ((G.toLp 2 H ℂ) θ) * (F.toLp 2 H ℂ) θ ∂H) =
+        ∫ θ, latticeFourier f θ * conj (latticeFourier g θ) ∂H := by
     apply integral_congr_ae
-    filter_upwards [F.coeFn_toAEEqFun volume, G.coeFn_toAEEqFun volume] with θ hF hG
-    change (F.toLp 2 volume ℂ) θ = F θ at hF
-    change (G.toLp 2 volume ℂ) θ = G θ at hG
+    filter_upwards [F.coeFn_toAEEqFun H, G.coeFn_toAEEqFun H] with θ hF hG
+    change (F.toLp 2 H ℂ) θ = F θ at hF
+    change (G.toLp 2 H ℂ) θ = G θ at hG
     rw [hF, hG, mul_comm]
-  simpa only [hfCoeff, hgCoeff, hIntegral, mul_comm] using
-    hasSum_prod_mFourierCoeff (G.toLp 2 volume ℂ) (F.toLp 2 volume ℂ)
+    rfl
+  have h : HasSum (fun x => conj (mFourierCoeff (G.toLp 2 H ℂ) x) *
+      mFourierCoeff (F.toLp 2 H ℂ) x)
+      (∫ θ, conj ((G.toLp 2 H ℂ) θ) * (F.toLp 2 H ℂ) θ ∂H) := by
+    with_unfolding_all exact hasSum_prod_mFourierCoeff (G.toLp 2 H ℂ) (F.toLp 2 H ℂ)
+  rw [hIntegral] at h
+  simp only [hfCoeff, hgCoeff] at h
+  rw [hH] at h
+  simpa only [mul_comm (conj (g _))] using h
 
 /-- Plancherel's identity for absolutely summable lattice coefficients. -/
 theorem hasSum_sq_norm_latticeFourier (hf : Summable fun x => ‖f x‖) :
     HasSum (fun x => ‖f x‖ ^ 2) (∫ θ, ‖latticeFourier f θ‖ ^ 2) := by
+  let H : Measure (UnitAddTorus d) := Measure.pi fun _ => AddCircle.haarAddCircle
+  have hH : H = volume := TauCeti.UnitAddTorus.volume_eq_pi_haarAddCircle.symm
+  let _ : IsFiniteMeasure H := hH ▸ inferInstanceAs (IsFiniteMeasure (volume : Measure (UnitAddTorus d)))
   let F : C(UnitAddTorus d, ℂ) := ⟨latticeFourier f, continuous_latticeFourier hf⟩
-  have hCoeff (x : d → ℤ) : mFourierCoeff (F.toLp 2 volume ℂ) x = f x :=
-    (mFourierCoeff_toLp F x).trans (mFourierCoeff_latticeFourier hf x)
-  have hIntegral : (∫ θ, ‖(F.toLp 2 volume ℂ) θ‖ ^ 2) =
-      ∫ θ, ‖latticeFourier f θ‖ ^ 2 := by
+  have hCoeff (x : d → ℤ) : mFourierCoeff (F.toLp 2 H ℂ) x = f x :=
+    by with_unfolding_all exact (mFourierCoeff_toLp F x).trans (mFourierCoeff_latticeFourier hf x)
+  have hIntegral : (∫ θ, ‖(F.toLp 2 H ℂ) θ‖ ^ 2 ∂H) =
+      ∫ θ, ‖latticeFourier f θ‖ ^ 2 ∂H := by
     apply integral_congr_ae
-    filter_upwards [F.coeFn_toAEEqFun volume] with θ hF
-    change (F.toLp 2 volume ℂ) θ = F θ at hF
+    filter_upwards [F.coeFn_toAEEqFun H] with θ hF
+    change (F.toLp 2 H ℂ) θ = F θ at hF
     rw [hF]
-  simpa only [hCoeff, hIntegral] using hasSum_sq_mFourierCoeff (F.toLp 2 volume ℂ)
+    rfl
+  have h : HasSum (fun x => ‖mFourierCoeff (F.toLp 2 H ℂ) x‖ ^ 2)
+      (∫ θ, ‖(F.toLp 2 H ℂ) θ‖ ^ 2 ∂H) := by
+    with_unfolding_all exact hasSum_sq_mFourierCoeff (F.toLp 2 H ℂ)
+  rw [hIntegral] at h
+  simp only [hCoeff] at h
+  rwa [hH] at h
 
 theorem continuous_latticeFourierRadians (hf : Summable fun x => ‖f x‖) :
     Continuous (latticeFourierRadians f) := by
@@ -121,7 +144,7 @@ theorem mFourier_radians (x : d → ℤ) (k : d → ℝ) :
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   have hp : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  field_simp <;> ring
+  field_simp
 
 
 theorem latticeFourierRadians_eq_tsum (k : d → ℝ) :
@@ -149,7 +172,7 @@ theorem integral_torus_eq_radian_box {E : Type*} [NormedAddCommGroup E] [NormedS
   have hS : R • S = Set.pi Set.univ (fun _ => Set.Ioc (-Real.pi) Real.pi) := by
     ext x
     rw [Set.mem_smul_set_iff_inv_smul_mem₀ hR.ne']
-    simp only [S, Set.mem_setOf_eq, Set.mem_pi, Set.mem_univ, true_implies, Pi.smul_apply,
+    simp only [S, Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies, Pi.smul_apply,
       smul_eq_mul, ← div_eq_inv_mul, Set.mem_Ioc]
     refine forall_congr' fun i => ?_
     rw [lt_div_iff₀ hR, div_le_iff₀ hR]
@@ -158,20 +181,27 @@ theorem integral_torus_eq_radian_box {E : Type*} [NormedAddCommGroup E] [NormedS
     rw [hleft, hright]
   calc
     (∫ θ, F θ) = ∫ x in S, G (R • x) := by
-      simpa only [hG, S] using UnitAddTorus.integral_preimage F (fun _ => -1 / 2)
+      rw [TauCeti.UnitAddTorus.volume_eq_pi_haarAddCircle]
+      have h : (∫ θ, F θ ∂Measure.pi (fun _ => AddCircle.haarAddCircle)) =
+          ∫ x in S, F (fun i => x i) := by
+        with_unfolding_all exact UnitAddTorus.integral_preimage F (fun _ => -1 / 2)
+      simpa only [hG] using h
     _ = (R ^ Fintype.card d)⁻¹ • ∫ k in R • S, G k := by
       simpa only [Module.finrank_pi] using
         Measure.setIntegral_comp_smul_of_pos volume G S hR
     _ = _ := by
-      rw [hS, setIntegral_congr_set (Measure.pi_Ioc_ae_eq_pi_Icc (μ := fun _ : d => volume))]
-      rfl
+      rw [hS]
+      congr 1
+      apply setIntegral_congr_set
+      rw [volume_pi]
+      exact Measure.pi_Ioc_ae_eq_pi_Icc
 
 theorem latticeFourierRadians_inversion (hf : Summable fun x => ‖f x‖) (x : d → ℤ) :
     f x = ((2 * Real.pi) ^ Fintype.card d)⁻¹ •
       ∫ k in Set.pi Set.univ (fun _ => Set.Icc (-Real.pi) Real.pi),
         latticeFourierRadians f k * Complex.exp (-Complex.I * ∑ i, (k i : ℂ) * (x i : ℂ)) := by
   rw [← mFourierCoeff_latticeFourier hf x]
-  unfold mFourierCoeff
+  rw [TauCeti.UnitAddTorus.mFourierCoeff_eq_integral_volume]
   rw [integral_torus_eq_radian_box]
   congr 1
   apply integral_congr_ae
@@ -190,8 +220,8 @@ theorem latticeFourier_convolution (hf : Summable fun x => ‖f x‖)
   let e : ((d → ℤ) × (d → ℤ)) ≃ ((d → ℤ) × (d → ℤ)) :=
     { toFun := fun p => (p.2, p.1 - p.2)
       invFun := fun p => (p.1 + p.2, p.1)
-      left_inv := fun p => Prod.ext (by abel) rfl
-      right_inv := fun p => Prod.ext rfl (by abel) }
+      left_inv := fun p => Prod.ext (sub_add_cancel p.1 p.2 |> (add_comm p.2 (p.1 - p.2)).trans) rfl
+      right_inv := fun p => Prod.ext rfl (add_sub_cancel_left p.1 p.2) }
   have hsum : Summable fun p : (d → ℤ) × (d → ℤ) => ‖f p.2 * g (p.1 - p.2)‖ :=
     e.summable_iff.mpr (hf.mul_norm hg)
   have hle (x : d → ℤ) : ‖∑' y, f y * g (x - y)‖ ≤ ∑' y, ‖f y * g (x - y)‖ :=
@@ -203,7 +233,7 @@ theorem latticeFourier_convolution (hf : Summable fun x => ‖f x‖)
       (∑' x, ‖∑' y, f y * g (x - y)‖) ≤ ∑' x, ∑' y, ‖f y * g (x - y)‖ :=
         hc.tsum_le_tsum hle hsum.prod
       _ = ∑' p : (d → ℤ) × (d → ℤ), ‖f p.2 * g (p.1 - p.2)‖ := hsum.tsum_prod.symm
-      _ = ∑' p : (d → ℤ) × (d → ℤ), ‖f p.1 * g p.2‖ := e.tsum_eq _
+      _ = ∑' p : (d → ℤ) × (d → ℤ), ‖f p.1 * g p.2‖ := e.tsum_eq (fun p => ‖f p.1 * g p.2‖)
       _ = (∑' x, ‖f x‖) * (∑' y, ‖g y‖) := by
         simp only [norm_mul]
         exact (hf.tsum_mul_tsum hg
@@ -223,15 +253,15 @@ theorem latticeFourier_convolution (hf : Summable fun x => ‖f x‖)
         ∑' x, ∑' y, a y * b (x - y) := by
       congr 1
       funext x
-      rw [((hsum.prod_factor x).of_norm).tsum_mul_right]
+      rw [← tsum_mul_right]
       congr 1
       funext y
       dsimp [a, b]
       rw [show mFourier x θ = mFourier y θ * mFourier (x - y) θ by
-        rw [← mFourier_add, show y + (x - y) = x by abel]]
+        rw [← mFourier_add, (add_comm y (x - y)).trans (sub_add_cancel x y)]]
       ring
     _ = ∑' p : (d → ℤ) × (d → ℤ), a p.2 * b (p.1 - p.2) := hprod.tsum_prod.symm
-    _ = ∑' p : (d → ℤ) × (d → ℤ), a p.1 * b p.2 := e.tsum_eq _
+    _ = ∑' p : (d → ℤ) × (d → ℤ), a p.1 * b p.2 := e.tsum_eq (fun p => a p.1 * b p.2)
 
 /-- Equality almost everywhere on the radian box determines the lattice coefficients. -/
 theorem eq_of_latticeFourierRadians_ae_eq (hf : Summable fun x => ‖f x‖)
@@ -286,13 +316,17 @@ theorem latticeFourierRadians_eq_cosine_tsum {u : (d → ℤ) → ℝ}
   have havg (x : d → ℤ) :
       ((u x * Real.cos (t x) : ℝ) : ℂ) = (a x + a (-x)) * (2 : ℂ)⁻¹ := by
     rw [Complex.ofReal_mul, Complex.ofReal_cos]
-    simp only [a, ht, heven, Complex.ofReal_neg, Complex.cos, div_eq_mul_inv]
+    simp only [a, ht, heven x, Complex.ofReal_neg, Complex.cos, div_eq_mul_inv]
     rw [mul_comm (Complex.I) (t x : ℂ), mul_comm (Complex.I) (-(t x : ℂ))]
     ring
-  rw [latticeFourierRadians_eq_tsum, Complex.ofReal_tsum]
-  change (∑' x, a x) = ∑' x, ((u x * Real.cos (t x) : ℝ) : ℂ)
-  simp_rw [havg]
-  rw [(ha.add hneg).tsum_mul_right, ha.tsum_add hneg, (Equiv.neg (d → ℤ)).tsum_eq a]
+  rw [latticeFourierRadians_eq_tsum]
+  push_cast
+  have hcast (x : d → ℤ) : (∑ i, (k i : ℂ) * (x i : ℂ)) = (t x : ℂ) := by
+    simp [t]
+  simp_rw [hcast, ← Complex.ofReal_cos, ← Complex.ofReal_mul, havg]
+  change (∑' x, a x) = ∑' x, (a x + a (-x)) * (2 : ℂ)⁻¹
+  have hreindex : (∑' x, a (-x)) = ∑' x, a x := (Equiv.neg (d → ℤ)).tsum_eq a
+  rw [(ha.add hneg).tsum_mul_right, ha.tsum_add hneg, hreindex]
   ring
 
 /-- Convolution powers remain absolutely summable, and their transforms are ordinary powers. -/
@@ -320,6 +354,10 @@ theorem latticeFourier_convolutionPow (hf : Summable fun x => ‖f x‖) (n : �
       change latticeFourier (fun x => ∑' y, latticeConvolutionPow f n y * f (x - y)) θ = _
       rw [h.2.1 θ, ih.2 θ, pow_succ]
 
+theorem latticeFourierRadians_convolutionPow (hf : Summable fun x => ‖f x‖) (n : ℕ) (k : d → ℝ) :
+    latticeFourierRadians (latticeConvolutionPow f n) k = latticeFourierRadians f k ^ n :=
+  (latticeFourier_convolutionPow hf n).2 _
+
 /-- A jointly absolutely summable series of coefficient functions commutes with the transform. -/
 theorem latticeFourier_tsum {ι : Type*} {F : ι → (d → ℤ) → ℂ}
     (hF : Summable fun p : ι × (d → ℤ) => ‖F p.1 p.2‖) :
@@ -337,7 +375,7 @@ theorem latticeFourier_tsum {ι : Type*} {F : ι → (d → ℤ) → ℂ}
 
 /-- At zero frequency the transform is the sum of the coefficients. -/
 theorem latticeFourier_zero : latticeFourier f 0 = ∑' x, f x := by
-  simp [latticeFourier, mFourier, fourier_eval_zero]
+  simp [latticeFourier, mFourier]
 
 /-- A geometric sum of convolution powers of a probability law is absolutely summable.
 Its mass and Fourier transform are the geometric sums at zero and at the given frequency. -/
@@ -364,7 +402,8 @@ theorem latticeFourier_resolvent {D : (d → ℤ) → ℝ} (hD : Summable D)
           simp [latticeConvolutionPow, hx]
     | succ n ih =>
         have h := (latticeFourier_convolution (latticeFourier_convolutionPow hf n).1 hf).2.2
-        simpa only [hf₁, mul_one] using h.trans (by simpa only [hf₁, mul_one] using ih)
+        simpa only [latticeConvolutionPow, hf₁, mul_one] using
+          h.trans (by simpa only [hf₁, mul_one] using ih)
   let F : ℕ → (d → ℤ) → ℂ := fun n x => (μ : ℂ) ^ n * latticeConvolutionPow f n x
   have hF (n : ℕ) : Summable fun x => ‖F n x‖ := by
     simpa only [F, norm_mul] using
@@ -401,7 +440,7 @@ theorem latticeFourier_resolvent {D : (d → ℤ) → ℝ} (hD : Summable D)
     rw [← Complex.ofReal_tsum, hD₁, Complex.ofReal_one]
   have hmass := hFreq 0
   rw [latticeFourier_zero (f := fun x => ∑' n, F n x), hzero, mul_one] at hmass
-  exact hmass.trans (by push_cast <;> rfl)
+  exact hmass.trans (by push_cast; rfl)
 
 /-- The lattice resolvent is the inverse Fourier coefficient of the geometric multiplier. -/
 theorem latticeFourierRadians_resolvent_inversion {D : (d → ℤ) → ℝ} (hD : Summable D)
@@ -419,6 +458,6 @@ theorem latticeFourierRadians_resolvent_inversion {D : (d → ℤ) → ℝ} (hD 
   congr 1
   apply integral_congr_ae
   filter_upwards with k
-  rw [latticeFourierRadians, htransform, div_eq_mul_inv, mul_comm]
+  simp only [latticeFourierRadians, htransform, div_eq_mul_inv, mul_comm]
 
 end PercLib.Analysis
