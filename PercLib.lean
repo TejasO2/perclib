@@ -666,6 +666,7 @@ public import PercLib.Probability.Superposition
 public import PercLib.Probability.SuppressedCoordinates
 public import PercLib.Probability.Tags.AdaptiveHarris
 public import PercLib.Probability.Tags.BranchingRandomWalkMoment
+public import PercLib.Probability.Tags.ClosedProduct
 public import PercLib.Probability.Tags.ConvexComparison
 public import PercLib.Probability.Tags.ConvexOrder
 public import PercLib.Probability.Tags.Correlation
