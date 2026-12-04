@@ -5,6 +5,8 @@ Authors: PercLib contributors
 -/
 module
 
+public import PercLib.Percolation.Bond.ClusterLaw
+public import PercLib.Percolation.Bond.Wiring.Collapse
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Basic.NNReal.Basic
@@ -22,7 +24,7 @@ edge intensities.
 
 @[expose] public section
 
-open scoped NNReal
+open scoped NNReal ENNReal
 
 namespace PercLib.Percolation.Bond
 
@@ -129,5 +131,24 @@ theorem analyticAt_re_tsum_of_summable_majorant {ι : Type*} {F : ι → ℂ →
     AnalyticAt ℝ (fun x : ℝ => (∑' i, F i x).re) β :=
   ((Complex.differentiableOn_tsum_of_summable_norm ha
     (fun i => (hF i).differentiableOn) hU hbound).analyticOnNhd hU _ hβ).re_ofReal
+
+/-- The boundary factor of a prescribed cluster is the exponential of its total boundary
+intensity. The internal factor depends on the edges within the prescribed set. -/
+theorem law_cluster_eq_mul_exponential_boundary {V : Type*} [Countable V]
+    (J : Sym2 V → ℝ≥0) (β : ℝ≥0) {x : V} {C : Set V} (hx : x ∈ C)
+    (hJ : Summable fun p : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C} =>
+      (J s(p.1.1, p.1.2) : ℝ)) :
+    law (intensityProfile J β) {ω | cluster ω x = C} =
+      law (intensityProfile J β) {ω | ∀ y ∈ C, ω ∈ localConn C x y} *
+        ENNReal.ofReal (Real.exp (-(β : ℝ) *
+          ∑' p : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C}, (J s(p.1.1, p.1.2) : ℝ))) := by
+  rw [law_cluster_eq_eq_mul _ hx]
+  have hset : {ω : Config V | ∀ u ∈ C, ∀ v ∉ C, s(u, v) ∉ ω} =
+      {ω | ∀ p : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C}, s(p.1.1, p.1.2) ∉ ω} := by
+    ext ω
+    simp only [Set.mem_ofPred_eq]
+    exact ⟨fun h p => h p.1.1 p.2.1 p.1.2 p.2.2,
+      fun h u hu v hv => h ⟨(u, v), hu, hv⟩⟩
+  rw [hset, law_all_closed_exponential _ (injective_sym2_mk_boundary C) J β hJ]
 
 end PercLib.Percolation.Bond
