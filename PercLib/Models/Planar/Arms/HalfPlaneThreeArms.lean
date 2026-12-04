@@ -97,7 +97,7 @@ theorem prodBernoulli_setOf_insert_mem_le {ι : Type*} [Countable ι]
         rw [← h1]; gcongr
     _ ≤ prodBernoulli p M := by
         conv_rhs => rw [h2]
-        simp only [Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+        simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
           ENNReal.smul_def]
         exact le_self_add
     _ = prodBernoulli p F := measure_toMeasurable F
