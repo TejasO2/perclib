@@ -153,7 +153,7 @@ theorem powerLaw_rowSum_pos_and_lt_top {d : ℕ} (hd : 1 ≤ d) {α : ℝ} (_hα
       (s := (d : ℝ) + α) hd (by linarith) hJ o
     refine lt_of_le_of_lt (le_trans ?_ hrow) ENNReal.coe_lt_top
     rw [rowSum_def]
-    refine ENNReal.tsum_le_tsum fun w => ?_
+    refine tsum_le_tsum fun w => ?_
     by_cases h : w = o
     · simp [h]
     · simp [h]
@@ -166,7 +166,7 @@ theorem powerLaw_rowSum_pos_and_lt_top {d : ℕ} (hd : 1 ≤ d) {α : ℝ} (_hα
       intro h
       exact he0 (add_left_cancel (by simpa using h : o + e0 = o + 0))
     rw [rowSum_def]
-    refine lt_of_lt_of_le ?_ (ENNReal.le_tsum
+    refine lt_of_lt_of_le ?_ (le_tsum
       (f := fun w => if w = o then 0 else (J s(o, w) : ℝ≥0∞)) (o + e0))
     simp only [hsub, ite_false]
     rw [hJ, add_sub_cancel_left]

@@ -136,7 +136,7 @@ theorem rowSum_cutoffKernel_powerLaw_le (hd : 1 ≤ d) {α : ℝ} (hα : 0 < α)
   · intro t ht
     exact (powerLawProfile_pos (c := 1) one_pos ht).le
   · rw [rowSum_def]
-    exact (ENNReal.tsum_le_tsum fun w => by split_ifs <;> simp).trans
+    exact (tsum_le_tsum fun w => by split_ifs <;> simp).trans
       (PercLib.Percolation.Bond.Exploration.BFS.power_rowSum_le hd (by linarith)
         (PercLib.Percolation.Bond.Exploration.BFS.radialKernel_powerLaw_mk hα) v)
 

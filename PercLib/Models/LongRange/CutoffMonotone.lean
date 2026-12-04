@@ -250,7 +250,7 @@ theorem law_encard_cluster_ge_cutoffKernel_mono (hK : AntitoneOn K (Ioi 0)) (β 
   refine PercLib.Probability.prodBernoulli_mono_event _ _
     (intensityProfile_le_of_le
       (fun e => PercLib.Models.LongRange.monotone_cutoffKernel hK e hrρ) β) ?_ ?_
-  · exact (measurable_encard_cluster x) MeasurableSet.of_discrete
+  · exact (measurable_encard_cluster x) (MeasurableSet.of_discrete (s := Set.Ici n))
   · exact fun _ _ hωω' hω => le_trans hω (encard_le_encard (cluster_mono hωω' x))
 
 /-- **Root critical intensities do not increase with the scale.** -/

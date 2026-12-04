@@ -105,7 +105,7 @@ theorem uniformRowBound_intensityProfile [Countable V] (J : Sym2 V → ℝ≥0) 
       rw [ite_eq_right hyx, ← unitInterval_toNNReal_coe (intensityProfile J β) (s(x,y)),
         unitInterval.toENNReal_apply]
     _ ≤ ∑' y : V, (if y = x then 0 else
-          unitInterval.toENNReal (intensityProfile J β s(x,y))) := ENNReal.sum_le_tsum t
+          unitInterval.toENNReal (intensityProfile J β s(x,y))) := sum_le_tsum t
     _ = rowSum (fun e => unitInterval.toENNReal (intensityProfile J β e)) x := by
         rw [rowSum_def]
     _ ≤ (β : ℝ≥0∞) * M := intensity_rowSum_le J M hJ β x
@@ -247,7 +247,7 @@ theorem power_lintegral_clusterVol_pow_ne_top {d : ℕ} (hd : 1 ≤ d) {s : ℝ}
   have hrows : ∀ v : Fin d → ℤ, rowSum (fun e => (J e : ℝ≥0∞)) v ≤ M := by
     intro v
     rw [rowSum_def]
-    exact (ENNReal.tsum_le_tsum fun w => by split_ifs <;> simp).trans
+    exact (tsum_le_tsum fun w => by split_ifs <;> simp).trans
       (power_rowSum_le hd hs hJ v)
   exact lintegral_clusterVol_intensity_pow_ne_top J M hrows β hβ x k
 

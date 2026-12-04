@@ -58,7 +58,7 @@ UniformRowBound p m)
       = ENNReal.ofReal ((p (s(x, w)) : ℝ)) := fun w => unitInterval_toNNReal_coe p (s(x, w))
   have hmain : (∑' w : V, (if w = x then 0 else (unitInterval.toNNReal (p (s(x, w))) : ℝ≥0∞)))
       ≤ ENNReal.ofReal m := by
-    rw [ENNReal.tsum_eq_iSup_sum]
+    rw [tsum_eq_iSup_sum]
     refine iSup_le (fun t => ?_)
     have hsum : ∑ w ∈ t, (if w = x then 0 else (unitInterval.toNNReal (p (s(x, w))) : ℝ≥0∞))
         = ∑ w ∈ t.erase x,

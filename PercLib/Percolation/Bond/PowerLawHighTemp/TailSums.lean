@@ -100,7 +100,7 @@ theorem tsum_le_of_geometric_bound {t : ℕ → ℝ≥0∞} {C lam : ℝ} (hC : 
       = ENNReal.ofReal (C * (1 - lam⁻¹)⁻¹) := by
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => mul_nonneg hC (pow_nonneg hr0 n)) hsumm,
       tsum_mul_left, tsum_geometric_of_lt_one hr0 hr1]
-  refine (ENNReal.tsum_le_tsum fun n => (h n).trans_eq ?_).trans_eq hgeom
+  refine (tsum_le_tsum fun n => (h n).trans_eq ?_).trans_eq hgeom
   exact ofReal_mul_inv_rpow_natCast hC hlam0 n
 
 /-- The geometric bound makes the series finite. -/

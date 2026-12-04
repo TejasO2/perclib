@@ -243,7 +243,7 @@ theorem exists_lam_law_cluster_encard_ge_le_powerLaw {d : ℕ} (hd : 1 ≤ d) {�
           (PercLib.Models.LongRange.powerLawProfile 1 ((d : ℝ) + α)) s(v, w) : ℝ≥0∞)) ≤
         (Real.toNNReal (∑' z : Fin d → ℤ, (‖z‖ : ℝ) ^ (-((d : ℝ) + α))) : ℝ≥0) := by
     intro v
-    exact (ENNReal.tsum_le_tsum fun w => by split_ifs <;> simp).trans
+    exact (tsum_le_tsum fun w => by split_ifs <;> simp).trans
       (power_rowSum_le hd (by linarith) (radialKernel_powerLaw_mk hα) v)
   have hrows' : ∀ v : Fin d → ℤ,
       (∑' w : Fin d → ℤ, @ite ℝ≥0∞ (w = v) (Classical.propDecidable _) 0
@@ -282,7 +282,7 @@ theorem power_lintegral_encard_cluster_pow_ne_top {d : ℕ} (hd : 1 ≤ d) {α :
           (PercLib.Models.LongRange.powerLawProfile 1 ((d : ℝ) + α)) s(v, w) : ℝ≥0∞)) ≤
         (Real.toNNReal (∑' z : Fin d → ℤ, (‖z‖ : ℝ) ^ (-((d : ℝ) + α))) : ℝ≥0) := by
     intro v
-    exact (ENNReal.tsum_le_tsum fun w => by split_ifs <;> simp).trans
+    exact (tsum_le_tsum fun w => by split_ifs <;> simp).trans
       (power_rowSum_le hd (by linarith) (radialKernel_powerLaw_mk hα) v)
   have hrows' : ∀ v : Fin d → ℤ,
       (∑' w : Fin d → ℤ, @ite ℝ≥0∞ (w = v) (Classical.propDecidable _) 0
