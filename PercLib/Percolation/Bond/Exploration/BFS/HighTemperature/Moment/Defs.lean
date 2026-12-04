@@ -8,9 +8,9 @@ Definitions and constructor API adapted from repository `yujinhkim/lrp`, file
 `PercLib/CriticalLRP/Exploration/BFS/HighTemperature/Moment/Defs.lean`; added at source revision
 `c873e4ed349df275ed90c207de553a8a34f98101`, supplied under its Apache-2.0 header. The canonical
 bond-exploration namespace is `PercLib.Percolation.Bond.Exploration.BFS`. No truncated
-cardinality is introduced: `N` is a finite index-set sum of potentially infinite `ℕ∞` values.
-The induction and cluster-moment results are in separate proof-only modules. Forbidden options
-and raw audit commands are omitted.
+cardinality is introduced: `genCardSum` is a finite index-set sum of potentially infinite `ℕ∞`
+values.
+The induction and cluster-moment results are in separate proof-only modules.
 -/
 module
 
@@ -19,7 +19,8 @@ public import PercLib.Percolation.Bond.Exploration.BFS.HighTemperature.FiniteHor
 /-!
 # Remaining-generation cardinalities and measurable history observables
 
-`N o k n ω` sums the extended-natural cardinalities of the next `n` generations. The frontier and
+`genCardSum o k n ω` sums the extended-natural cardinalities of the next `n` generations. The
+frontier and
 processed set at a step are functions of the revealed block at that step, and finite-state history
 observables admit an explicit measurable fibre representation. These definitions support the
 following induction without turning an infinite cluster into a finite configuration.
@@ -40,31 +41,34 @@ variable {V : Type*}
 
 /-! ### The remaining-generation cardinality -/
 
-/-- `N o k n` is the total extended cardinality of the generations `k, k+1, …, k+n-1`:
-the number of vertices discovered in the `n` exploration steps starting at step `k`. -/
-def N (o : V) (k n : ℕ) (ω : Config V) : ℕ∞ :=
+/-- `genCardSum o k n` is the total extended cardinality of the generations `k, k+1, …, k+n-1`:
+the number of vertices discovered in the `n` exploration steps starting at step `k`. Since
+`gen ω o j = A ω o (j + 1)`, this counts the frontiers `A (k+1), …, A (k+n)`;
+`genCardSum o k 0 = 0`,
+and `1 + genCardSum o 0 n` is the cardinality of `horizon ω o n` (the root is not counted). -/
+def genCardSum (o : V) (k n : ℕ) (ω : Config V) : ℕ∞ :=
   ∑ j ∈ Finset.range n, (gen ω o (k + j)).encard
 
-theorem N_zero (o : V) (k : ℕ) (ω : Config V) : N o k 0 ω = 0 := by
-  simp [N]
+theorem genCardSum_zero (o : V) (k : ℕ) (ω : Config V) : genCardSum o k 0 ω = 0 := by
+  simp [genCardSum]
 
-/-- **The successor decomposition** `N(k,n+1) = |G_k| + N(k+1,n)`. -/
-theorem N_succ (o : V) (k n : ℕ) (ω : Config V) :
-    N o k (n + 1) ω = (gen ω o k).encard + N o (k + 1) n ω := by
-  rw [N, N, Finset.sum_range_succ']
+/-- **The successor decomposition** `genCardSum(k,n+1) = |G_k| + genCardSum(k+1,n)`. -/
+theorem genCardSum_succ (o : V) (k n : ℕ) (ω : Config V) :
+    genCardSum o k (n + 1) ω = (gen ω o k).encard + genCardSum o (k + 1) n ω := by
+  rw [genCardSum, genCardSum, Finset.sum_range_succ']
   have h0 : gen ω o (k + 0) = gen ω o k := by rw [Nat.add_zero]
   rw [h0, add_comm]
   congr 1
   exact Finset.sum_congr rfl (fun j _ => by rw [show k + (j + 1) = k + 1 + j from by omega])
 
-theorem N_zero_left (o : V) (n : ℕ) (ω : Config V) :
-    N o 0 n ω = ∑ j ∈ Finset.range n, (gen ω o j).encard :=
+theorem genCardSum_zero_left (o : V) (n : ℕ) (ω : Config V) :
+    genCardSum o 0 n ω = ∑ j ∈ Finset.range n, (gen ω o j).encard :=
   Finset.sum_congr rfl (fun j _ => by rw [Nat.zero_add])
 
 /-- The horizon cardinality is one plus the remaining-generation cardinality at `k = 0`. -/
-theorem encard_horizon_eq_one_add_N (o : V) (n : ℕ) (ω : Config V) :
-    (horizon ω o n).encard = 1 + N o 0 n ω := by
-  rw [encard_horizon, N_zero_left]
+theorem encard_horizon_eq_one_add_genCardSum (o : V) (n : ℕ) (ω : Config V) :
+    (horizon ω o n).encard = 1 + genCardSum o 0 n ω := by
+  rw [encard_horizon, genCardSum_zero_left]
 
 /-! ### The frontier is a function of the revealed block -/
 
