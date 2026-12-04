@@ -24,9 +24,7 @@ public import PercLib.Percolation.Bond.LocalFiniteness
 A finite real row bound makes off-diagonal intensity summable. Borel-Cantelli then makes every
 finite-radius open-graph ball almost surely finite, and hence makes the processed set and frontier
 at each fixed horizon almost surely finite. This proves finiteness per fixed horizon; it does not
-claim that the full cluster is finite. `RowSum` also charges the diagonal while
-`UniformRowBound` excludes it; diagonal probabilities cannot change the open graph on distinct
-vertices anyway.
+claim that the full cluster is finite.
 -/
 
 @[expose] public section
@@ -83,12 +81,6 @@ UniformRowBound p m)
       ← ENNReal.ofReal_sum_of_nonneg (fun w _ => (p (s(x, w))).2.1)]
     exact ENNReal.ofReal_le_ofReal (hrow x _ hxh)
   exact lt_of_le_of_lt hmain ENNReal.ofReal_lt_top
-
-/-- `RowSum` (which also charges the diagonal) implies `UniformRowBound`. -/
-theorem uniformRowBound_of_rowSum [Countable V] {p : Sym2 V → unitInterval} {m : ℝ} (hrow : RowSum
-p m) :
-    UniformRowBound p m :=
-  fun x t _ => hrow x t
 
 /-- **Almost-sure local finiteness**: every finite-radius ball of the open graph is almost
 surely finite under `UniformRowBound`. -/
