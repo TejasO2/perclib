@@ -9,6 +9,7 @@ public import PercLib.Analysis.LatticeFourier.Defs
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Normed.Group.FunctionSeries
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import TauCeti.Analysis.Fourier.Torus.Decay
 
@@ -318,5 +319,88 @@ theorem latticeFourier_convolutionPow (hf : Summable fun x => ‖f x‖) (n : �
       refine ⟨h.1, fun θ => ?_⟩
       change latticeFourier (fun x => ∑' y, latticeConvolutionPow f n y * f (x - y)) θ = _
       rw [h.2.1 θ, ih.2 θ, pow_succ]
+
+/-- A jointly absolutely summable series of coefficient functions commutes with the transform. -/
+theorem latticeFourier_tsum {ι : Type*} {F : ι → (d → ℤ) → ℂ}
+    (hF : Summable fun p : ι × (d → ℤ) => ‖F p.1 p.2‖) :
+    (Summable fun x => ‖∑' n, F n x‖) ∧
+      ∀ θ, latticeFourier (fun x => ∑' n, F n x) θ =
+        ∑' n, latticeFourier (F n) θ := by
+  refine ⟨Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
+    (fun x => norm_tsum_le_tsum_norm (hF.prod_symm.prod_factor x)) hF.prod_symm.prod, ?_⟩
+  intro θ
+  have hnorm : Summable fun p : ι × (d → ℤ) => ‖F p.1 p.2 * mFourier p.2 θ‖ := by
+    simpa only [norm_mul, norm_mFourier_apply, mul_one] using hF
+  simp only [latticeFourier, smul_eq_mul]
+  simp_rw [tsum_mul_right]
+  exact hnorm.of_norm.tsum_comm
+
+/-- At zero frequency the transform is the sum of the coefficients. -/
+theorem latticeFourier_zero : latticeFourier f 0 = ∑' x, f x := by
+  simp [latticeFourier, mFourier_eval_zero]
+
+/-- A geometric sum of convolution powers of a probability law is absolutely summable.
+Its mass and Fourier transform are the geometric sums at zero and at the given frequency. -/
+theorem latticeFourier_resolvent {D : (d → ℤ) → ℝ} (hD : Summable D)
+    (hD₀ : ∀ x, 0 ≤ D x) (hD₁ : ∑' x, D x = 1) {μ : ℝ} (hμ₀ : 0 ≤ μ) (hμ₁ : μ < 1) :
+    let f : (d → ℤ) → ℂ := fun x => D x
+    let G : (d → ℤ) → ℂ := fun x => ∑' n, (μ : ℂ) ^ n * latticeConvolutionPow f n x
+    (Summable fun x => ‖G x‖) ∧
+      (∑' x, G x) = ((1 - μ)⁻¹ : ℝ) ∧
+      ∀ θ, latticeFourier G θ = (1 - (μ : ℂ) * latticeFourier f θ)⁻¹ := by
+  classical
+  dsimp only
+  let f : (d → ℤ) → ℂ := fun x => D x
+  have hnorm (x : d → ℤ) : ‖f x‖ = D x := by
+    simp [f, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hD₀ x)]
+  have hf : Summable fun x => ‖f x‖ := by simpa only [hnorm] using hD
+  have hf₁ : ∑' x, ‖f x‖ = 1 := by simpa only [hnorm] using hD₁
+  have hp (n : ℕ) : ∑' x, ‖latticeConvolutionPow f n x‖ ≤ 1 := by
+    induction n with
+    | zero =>
+        rw [tsum_eq_single 0]
+        · simp [latticeConvolutionPow]
+        · intro x hx
+          simp [latticeConvolutionPow, hx]
+    | succ n ih =>
+        have h := (latticeFourier_convolution (latticeFourier_convolutionPow hf n).1 hf).2.2
+        simpa only [hf₁, mul_one] using h.trans (by simpa only [hf₁, mul_one] using ih)
+  let F : ℕ → (d → ℤ) → ℂ := fun n x => (μ : ℂ) ^ n * latticeConvolutionPow f n x
+  have hF (n : ℕ) : Summable fun x => ‖F n x‖ := by
+    simpa only [F, norm_mul] using
+      (latticeFourier_convolutionPow hf n).1.mul_left ‖(μ : ℂ) ^ n‖
+  have hμnorm (n : ℕ) : ‖(μ : ℂ) ^ n‖ = μ ^ n := by
+    rw [norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hμ₀]
+  have hFsum : Summable fun p : ℕ × (d → ℤ) => ‖F p.1 p.2‖ := by
+    apply (summable_prod_of_nonneg (fun _ => norm_nonneg _)).2
+    refine ⟨hF, Summable.of_nonneg_of_le (fun _ => tsum_nonneg fun _ => norm_nonneg _) ?_
+      (summable_geometric_of_lt_one hμ₀ hμ₁)⟩
+    intro n
+    simp only [F, norm_mul, hμnorm, tsum_mul_left]
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left (hp n) (pow_nonneg hμ₀ n)
+  have htransform := latticeFourier_tsum hFsum
+  have hFreq (θ : UnitAddTorus d) :
+      latticeFourier (fun x => ∑' n, F n x) θ =
+        (1 - (μ : ℂ) * latticeFourier f θ)⁻¹ := by
+    rw [htransform.2 θ]
+    have heq (n : ℕ) : latticeFourier (F n) θ =
+        ((μ : ℂ) * latticeFourier f θ) ^ n := by
+      simp only [F, latticeFourier, smul_eq_mul, mul_assoc, tsum_mul_left, mul_pow]
+      congr 1
+      exact (latticeFourier_convolutionPow hf n).2 θ
+    simp_rw [heq]
+    apply tsum_geometric_of_norm_lt_one
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hμ₀]
+    calc μ * ‖latticeFourier f θ‖ ≤ μ * 1 :=
+      mul_le_mul_of_nonneg_left (hf₁ ▸ norm_latticeFourier_le hf θ) hμ₀
+    _ < 1 := by rwa [mul_one]
+  refine ⟨htransform.1, ?_, hFreq⟩
+  have hzero : latticeFourier f 0 = 1 := by
+    rw [latticeFourier_zero]
+    change (∑' x, (D x : ℂ)) = 1
+    rw [← Complex.ofReal_tsum, hD₁, Complex.ofReal_one]
+  have hmass := hFreq 0
+  rw [latticeFourier_zero (f := fun x => ∑' n, F n x), hzero, mul_one] at hmass
+  exact hmass.trans (by push_cast; rfl)
 
 end PercLib.Analysis
