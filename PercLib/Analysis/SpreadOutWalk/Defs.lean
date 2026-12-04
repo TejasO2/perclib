@@ -73,9 +73,9 @@ theorem boxStep_sign (d L : ℕ) (z : Fin d → ℤ) (s : Fin d → Bool) :
   classical
   have hzero : (fun i ↦ if s i then -z i else z i) = 0 ↔ z = 0 := by
     simp only [funext_iff, Pi.zero_apply]
-    exact forall_congr' fun i ↦ by cases h : s i <;> simp [h]
+    exact forall_congr' fun i ↦ by cases s i <;> simp
   have habs (i : Fin d) : |(if s i then -z i else z i)| = |z i| := by
-    cases h : s i <;> simp [h]
+    cases s i <;> simp
   simp only [boxStep_apply, ne_eq, hzero, habs]
 
 @[simp] theorem boxStep_neg (d L : ℕ) (z : Fin d → ℤ) :
