@@ -8,6 +8,7 @@ module
 public import PercLib.Percolation.Bond.ClusterLaw
 public import PercLib.Percolation.Bond.IntensityMonotone
 public import PercLib.Percolation.Bond.Sharpness
+public import PercLib.Percolation.Bond.UniformVolumeTail
 public import PercLib.Percolation.Bond.Wiring.Collapse
 public import PercLib.Probability.ProductExpectation
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
@@ -171,7 +172,7 @@ theorem tau_add_law_isolated_mul_le_tau_intensity_add {V : Type*} [Countable V]
   classical
   let A : Set (Config V) := {ω | cluster ω x = {x}}
   let B : Set (Config V) := {ω | s(x, y) ∈ ω}
-  have hB : MeasurableSet B := PercLib.Probability.measurableSet_mem _
+  have hB : MeasurableSet B := measurableSet_mem _
   have hA : MeasurableSet A := measurableSet_setOf_cluster_eq x {x}
   have hdis : Disjoint (conn x y ×ˢ (Set.univ : Set (Config V))) (A ×ˢ B) := by
     refine Set.disjoint_left.mpr fun ω hconn hiso => hxy.symm ?_
@@ -256,8 +257,10 @@ theorem real_law_intensity_cylinder {V : Type*} (J : Sym2 V → ℝ≥0) (β : �
           else Real.exp (-(β : ℝ) * (J e : ℝ))
       else 0 := by
   have hm : Measurable (fun ω : Config V => (Subtype.val ⁻¹' ω : Set S)) :=
-    Measurable.of_mem fun e => (PercLib.Probability.measurableSet_mem e.val).mem
+    Measurable.of_mem fun e => (measurableSet_mem e.val).mem
   have hT : MeasurableSet T := Set.Countable.measurableSet (Set.to_countable T)
+  change (law (intensityProfile J β)).real ((fun ω : Config V =>
+    (Subtype.val ⁻¹' ω : Set S)) ⁻¹' T) = _
   rw [← integral_indicator_one (hT.preimage hm)]
   change (∫ ω, T.indicator (fun _ => (1 : ℝ)) (Subtype.val ⁻¹' ω)
     ∂PercLib.Probability.prodBernoulli (intensityProfile J β)) = _
@@ -283,21 +286,25 @@ theorem real_law_internally_connected_eq_sum {V : Type*} (J : Sym2 V → ℝ≥0
         ∏ e : S, if e ∈ η then 1 - Real.exp (-(β : ℝ) * (J e : ℝ))
           else Real.exp (-(β : ℝ) * (J e : ℝ))
       else 0 := by
+  let S := (C ×ˢ C).image (fun p => s(p.1, p.2))
+  let T : Set (Set S) := {η | ∀ y ∈ (C : Set V), Subtype.val '' η ∈ localConn C x y}
+  have h : {ω : Config V | ∀ y ∈ (C : Set V), ω ∈ localConn C x y} =
+      {ω | (Subtype.val ⁻¹' ω : Set S) ∈ T} := by
+    ext ω
+    simp only [T, Set.mem_ofPred_eq]
+    refine forall_congr' fun y => forall_congr' fun hy => ?_
+    rw [mem_localConn_iff_reachable hx hy, mem_localConn_iff_reachable hx hy]
+    refine localConn_iff_of_agree (C : Set V) ⟨x, hx⟩ ⟨y, hy⟩ fun a ha b hb => ?_
+    have hab : s(a, b) ∈ S :=
+      Finset.mem_image.mpr ⟨(a, b), Finset.mem_product.mpr ⟨ha, hb⟩, rfl⟩
+    constructor
+    · intro h
+      exact ⟨⟨s(a, b), hab⟩, h, rfl⟩
+    · rintro ⟨e, he, rfl⟩
+      exact he
   dsimp only
-  rw [← real_law_intensity_cylinder]
-  congr 1
-  ext ω
-  simp only [Set.mem_ofPred_eq]
-  refine forall_congr' fun y => forall_congr' fun hy => ?_
-  rw [mem_localConn_iff_reachable hx hy, mem_localConn_iff_reachable hx hy]
-  refine localConn_iff_of_agree (C : Set V) ⟨x, hx⟩ ⟨y, hy⟩ fun a ha b hb => ?_
-  have hab : s(a, b) ∈ (C ×ˢ C).image (fun p => s(p.1, p.2)) :=
-    Finset.mem_image.mpr ⟨(a, b), Finset.mem_product.mpr ⟨ha, hb⟩, rfl⟩
-  constructor
-  · intro h
-    exact ⟨⟨s(a, b), hab⟩, h, rfl⟩
-  · rintro ⟨e, he, rfl⟩
-    exact he
+  rw [h]
+  with_unfolding_all exact real_law_intensity_cylinder J β S T
 
 open Classical in
 /-- For a prescribed finite cluster, the real cluster probability extends to an entire
@@ -329,14 +336,24 @@ theorem exists_differentiable_clusterProbability {V : Type*} [Countable V]
     rw [ENNReal.toReal_ofReal (Real.exp_pos _).le]
     change (law (intensityProfile J β)).real _ * _ = _
     rw [real_law_internally_connected_eq_sum J β C ho]
-    simp only [U, Finset.sum_filter]
+    simp only [U, Finset.sum_filter, T, B, S]
+    rfl
   refine ⟨F, differentiable_edgeWeight_sum_mul_closed Finset.univ U (fun e : S => J e) B,
     fun β => ?_, fun z b hb => ?_⟩
   · rw [hreal β]
     simp [F, Complex.ofReal_exp]
+    apply Finset.sum_congr rfl
+    intro η _
+    apply Finset.prod_congr rfl
+    intro e _
+    by_cases he : e ∈ η <;> simp [he, Complex.ofReal_exp]
   · rw [hreal b]
     have h := norm_edgeWeight_sum_mul_closed_le Finset.univ U (fun e : S => J e) z B hb
-    simpa only [F, Finset.sum_attach] using h
+    have hS : (∑ e : S, (J e : ℝ)) = ∑ e ∈ S, (J e : ℝ) := by
+      change (∑ e ∈ S.attach, (J e : ℝ)) = _
+      exact Finset.sum_attach S (fun e => (J e : ℝ))
+    rw [hS] at h
+    with_unfolding_all exact h
 
 /-- If the complex cluster coefficients incur at most an exponential cost in cluster size,
 uniform exponential tails make their polynomially weighted series real analytic. -/
@@ -402,11 +419,15 @@ theorem cluster_internal_boundary_intensity_le {V : Type*} (J : Sym2 V → ℝ�
     let j : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C} → ℝ := fun p => J s(p.1.1, p.1.2)
     Summable j ∧ (∑ e ∈ S, (J e : ℝ)) + (∑' p, j p) ≤ R * C.card := by
   let e : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C} ≃
-      (C : Set V) × ((C : Set V)ᶜ : Set V) := subtypeProdEquivProd
-  let f : (C : Set V) × ((C : Set V)ᶜ : Set V) → ℝ := fun p => J s(p.1, p.2)
+      ↥(C : Set V) × ↥((C : Set V)ᶜ)  :=
+    { toFun := fun p => (⟨p.1.1, p.2.1⟩, ⟨p.1.2, p.2.2⟩)
+      invFun := fun p => ⟨((p.1 : V), (p.2 : V)), p.1.2, p.2.2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  let f : ↥(C : Set V) × ↥((C : Set V)ᶜ) → ℝ := fun p => J s(p.1, p.2)
   have hf : Summable f :=
     (summable_prod_of_nonneg (fun _ => NNReal.coe_nonneg _)).2
-      ⟨fun u => (hJ u).subtype (fun v => v ∉ C), Summable.of_finite _⟩
+      ⟨fun u => (hJ (u : V)).subtype (fun v => v ∉ C), Summable.of_finite⟩
   refine ⟨e.summable_iff.mpr hf, ?_⟩
   have hboundary :
       (∑' p : {p : V × V // p.1 ∈ C ∧ p.2 ∉ C}, (J s(p.1.1, p.1.2) : ℝ)) =
@@ -415,7 +436,12 @@ theorem cluster_internal_boundary_intensity_le {V : Type*} (J : Sym2 V → ℝ�
       _ = ∑' p, f p := e.tsum_eq f
       _ = ∑' u : (C : Set V), ∑' v : ((C : Set V)ᶜ : Set V), (J s(u, (v : V)) : ℝ) :=
         hf.tsum_prod
-      _ = _ := by rw [tsum_fintype]; exact Finset.sum_attach _ _
+      _ = _ := by
+        rw [tsum_fintype]
+        change (∑ u ∈ C.attach, ∑' v : ((C : Set V)ᶜ : Set V),
+          (J s((u : V), (v : V)) : ℝ)) = _
+        exact Finset.sum_attach C (fun u => ∑' v : ((C : Set V)ᶜ : Set V),
+          (J s(u, (v : V)) : ℝ))
   have himage (D : Finset (V × V)) :
       ∑ e ∈ D.image (fun p => s(p.1, p.2)), (J e : ℝ) ≤
         ∑ p ∈ D, (J s(p.1, p.2) : ℝ) := by
@@ -427,13 +453,13 @@ theorem cluster_internal_boundary_intensity_le {V : Type*} (J : Sym2 V → ℝ�
       · rw [Finset.insert_eq_of_mem h]
         exact ih.trans (le_add_of_nonneg_left (NNReal.coe_nonneg _))
       · rw [Finset.sum_insert h]
-        exact add_le_add_left ih _
+        exact add_le_add le_rfl ih
   change (∑ e ∈ (C ×ˢ C).image (fun p => s(p.1, p.2)), (J e : ℝ)) + _ ≤ _
   rw [hboundary]
   calc
     _ ≤ (∑ p ∈ C ×ˢ C, (J s(p.1, p.2) : ℝ)) +
         ∑ u ∈ C, ∑' v : ((C : Set V)ᶜ : Set V), (J s(u, (v : V)) : ℝ) :=
-      add_le_add_right (himage (C ×ˢ C)) _
+      add_le_add (himage (C ×ˢ C)) le_rfl
     _ = ∑ u ∈ C, ∑' v, (J s(u, v) : ℝ) := by
       rw [Finset.sum_product, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun u _ => (hJ u).sum_add_tsum_subtype_compl C
@@ -474,5 +500,199 @@ theorem summable_real_clusterMass_and_size_le {V : Type*} [Countable V]
   change (n : ℕ∞) ≤ (cluster ω o).encard
   rw [show cluster ω o = (C.1.1 : Set V) from hC]
   simp [C.2]
+
+/-- Integrate a cluster functional by summing over the finite sets it can attain. -/
+theorem integral_cluster_eq_tsum_of_summable {V : Type*} [Countable V]
+    (q : Sym2 V → unitInterval) (o : V) (f : Set V → ℝ)
+    (hfin : ∀ᵐ ω ∂law q, (cluster ω o).Finite)
+    (hs : Summable fun A : {C : Finset V // o ∈ C} =>
+      ‖f (A.1 : Set V)‖ * (law q).real {ω | cluster ω o = (A.1 : Set V)}) :
+    (∫ ω, f (cluster ω o) ∂law q) = ∑' A : {C : Finset V // o ∈ C},
+      f (A.1 : Set V) * (law q).real {ω | cluster ω o = (A.1 : Set V)} := by
+  classical
+  let I := {C : Finset V // o ∈ C}
+  let E : I → Set (Config V) := fun A => {ω | cluster ω o = (A.1 : Set V)}
+  have hm (A : I) : MeasurableSet (E A) := measurableSet_cluster_eq_finset o A.1 A.2
+  have hd : Pairwise fun A B : I => Disjoint (E A) (E B) := by
+    intro A B hab
+    exact Set.disjoint_left.mpr fun ω ha hb =>
+      hab (Subtype.ext (Finset.coe_injective (ha.symm.trans hb)))
+  have hall : (⋃ A, E A) =ᵐ[law q] univ := by
+    filter_upwards [hfin] with ω hω
+    have ho : o ∈ cluster ω o := SimpleGraph.Reachable.refl o
+    have hi : o ∈ hω.toFinset := hω.mem_toFinset.mpr ho
+    exact iff_of_true (mem_iUnion.mpr ⟨⟨hω.toFinset, hi⟩, hω.coe_toFinset.symm⟩) (mem_univ _)
+  have hEq (A : I) :
+      (fun ω => f (cluster ω o)) =ᵐ[(law q).restrict (E A)] fun _ => f (A.1 : Set V) := by
+    change ∀ᵐ ω ∂(law q).restrict (E A), f (cluster ω o) = f (A.1 : Set V)
+    rw [ae_restrict_iff' (hm A)]
+    exact ae_of_all _ fun ω h => congrArg f h
+  have hi (A : I) : IntegrableOn (fun ω => f (cluster ω o)) (E A) (law q) :=
+    (integrable_const _).congr (hEq A).symm
+  have hInt (A : I) : ∫ ω in E A, ‖f (cluster ω o)‖ ∂law q =
+      ‖f (A.1 : Set V)‖ * (law q).real (E A) := by
+    calc
+      _ = ∫ _ in E A, ‖f (A.1 : Set V)‖ ∂law q :=
+        integral_congr_ae ((hEq A).fun_comp norm)
+      _ = _ := by rw [setIntegral_const, smul_eq_mul, mul_comm]
+  have hUnion := integrableOn_iUnion_of_summable_integral_norm hi (by simpa only [hInt] using hs)
+  calc
+    _ = ∫ ω in ⋃ A, E A, f (cluster ω o) ∂law q := by
+      rw [setIntegral_congr_set hall, setIntegral_univ]
+    _ = ∑' A : I, ∫ ω in E A, f (cluster ω o) ∂law q := integral_iUnion hm hd hUnion
+    _ = _ := by
+      apply tsum_congr
+      intro A
+      rw [integral_congr_ae (hEq A), setIntegral_const, smul_eq_mul, mul_comm]
+
+/-- A finite uniform susceptibility bound at the upper endpoint supplies an exponential
+cluster-size tail uniformly at all smaller intensities. -/
+theorem exists_uniform_real_cluster_tail {V : Type*} [Countable V] (J : Sym2 V → ℝ≥0)
+    (b : ℝ≥0) (o : V) (hM : ∃ M : ℝ≥0, ∀ x, chi (intensityProfile J b) x ≤ M) :
+    ∃ α C : ℝ, 0 < α ∧ 0 ≤ C ∧ ∀ u : ℝ≥0, u ≤ b → ∀ n : ℕ,
+      (law (intensityProfile J u)).real {ω | (n : ℕ∞) ≤ (cluster ω o).encard} ≤
+        C * Real.exp (-α * n) := by
+  obtain ⟨M, hM⟩ := hM
+  let q := intensityProfile J b
+  have htop : (⨆ x, chi q x) ≠ ⊤ :=
+    ne_top_of_le_ne_top ENNReal.coe_ne_top (iSup_le hM)
+  let m := (⨆ x, chi q x).toReal
+  obtain ⟨hm₁, hm₂⟩ := one_le_toReal_chi_le_toReal_iSup q o htop
+  have hm : 0 < m := zero_lt_one.trans_le (hm₁.trans hm₂)
+  let α := (4 * m ^ 2)⁻¹
+  have hα : 0 < α := by dsimp [α]; positivity
+  let T := max 0 (4 * m ^ 2 * Real.log (1 + (chi q o).toReal / m ^ 2))
+  let C := Real.exp (α * T)
+  have hC : 1 ≤ C := Real.one_le_exp_iff.mpr (mul_nonneg hα.le (le_max_left ..))
+  refine ⟨α, C, hα, (Real.exp_pos _).le, fun u hu n => ?_⟩
+  let E : Set (Config V) := {ω | (n : ℕ∞) ≤ (cluster ω o).encard}
+  have hE : MeasurableSet E :=
+    measurable_encard_cluster o (show MeasurableSet (Ici (n : ℕ∞)) from trivial)
+  have hUp : IsUpperSet E := by
+    intro ω η hωη hω
+    refine hω.trans (Set.encard_le_encard fun x hx => ?_)
+    exact (mem_cluster_iff η o x).2 (conn_mono hωη ((mem_cluster_iff ω o x).1 hx))
+  calc
+    _ ≤ (law q).real E :=
+      ENNReal.toReal_mono (measure_ne_top _ _) (law_intensityProfile_mono hUp hE J hu)
+    _ ≤ C * Real.exp (-α * n) := by
+      by_cases hn : T ≤ (n : ℝ)
+      · have htail := law_encard_cluster_ge_le_exp q o htop ((le_max_right _ _).trans hn)
+        have hconvert :
+            {ω : Config V | ENNReal.ofReal (n : ℝ) ≤ ((cluster ω o).encard : ℝ≥0∞)} = E := by
+          ext ω
+          simp [E, ENat.toENNReal_le]
+        rw [hconvert] at htail
+        have hreal := ENNReal.toReal_mono ENNReal.ofReal_ne_top htail
+        rw [ENNReal.toReal_ofReal (Real.exp_pos _).le] at hreal
+        have heq : -((n : ℝ) / (4 * m ^ 2)) = -α * n := by dsimp [α]; ring
+        rw [heq] at hreal
+        exact hreal.trans (le_mul_of_one_le_left (Real.exp_pos _).le hC)
+      · refine measureReal_le_one.trans ?_
+        dsimp [C]
+        rw [← Real.exp_add]
+        exact Real.one_le_exp_iff.mpr (by nlinarith [le_of_not_ge hn, hα.le])
+
+/-- Every polynomially bounded cluster functional is analytic strictly below an upper
+endpoint with uniformly finite susceptibility. -/
+theorem analyticOnNhd_integral_cluster_functional {V : Type*} [Countable V]
+    (J : Sym2 V → ℝ≥0) (hJ : ∀ u, Summable fun v => (J s(u, v) : ℝ)) {R : ℝ}
+    (hR₀ : 0 ≤ R) (hR : ∀ u, ∑' v, (J s(u, v) : ℝ) ≤ R)
+    {b : ℝ≥0} (hM : ∃ M : ℝ≥0, ∀ x, chi (intensityProfile J b) x ≤ M)
+    (o : V) (f : Set V → ℝ) {K : ℝ} (hK : 0 ≤ K) (m : ℕ)
+    (hf : ∀ A : Finset V, |f (A : Set V)| ≤ K * ((A.card : ℝ) + 1) ^ m) :
+    AnalyticOnNhd ℝ
+      (fun β : ℝ => ∫ ω, f (cluster ω o) ∂law (intensityProfile J β.toNNReal))
+      (Ioo 0 (b : ℝ)) := by
+  classical
+  let I := {A : Finset V // o ∈ A}
+  let size : I → ℕ := fun A => A.1.card
+  let w : I → ℝ := fun A => f (A.1 : Set V)
+  let p : ℝ → I → ℝ := fun β A =>
+    (law (intensityProfile J β.toNNReal)).real {ω | cluster ω o = (A.1 : Set V)}
+  have hrate (A : I) := cluster_internal_boundary_intensity_le J hJ A.1 hR
+  choose F hF hreal hbound using fun A : I =>
+    exists_differentiable_clusterProbability J A.1 A.2 (hrate A).1
+  obtain ⟨α, C, hα, hC, htail⟩ := exists_uniform_real_cluster_tail J b o hM
+  have hp (u : ℝ) : Summable (p u) ∧ ∀ A, 0 ≤ p u A :=
+    ⟨(summable_real_clusterMass_and_size_le (intensityProfile J u.toNNReal) o).1,
+      fun _ => measureReal_nonneg⟩
+  have hs (u : ℝ) (hu : u ∈ Ioo 0 (b : ℝ)) (n : ℕ) :
+      (∑' i : {i // size i = n}, p u i) ≤ C * Real.exp (-α * n) :=
+    ((summable_real_clusterMass_and_size_le (intensityProfile J u.toNNReal) o).2 n).trans
+      (htail u.toNNReal (Real.toNNReal_le_iff_le_coe.mpr hu.2.le) n)
+  have hnorm (A : I) (z : ℂ) (u : ℝ) (hu : u ∈ Ioo 0 (b : ℝ)) (hz : ‖z‖ ≤ u) :
+      ‖F A z‖ ≤ Real.exp ((u - z.re) * R * size A) * p u A := by
+    have hu' := Real.coe_toNNReal u hu.1.le
+    have h := hbound A z u.toNNReal (hu' ▸ hz)
+    rw [hu'] at h
+    refine h.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ?_) ((hp u).2 A))
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left (hrate A).2
+      (sub_nonneg.mpr ((Complex.re_le_norm z).trans hz))
+  have hana := analyticOnNhd_re_tsum_of_cluster_bound size F p w m hR₀ hα hC hK
+    (fun i => hf i.1) hF (fun u _ => hp u) hs hnorm
+  intro β hβ
+  apply (hana β hβ).congr
+  filter_upwards [Ioo_mem_nhds hβ.1 hβ.2] with u hu
+  have hu' := Real.coe_toNNReal u hu.1.le
+  have hp' : u.toNNReal ≤ b := Real.toNNReal_le_iff_le_coe.mpr hu.2.le
+  obtain ⟨M, hM⟩ := hM
+  have hχ : chi (intensityProfile J u.toNNReal) o ≠ ⊤ :=
+    ne_top_of_le_ne_top ENNReal.coe_ne_top
+      ((chi_mono (fun e => intensityProfile_mono J hp' e) o).trans (hM o))
+  have hfin : ∀ᵐ ω ∂law (intensityProfile J u.toNNReal), (cluster ω o).Finite := by
+    rw [ae_iff]
+    simpa only [← Set.infinite_iff_not_finite] using
+      law_cluster_infinite_eq_zero_of_chi_ne_top _ o hχ
+  have hw := summable_pow_mul_exp_mul_of_size_mass_le size (p u) (hp u).1 (hp u).2 hC hα (hs u hu) m
+  have hw' : Summable fun A : I => ‖w A‖ * p u A := by
+    refine Summable.of_nonneg_of_le (fun A => mul_nonneg (norm_nonneg _) ((hp u).2 A))
+      (fun A => ?_) ((by simpa only [zero_mul, Real.exp_zero, mul_one] using hw :
+        Summable fun A => ((size A : ℝ) + 1) ^ m * p u A).mul_left K)
+    rw [Real.norm_eq_abs, mul_assoc]
+    exact mul_le_mul_of_nonneg_right (hf A.1) ((hp u).2 A)
+  rw [integral_cluster_eq_tsum_of_summable _ o f hfin hw']
+  have hc (A : I) : F A u = (p u A : ℂ) := by
+    have h := hreal A u.toNNReal
+    change F A ((u.toNNReal : ℝ) : ℂ) = _ at h
+    rw [hu'] at h
+    exact h
+  simp_rw [hc, ← Complex.ofReal_mul, ← Complex.ofReal_tsum, Complex.ofReal_re]
+
+/-- All cluster-size moments are analytic on the open interval below a uniformly
+subcritical endpoint. -/
+theorem analyticOnNhd_integral_clusterCard_pow {V : Type*} [Countable V]
+    (J : Sym2 V → ℝ≥0) (hJ : ∀ u, Summable fun v => (J s(u, v) : ℝ)) {R : ℝ}
+    (hR₀ : 0 ≤ R) (hR : ∀ u, ∑' v, (J s(u, v) : ℝ) ≤ R)
+    {b : ℝ≥0} (hM : ∃ M : ℝ≥0, ∀ x, chi (intensityProfile J b) x ≤ M)
+    (o : V) (m : ℕ) :
+    AnalyticOnNhd ℝ
+      (fun β : ℝ => ∫ ω, ((cluster ω o).ncard : ℝ) ^ m ∂law (intensityProfile J β.toNNReal))
+      (Ioo 0 (b : ℝ)) := by
+  apply analyticOnNhd_integral_cluster_functional J hJ hR₀ hR hM o
+    (fun A => (A.ncard : ℝ) ^ m) zero_le_one m
+  intro A
+  rw [abs_of_nonneg (by positivity), one_mul, Set.ncard_coe_finset]
+  exact pow_le_pow_left₀ (Nat.cast_nonneg _) (le_add_of_nonneg_right zero_le_one) _
+
+/-- The isolated-root sprinkling bound also lower-bounds the susceptibility increment. -/
+theorem chi_add_law_isolated_mul_le_chi_intensity_add {V : Type*} [Countable V]
+    (J : Sym2 V → ℝ≥0) (β δ : ℝ≥0) {x y : V} (hxy : x ≠ y) :
+    chi (intensityProfile J β) x +
+        law (intensityProfile J β) {ω | cluster ω x = {x}} *
+          law (intensityProfile J δ) {ω | s(x, y) ∈ ω} ≤
+      chi (intensityProfile J (β + δ)) x := by
+  classical
+  rw [chi_eq_tsum_tau, chi_eq_tsum_tau,
+    tsum_eq_add_tsum_ite (f := fun v => tau (intensityProfile J β) x v) y,
+    tsum_eq_add_tsum_ite (f := fun v => tau (intensityProfile J (β + δ)) x v) y,
+    add_right_comm]
+  refine add_le_add (tau_add_law_isolated_mul_le_tau_intensity_add J β δ hxy) ?_
+  exact ENNReal.tsum_le_tsum fun v => by
+    by_cases hv : v = y
+    · simp [hv]
+    · simpa only [ite_eq_right hv] using
+        tau_mono (fun e => intensityProfile_mono J le_self_add e) x v
 
 end PercLib.Percolation.Bond
