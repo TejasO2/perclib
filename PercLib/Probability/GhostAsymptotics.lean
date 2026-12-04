@@ -128,6 +128,7 @@ theorem lintegral_enat_eq_tsum (hT : Measurable T) :
   ext n
   congr 1
   ext ω
+  change (n : ℕ∞) < T ω ↔ ((n + 1 : ℕ) : ℕ∞) ≤ T ω
   induction T ω using ENat.recTopCoe with
   | top => simp
   | coe m => simp [Nat.succ_le_iff]
