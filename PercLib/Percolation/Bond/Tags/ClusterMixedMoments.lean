@@ -44,7 +44,7 @@ theorem cluster_mixed_moment_expansions {V : Type*} (u v : V) (F D : Finset V) :
         ∑' x, ∑' y, μ (conn u x ∩ conn v y)) :=
   ⟨fun ω => encard_cluster_inter_finset_eq_sum ω u F,
     fun ω => encard_cluster_inter_mul_eq_sum ω u v F D,
-    fun _ μ _ => lintegral_cluster_inter_mul μ u v F D,
-    fun _ μ _ => lintegral_cluster_mul μ u v⟩
+    fun μ => lintegral_cluster_inter_mul μ u v F D,
+    fun μ => lintegral_cluster_mul μ u v⟩
 
 end PercLib.Percolation.Bond
