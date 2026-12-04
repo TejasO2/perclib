@@ -1502,7 +1502,7 @@ theorem pow_mul_law_le_law_multiArmEventIn_of_sides (q : Sym2 (LatticeSite 2) �
   swap
   · refine le_trans (le_of_eq ?_) zero_le
     refine mul_eq_zero_of_right _ ?_
-    convert measure_empty (μ := law q)
+    convert measure_empty (μ := law q) using 2
     ext ω
     simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
     rintro ⟨a, b, γ, h₁, -, -, h₄, h₅, -⟩
