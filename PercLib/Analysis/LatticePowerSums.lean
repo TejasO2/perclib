@@ -552,4 +552,127 @@ private theorem volume_lattice_rounding_fiber {d : ℕ} {R : ℝ} (hR : 0 < R) (
       rw [← sub_div, show (x i : ℝ) + 1 / 2 - ((x i : ℝ) - 1 / 2) = 1 by ring, one_div]
     _ = _ := by simp
 
+private theorem rounded_coordinate_sub_le {R u : ℝ} (hR : 0 < R) :
+    |(⌊R * u + 1 / 2⌋ : ℤ) / R - u| ≤ (2 * R)⁻¹ := by
+  have hf₁ := Int.floor_le (R * u + 1 / 2)
+  have hf₂ := Int.lt_floor_add_one (R * u + 1 / 2)
+  rw [show (⌊R * u + 1 / 2⌋ : ℤ) / R - u =
+      ((⌊R * u + 1 / 2⌋ : ℤ) - R * u) / R by field_simp,
+    abs_div, abs_of_pos hR, show (2 * R)⁻¹ = (1 / 2) / R by field_simp]
+  exact div_le_div_of_nonneg_right (abs_le.mpr ⟨by linarith, by linarith⟩) hR.le
+
+private theorem norm_lattice_rounding_sub_le {d : ℕ} {R : ℝ} (hR : 0 < R)
+    (u : Fin d → ℝ) :
+    ‖toLp 2 (fun j => (⌊R * u j + 1 / 2⌋ : ℤ) / R) - toLp 2 u‖ ≤
+      Real.sqrt d * (2 * R)⁻¹ := by
+  apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
+  rw [PiLp.norm_sq_eq_of_L2, mul_pow, Real.sq_sqrt (by positivity)]
+  calc
+    _ ≤ ∑ _ : Fin d, ((2 * R)⁻¹) ^ 2 := by
+      apply sum_le_sum
+      intro j _
+      change ‖(⌊R * u j + 1 / 2⌋ : ℤ) / R - u j‖ ^ 2 ≤ ((2 * R)⁻¹) ^ 2
+      rw [Real.norm_eq_abs]
+      exact (sq_le_sq₀ (abs_nonneg _) (by positivity)).mpr (rounded_coordinate_sub_le hR)
+    _ = _ := by simp [nsmul_eq_mul]
+
+private theorem tendsto_lattice_rounding {d : ℕ} (u : Fin d → ℝ) :
+    Tendsto (fun R : ℝ => toLp 2 (fun j => (⌊R * u j + 1 / 2⌋ : ℤ) / R))
+      atTop (𝓝 (toLp 2 u : EuclideanSpace ℝ (Fin d))) := by
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  filter_upwards [eventually_gt_atTop (max 0 (Real.sqrt (d : ℝ) / (2 * ε)))] with R hR
+  have hR₀ : 0 < R := (le_max_left _ _).trans_lt hR
+  have hR₁ : Real.sqrt (d : ℝ) < (2 * ε) * R :=
+    (div_lt_iff₀ (by positivity)).mp ((le_max_right _ _).trans_lt hR)
+  rw [dist_eq_norm]
+  refine (norm_lattice_rounding_sub_le hR₀ u).trans_lt ?_
+  rw [← div_eq_mul_inv, div_lt_iff₀ (by positivity)]
+  nlinarith
+
+open MeasureTheory in
+private theorem integral_lattice_rounding {d : ℕ} {R : ℝ} (hR : 0 < R)
+    (s : Finset (Fin d → ℤ)) (g : (Fin d → ℤ) → ℝ) :
+    (∫ u : Fin d → ℝ, if (fun j => ⌊R * u j + 1 / 2⌋) ∈ s
+      then g (fun j => ⌊R * u j + 1 / 2⌋) else 0) =
+      (R⁻¹) ^ d * ∑ x ∈ s, g x := by
+  classical
+  let Q (u : Fin d → ℝ) (j : Fin d) := ⌊R * u j + 1 / 2⌋
+  let A (x : Fin d → ℤ) : Set (Fin d → ℝ) := {u | Q u = x}
+  have hA (x : Fin d → ℤ) : MeasurableSet (A x) :=
+    (measurableSet_singleton x).preimage (measurable_lattice_rounding R)
+  have hfin (x : Fin d → ℤ) : volume (A x) ≠ ∞ := by
+    change volume {u : Fin d → ℝ | (fun j => ⌊R * u j + 1 / 2⌋) = x} ≠ ∞
+    rw [lattice_rounding_fiber hR, volume_pi_Ico]
+    finiteness
+  have hg (x : Fin d → ℤ) : Integrable ((A x).indicator (fun _ => g x)) :=
+    (integrable_indicator_iff (hA x)).mpr (integrableOn_const (hfin x))
+  have hfun (u : Fin d → ℝ) :
+      (if Q u ∈ s then g (Q u) else 0) = ∑ x ∈ s, (A x).indicator (fun _ => g x) u := by
+    by_cases h : Q u ∈ s
+    · rw [ite_eq_left h, sum_eq_single (Q u)]
+      · simp [A]
+      · intro x _ hx
+        simp [A, Ne.symm hx]
+      · exact fun hn => (hn h).elim
+    · rw [ite_eq_right h]
+      symm
+      apply sum_eq_zero
+      intro x hx
+      have hne : Q u ≠ x := fun e => h (e.symm ▸ hx)
+      simp [A, hne]
+  change (∫ u : Fin d → ℝ, if Q u ∈ s then g (Q u) else 0) = _
+  simp_rw [hfun]
+  rw [integral_finsetSum s (fun x _ => hg x), mul_sum]
+  apply sum_congr rfl
+  intro x _
+  rw [integral_indicator_const _ (hA x), smul_eq_mul, measureReal_def]
+  exact congrArg (fun r : ℝ => r * g x) (volume_lattice_rounding_fiber hR x)
+
+private theorem tendsto_lattice_rounding_power {d : ℕ} (p : ℝ) (u : Fin d → ℝ)
+    (hu : u ≠ 0) (hbd : ∀ j, |u j| ≠ 1) :
+    Tendsto (fun R : ℝ =>
+      if (fun j => ⌊R * u j + 1 / 2⌋) ∈ Icc (fun _ => -⌊R⌋) (fun _ => ⌊R⌋) then
+        ‖toLp 2 (fun j => (⌊R * u j + 1 / 2⌋ : ℤ) / R)‖ ^ p else 0)
+      atTop (𝓝 ((Set.Icc (-1 : Fin d → ℝ) 1).indicator
+        (fun v => ‖toLp 2 v‖ ^ p) u)) := by
+  classical
+  let V (R : ℝ) : EuclideanSpace ℝ (Fin d) :=
+    toLp 2 (fun j => (⌊R * u j + 1 / 2⌋ : ℤ) / R)
+  let Q (R : ℝ) (j : Fin d) := ⌊R * u j + 1 / 2⌋
+  let B (R : ℝ) := Icc (fun _ : Fin d => -⌊R⌋) (fun _ => ⌊R⌋)
+  have hV : Tendsto V atTop (𝓝 (toLp 2 u)) := tendsto_lattice_rounding u
+  have hcoord (j : Fin d) : Tendsto (fun R => |V R j|) atTop (𝓝 |u j|) :=
+    (continuous_abs.continuousAt.comp (PiLp.continuous_apply 2 j).continuousAt).tendsto.comp hV
+  have hmem (R : ℝ) (hR : 0 < R) : Q R ∈ B R ↔ ∀ j, |V R j| ≤ 1 := by
+    rw [mem_lattice_box_iff]
+    apply forall_congr'
+    intro j
+    change |(Q R j : ℝ)| ≤ R ↔ |(Q R j : ℝ) / R| ≤ 1
+    rw [abs_div, abs_of_pos hR, div_le_iff₀ hR, one_mul]
+  have hu' : ‖toLp 2 u‖ ≠ 0 := fun he => hu (toLp_eq_zero.mp (norm_eq_zero.mp he))
+  by_cases hin : u ∈ Set.Icc (-1 : Fin d → ℝ) 1
+  · rw [Set.indicator_of_mem hin]
+    have hlt (j : Fin d) : |u j| < 1 :=
+      lt_of_le_of_ne (abs_le.mpr ⟨hin.1 j, hin.2 j⟩) (hbd j)
+    have hm : ∀ᶠ R in atTop, Q R ∈ B R := by
+      filter_upwards [eventually_gt_atTop (0 : ℝ),
+        eventually_all.mpr (fun j => (hcoord j).eventually (eventually_lt_nhds (hlt j)))]
+        with R hR hh
+      exact (hmem R hR).mpr fun j => (hh j).le
+    have hpow : Tendsto (fun R => ‖V R‖ ^ p) atTop (𝓝 (‖toLp 2 u‖ ^ p)) :=
+      (Real.continuousAt_rpow_const _ _ (Or.inl hu')).tendsto.comp hV.norm
+    refine hpow.congr' ?_
+    exact hm.mono fun R hR => by change ‖V R‖ ^ p = _; rw [ite_eq_left hR]
+  · rw [Set.indicator_of_notMem hin]
+    have hj : ∃ j, 1 < |u j| := by
+      by_contra! h
+      exact hin ⟨fun j => (abs_le.mp (h j)).1, fun j => (abs_le.mp (h j)).2⟩
+    obtain ⟨j, hj⟩ := hj
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ), (hcoord j).eventually (eventually_gt_nhds hj)]
+      with R hR hRJ
+    change 0 = if Q R ∈ B R then ‖V R‖ ^ p else 0
+    rw [ite_eq_right fun h => hRJ.not_ge ((hmem R hR).mp h j)]
+
 end PercLib.Analysis
