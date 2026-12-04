@@ -644,6 +644,8 @@ public import PercLib.Probability.OffspringTransform
 public import PercLib.Probability.ObservedKernel.Defs
 public import PercLib.Probability.ObservedKernel
 public import PercLib.Probability.Tags.ObservedKernel
+public import PercLib.Probability.TotalProgeny
+public import PercLib.Probability.Tags.TotalProgeny
 public import PercLib.Probability.OpenEventHarris
 public import PercLib.Probability.PaleyZygmund
 public import PercLib.Probability.PartitionSizeMoments
