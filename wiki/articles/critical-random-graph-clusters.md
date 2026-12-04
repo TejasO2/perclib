@@ -36,7 +36,7 @@
 
 ## Definitions and setting {#section-setting}
 
-<p>The graph $G(n,p)$ has vertex set $[n]=\{1,\ldots,n\}$ and each unordered pair of distinct vertices is an edge independently with probability $p$. Write $K_v$ for the <a href="/articles/connectivity/">component of $v$</a>, including $v$ itself, and $L_1=\max_v|K_v|$ for the largest component size. Its susceptibility is $\chi_n(p)=\mathbb E_p|K_1|$.</p>
+<p>The graph $G(n,p)$ has vertex set $[n]=\{1,\ldots,n\}$ and each unordered pair of distinct vertices is an edge independently with probability $p$. Write $K_v$ for the <a href="/articles/connectivity/">component of $v$</a>, including $v$ itself, and $L_1=\max_v|K_v|$ for the largest component size. The susceptibility of $G(n,p)$ is $\chi_n(p)=\mathbb E_p|K_1|$.</p>
 <p>For an integer $m\ge0$, let $T_m$ be the total progeny of a <a href="/articles/branching-processes/">Galton–Watson process</a> started from one individual with offspring law $\operatorname{Bin}(m,p)$. It includes the initial individual and may be infinite; $T_0=1$.</p>
 <p>In the critical window, $p_n=(1+\theta n^{-1/3})/n$, with fixed $\theta\in\mathbb R$ and $n$ sufficiently large that $p_n\in[0,1]$. Write $a_+=\max\{a,0\}$. Constants and thresholds are uniform in the additional tail parameters exactly as specified in each statement.</p>
 
@@ -81,7 +81,7 @@
 
 <p><em>The centre of the window.</em> With $\theta=0$, the parameter is $p_n=1/n$. The <a href="#section-tails">root-tail theorem</a> gives square-root order for $1\le k\le rn^{2/3}$ at each fixed $r>0$, and the <a href="#section-largest">largest-component theorem</a> gives the two-thirds scale.</p>
 <p><em>The negative side.</em> For $\theta<0$, the upper comparison process has mean $np_n<1$, so its finite expected total progeny gives the susceptibility upper bound $\chi_n(p_n)\le n^{1/3}/|\theta|$. The lower-tail proof for the largest component uses this side of the window at $\theta'=\min(\theta,-1)$, then transfers the bound by the <a href="/articles/product-model/">monotone coupling</a>.</p>
-<p><em>The first volume threshold.</em> For $k=1$, the component and both comparison progenies contain their roots, so all three probabilities in the <a href="#section-exploration">exploration sandwich</a> equal one. For $k=n$, the lower comparison has $T_0=1$.</p>
+<p><em>The first volume threshold.</em> For $k=1$, the component and both comparison progenies contain their roots, so all three probabilities in the <a href="#section-exploration">exploration sandwich</a> equal one. For $k=n\ge2$, the lower comparison is $T_0=1<k$, so the lower bound is trivial.</p>
 
 ## Idea of the proofs {#section-idea}
 
