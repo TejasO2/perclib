@@ -1,4 +1,4 @@
-# Automatic merge of proof-only pull requests (D-37, rulings 9e and 10(2)).
+# Automatic merge of proof-only pull requests (D-37).
 #
 # THIS WORKFLOW DOES NOTHING until Tom enables it. Both of these are repository settings
 # that only an administrator can make:

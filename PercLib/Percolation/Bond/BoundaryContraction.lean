@@ -318,11 +318,11 @@ theorem law_reach_not_localConn_le_firstExit [Countable V] (q : Sym2 V → unitI
     _ ≤ ∑ x ∈ S, ∑' y, law q (⋃ K ∈ S.powerset, H K x y) :=
         Finset.sum_le_sum fun _ _ => measure_iUnion_le _
     _ ≤ ∑ x ∈ S, ∑' y, ∑ K ∈ S.powerset, law q (H K x y) :=
-        Finset.sum_le_sum fun _ _ => ENNReal.tsum_le_tsum fun _ =>
+        Finset.sum_le_sum fun _ _ => tsum_le_tsum fun _ =>
           measure_biUnion_finset_le _ _
     _ ≤ ∑ x ∈ S, ∑' y, if y ∈ S then 0 else τ x *
           (unitInterval.toNNReal (q s(x, y)) : ℝ≥0∞) * P y := by
-        refine Finset.sum_le_sum fun x hx => ENNReal.tsum_le_tsum fun y => ?_
+        refine Finset.sum_le_sum fun x hx => tsum_le_tsum fun y => ?_
         refine (Finset.sum_le_sum fun K hK => hjoint x hx y K hK).trans ?_
         by_cases hyS : y ∈ S
         · simp [hyS]
@@ -387,8 +387,8 @@ theorem law_reach_le_firstExit [Countable V] (q : Sym2 V → unitInterval) {S A 
     exact ⟨b, hbB, h, fun ⟨_, hb, _⟩ => (hB hbB).2 (hS'S hb)⟩
   refine (measure_mono hRsub).trans ((law_reach_not_localConn_le_firstExit q S'
     (A ∩ (F : Set V)) B huS').trans ?_)
-  refine (Finset.sum_le_sum fun x _ => ENNReal.tsum_le_tsum fun y => ?_).trans
-    (ENNReal.sum_le_tsum S')
+  refine (Finset.sum_le_sum fun x _ => tsum_le_tsum fun y => ?_).trans
+    (sum_le_tsum S')
   by_cases hyS : y ∈ S
   · by_cases hyF : y ∈ F
     · have : y ∈ S' := Finset.mem_filter.mpr ⟨hyF, hyS⟩
@@ -458,7 +458,7 @@ theorem tsum_law_induce_conn_le_of_boundary_contraction [Countable V]
     ne_top_of_le_ne_top (ENNReal.natCast_ne_top Λ.card)
       (iSup_le fun y => tsum_law_induce_conn_le_card Λ y)
   have hW0 : ∀ y, y ∉ Λ → W y = 0 := fun y hy =>
-    ENNReal.tsum_eq_zero.mpr fun v => law_induce_conn_eq_zero_of_notMem (Or.inl hy)
+    tsum_eq_zero_iff.mpr fun v => law_induce_conn_eq_zero_of_notMem (Or.inl hy)
   -- The recursive bound `W y ≤ B + a M`.
   have hstep : ∀ y, W y ≤ B + a * M := by
     intro y
@@ -496,8 +496,8 @@ theorem tsum_law_induce_conn_le_of_boundary_contraction [Countable V]
           law q (localConn (S' : Set V) y z) *
           (unitInterval.toNNReal (q s(z, w)) : ℝ≥0∞) *
           law q (localConn (Λ : Set V) w v)) ≤ a * M := by
-      rw [Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
-      rw [Finset.sum_congr rfl fun z _ => ENNReal.tsum_comm]
+      rw [Summable.tsum_finsetSum fun _ _ => CompleteLattice.summable]
+      rw [Finset.sum_congr rfl fun z _ => tsum_comm]
       have hinner : ∀ z ∈ S', ∀ w, ∑' v, (if w ∈ S' then 0 else
           law q (localConn (S' : Set V) y z) *
           (unitInterval.toNNReal (q s(z, w)) : ℝ≥0∞) *
@@ -521,7 +521,7 @@ theorem tsum_law_induce_conn_le_of_boundary_contraction [Countable V]
       calc _ ≤ ∑ z ∈ S', ∑' w, (if w ∈ Sx y then 0 else
             law q (localConn (Sx y : Set V) y z) *
             (unitInterval.toNNReal (q s(z, w)) : ℝ≥0∞)) * M :=
-            Finset.sum_le_sum fun z hz => ENNReal.tsum_le_tsum fun w => hinner z hz w
+            Finset.sum_le_sum fun z hz => tsum_le_tsum fun w => hinner z hz w
         _ ≤ ∑ z ∈ Sx y, ∑' w, (if w ∈ Sx y then 0 else
             law q (localConn (Sx y : Set V) y z) *
             (unitInterval.toNNReal (q s(z, w)) : ℝ≥0∞)) * M :=
@@ -535,9 +535,9 @@ theorem tsum_law_induce_conn_le_of_boundary_contraction [Countable V]
           law q (localConn (S' : Set V) y z) *
           (unitInterval.toNNReal (q s(z, w)) : ℝ≥0∞) *
           law q (localConn (Λ : Set V) w v)) :=
-          ENNReal.tsum_le_tsum hsplit
+          tsum_le_tsum hsplit
       _ ≤ B + a * M := by
-          rw [ENNReal.tsum_add]
+          rw [tsum_add]
           exact add_le_add hint hbd
   -- Solve `M ≤ B + a M`.
   have hMle : M ≤ B + a * M := iSup_le hstep
@@ -607,7 +607,7 @@ theorem chi_le_of_rowSum_le [Countable V] (q : Sym2 V → unitInterval) {a : ℝ
     (N := 1) (fun x => by simp) ha (fun y => ?_) x
   · simpa using h
   rw [boundaryFlux_def, Finset.sum_singleton]
-  refine le_trans (ENNReal.tsum_le_tsum fun v => ?_) (hrow y)
+  refine le_trans (tsum_le_tsum fun v => ?_) (hrow y)
   by_cases hv : v = y
   · simp [hv]
   · have hv' : v ∉ ({y} : Finset V) := by simpa using hv

@@ -215,10 +215,10 @@ theorem localConn_iff_of_closed {S W : Set V} {η η' : Config V}
   constructor
   · intro h
     exact localConn_mono_set inter_subset_left _ _ (localConn_mono_of_forall_mem
-      (fun a ha b _ hab => (hag a ha.2 b).1 hab) (mem_localConn_inter_of_closed hcl hx h))
+      (fun a ha b _ hab => by exact (hag a ha.2 b).1 hab) (mem_localConn_inter_of_closed hcl hx h))
   · intro h
     exact localConn_mono_set inter_subset_left _ _ (localConn_mono_of_forall_mem
-      (fun a ha b _ hab => (hag a ha.2 b).2 hab) (mem_localConn_inter_of_closed hcl' hx h))
+      (fun a ha b _ hab => by exact (hag a ha.2 b).2 hab) (mem_localConn_inter_of_closed hcl' hx h))
 
 /-- The vertices joined inside `A` to a set `T` are closed under the open pairs inside `A`. -/
 theorem exists_mem_localConn_of_mem {A T : Set V} {η : Config V} {v u : V}
@@ -2279,7 +2279,8 @@ theorem exists_abs_toReal_cond_armEvent_sub_le (z : LatticeSite 2)
           {ω | (S : Set (Sym2 (LatticeSite 2))) ⊆ ω}| ≤ ε / 4 ^ F.card := by
     intro S hS
     rw [measureReal_def, measureReal_def]
-    refine hn₀ q hq _ (fun ω ω' h hSω => hSω.trans h) (measurableSet_setOf_finset_coe_subset S)
+    refine hn₀ q hq _ (fun ω ω' h hSω => by exact hSω.trans h)
+      (measurableSet_setOf_finset_coe_subset S)
       ?_ m n hm hn
     intro ω ω' h
     have hSQ : (↑S : Set (Sym2 (LatticeSite 2))) ⊆ {e | e ∉ (zdGraph 2).edgeSet ∨

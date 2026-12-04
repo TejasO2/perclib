@@ -163,7 +163,7 @@ theorem tsum_ite_sqrt_sum_sq_lt_rpow_le {a : ℝ} (ha : 0 ≤ a) (had : a < d) {
     · exact le_rfl
   have hle : ∑' z, ENNReal.ofReal (φ z) ≤
       ENNReal.ofReal (3 ^ d * 2 ^ a / (1 - 2 ^ (a - d)) * t ^ ((d : ℝ) - a)) := by
-    refine le_trans (ENNReal.tsum_le_tsum fun z => ?_) hE
+    refine le_trans (tsum_le_tsum fun z => ?_) hE
     simp only [φ]
     split_ifs with h1 h2
     · exact le_rfl

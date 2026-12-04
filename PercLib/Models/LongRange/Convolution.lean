@@ -76,9 +76,9 @@ its mass. No symmetry of the kernel or of the gauge is needed. -/
   have hs1 : (∑' z, k (z-x)) = ∑' z, k z := (Equiv.subRight x).tsum_eq k
   have hs2 : (∑' z, k (y-z)) = ∑' z, k z := (Equiv.subLeft y).tsum_eq k
   calc
-    _ ≤ ∑' z, D * k (y-x) * (k (y-z) + k (z-x)) := ENNReal.tsum_le_tsum hpoint
+    _ ≤ ∑' z, D * k (y-x) * (k (y-z) + k (z-x)) := tsum_le_tsum hpoint
     _ = D * k (y-x) * ((∑' z, k z) + ∑' z, k z) := by
-      rw [ENNReal.tsum_mul_left, ENNReal.tsum_add, hs1, hs2]
+      rw [ENNReal.tsum_mul_left, tsum_add, hs1, hs2]
     _ ≤ D * k (y-x) * (M+M) := by gcongr
     _ = _ := by rw [← two_mul]; ac_rfl
 
@@ -86,7 +86,7 @@ its mass. No symmetry of the kernel or of the gauge is needed. -/
 theorem nnnorm_rpow_neg_le_of_le_twice {G : Type*} [NormedAddCommGroup G]
     {s : ℝ} (hs : 0 ≤ s) {u w : G} (hw : w ≠ 0) (h : ‖w‖₊ ≤ 2 * ‖u‖₊) :
     ‖u‖₊ ^ (-s) ≤ (2:ℝ≥0) ^ s * ‖w‖₊ ^ (-s) := by
-  have hp : 0 < ‖w‖₊ := nnnorm_pos.mpr hw
+  have hp : 0 < ‖w‖₊ := nnNorm_pos.mpr hw
   have hb : (2:ℝ≥0)^s * (2 * ‖u‖₊)^(-s) ≤ (2:ℝ≥0)^s * ‖w‖₊^(-s) := by
     gcongr 1
     exact NNReal.rpow_le_rpow_of_nonpos hp h (neg_nonpos.mpr hs)
@@ -103,8 +103,8 @@ theorem powerKernel_doubling {G : Type*} [NormedAddCommGroup G]
       (((2:ℝ≥0)^s : ℝ≥0) : ℝ≥0∞) *
         (if w = 0 then 0 else (‖w‖₊ ^ (-s) : ℝ≥0∞)) := by
   simp only [hu, hw, ↓reduceIte]
-  rw [← ENNReal.coe_rpow_of_ne_zero ((nnnorm_pos.mpr hu).ne'),
-    ← ENNReal.coe_rpow_of_ne_zero ((nnnorm_pos.mpr hw).ne'), ← ENNReal.coe_mul,
+  rw [← ENNReal.coe_rpow_of_ne_zero ((nnNorm_pos.mpr hu).ne'),
+    ← ENNReal.coe_rpow_of_ne_zero ((nnNorm_pos.mpr hw).ne'), ← ENNReal.coe_mul,
     ENNReal.coe_le_coe]
   exact nnnorm_rpow_neg_le_of_le_twice hs hw h
 
@@ -118,7 +118,7 @@ open Classical in
       (if y-z = 0 then 0 else (‖y-z‖₊ ^ (-s) : ℝ≥0∞)) ≤
       2 * (((2:ℝ≥0)^s : ℝ≥0) : ℝ≥0∞) * M * (‖y-x‖₊ ^ (-s) : ℝ≥0∞) := by
   simpa only [ite_eq_left rfl, ite_eq_right (sub_ne_zero.mpr hxy.symm)] using
-    tsum_mul_le_of_doubling (fun z : G => ‖z‖₊) nnnorm_add_le
+    tsum_mul_le_of_doubling (fun z : G => ‖z‖₊) nnNorm_add_le
       (fun z => if z = 0 then 0 else (‖z‖₊ ^ (-s) : ℝ≥0∞)) (by simp)
       (fun _ _ hu hw h => powerKernel_doubling hs hu hw h) hM hxy
 
@@ -161,14 +161,14 @@ example : ∃ M : ℝ≥0∞, M < ⊤ ∧
       (if 1-z = 0 then 0 else (‖1-z‖₊ ^ (-2:ℝ) : ℝ≥0∞))) ≤ 8 * M := by
   have hs : Summable (fun z : ℤ => ‖z‖₊ ^ (-2:ℝ)) := by
     rw [← NNReal.summable_coe]
-    simpa only [NNReal.coe_rpow, coe_nnnorm, Int.norm_eq_abs] using
+    simpa only [NNReal.coe_rpow, coe_nnNorm, Int.norm_eq_abs] using
       (Real.summable_abs_int_rpow (b := 2) (by norm_num))
   have he (z : ℤ) : (if z = 0 then 0 else (‖z‖₊ ^ (-2:ℝ) : ℝ≥0∞)) =
       ((‖z‖₊ ^ (-2:ℝ) : ℝ≥0) : ℝ≥0∞) := by
     by_cases hz : z = 0
     · subst z; norm_num
     · simp only [hz, ↓reduceIte,
-        ENNReal.coe_rpow_of_ne_zero (nnnorm_pos.mpr hz).ne']
+        ENNReal.coe_rpow_of_ne_zero (nnNorm_pos.mpr hz).ne']
   let M : ℝ≥0∞ := ∑' z : ℤ, (if z = 0 then 0 else (‖z‖₊ ^ (-2:ℝ) : ℝ≥0∞))
   have hM : M < ⊤ := by
     simp only [M, he]

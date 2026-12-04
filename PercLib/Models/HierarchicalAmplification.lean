@@ -228,7 +228,7 @@ theorem measure_count_le_le {Ω ι : Type*} [MeasurableSpace Ω] {μ : Measure �
   have h := HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun hindX hsub ht
   have hc : 2 * ((∑ _i ∈ s, ((‖(1 : ℝ) - 0‖₊ / 2) ^ 2 : ℝ≥0) : ℝ≥0) : ℝ) = s.card / 2 := by
     rw [NNReal.coe_sum]
-    simp only [sub_zero, nnnorm_one, Finset.sum_const, nsmul_eq_mul, NNReal.coe_pow,
+    simp only [sub_zero, nnNorm_one, Finset.sum_const, nsmul_eq_mul, NNReal.coe_pow,
       NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat]
     ring
   rw [hc] at h

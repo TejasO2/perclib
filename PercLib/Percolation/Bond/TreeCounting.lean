@@ -270,7 +270,7 @@ theorem chi_le_inv_one_sub_of_degree_le [Countable V] (G : SimpleGraph V) [G.Loc
     (x : V) :
     chi q x ≤ (1 - (Δ : ℝ≥0∞) ^ 2 * (unitInterval.toNNReal p : ℝ≥0∞))⁻¹ := by
   rw [chi_eq_tsum_law_le_encard, ← ENNReal.tsum_geometric]
-  exact ENNReal.tsum_le_tsum fun n => law_le_encard_cluster_le G hΔ q p hoff hle x n
+  exact tsum_le_tsum fun n => law_le_encard_cluster_le G hΔ q p hoff hle x n
 
 /-! ### Non-vacuity -/
 

@@ -274,7 +274,7 @@ theorem tsum_monomial_fibre_le_left {N : PercLib.Analysis.ModelNorm (Fin d → �
           ((∫⁻ ω, (if x ∈ cluster ω o then (1 : ℝ≥0∞) else 0) *
               ((cluster ω o).encard : ℝ≥0∞) ^ l ∂(law q)) *
             (∫⁻ ω, ((cluster ω o).encard : ℝ≥0∞) ^ m ∂(law q))) :=
-        ENNReal.tsum_le_tsum fun y => mul_le_mul' le_rfl (hfibre y)
+        tsum_le_tsum fun y => mul_le_mul' le_rfl (hfibre y)
     _ ≤ (S.card : ℝ≥0∞) * (K * ((∫⁻ ω, (if x ∈ cluster ω o then (1 : ℝ≥0∞) else 0) *
             ((cluster ω o).encard : ℝ≥0∞) ^ l ∂(law q)) *
           (∫⁻ ω, ((cluster ω o).encard : ℝ≥0∞) ^ m ∂(law q)))) :=
@@ -418,7 +418,7 @@ theorem tsum_monomial_fibre_le_right {N : PercLib.Analysis.ModelNorm (Fin d → 
           ((∫⁻ ω, (if x ∈ cluster ω o then (1 : ℝ≥0∞) else 0) *
               ((cluster ω o).encard : ℝ≥0∞) ^ l ∂(law q)) *
             (∫⁻ ω, ((cluster ω o).encard : ℝ≥0∞) ^ m ∂(law q))) :=
-        ENNReal.tsum_le_tsum fun x => mul_le_mul' le_rfl (hfibre x)
+        tsum_le_tsum fun x => mul_le_mul' le_rfl (hfibre x)
     _ = (∑' x : Fin d → ℤ, c (s(x, y)) *
           (∫⁻ ω, (if x ∈ cluster ω o then (1 : ℝ≥0∞) else 0) *
             ((cluster ω o).encard : ℝ≥0∞) ^ l ∂(law q))) *
@@ -745,7 +745,7 @@ theorem tsum_dilated_root_monomial_ne_top (μ : Measure (Config (Fin d → ℤ))
         ((cluster ω o).encard : ℝ≥0∞) ^ l ∂μ))
       = ∑ z ∈ S, ∑' y : Fin d → ℤ, ∫⁻ ω, (if z + y ∈ cluster ω o then (1 : ℝ≥0∞) else 0) *
         ((cluster ω o).encard : ℝ≥0∞) ^ l ∂μ from
-    Summable.tsum_finsetSum (fun z _ => ENNReal.summable)]
+    Summable.tsum_finsetSum (fun z _ => CompleteLattice.summable)]
   rw [show (∑ z ∈ S, ∑' y : Fin d → ℤ, ∫⁻ ω, (if z + y ∈ cluster ω o then (1 : ℝ≥0∞) else 0) *
         ((cluster ω o).encard : ℝ≥0∞) ^ l ∂μ)
       = ∑ _z ∈ S, (∑' y : Fin d → ℤ, ∫⁻ ω, (if y ∈ cluster ω o then (1 : ℝ≥0∞) else 0) *

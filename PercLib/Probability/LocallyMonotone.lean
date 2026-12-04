@@ -338,7 +338,7 @@ example (p : ℕ → unitInterval) :
     prodBernoulli p ((List.replicate 2 {ω : Set ℕ | 0 ∉ ω ∨ 1 ∉ ω}).foldl disjointOccurrence
       Set.univ) ≤ prodBernoulli p {ω : Set ℕ | 0 ∉ ω ∨ 1 ∉ ω} ^ 2 :=
   prodBernoulli_foldl_replicate_le_pow_of_isLowerSet p
-    (fun _ _ h hb => hb.imp (fun h0 h0' => h0 (h h0')) (fun h1 h1' => h1 (h h1')))
+    (fun _ _ h hb => by exact hb.imp (fun h0 h0' => h0 (h h0')) (fun h1 h1' => h1 (h h1')))
     ((measurableSet_mem 0).compl.union (measurableSet_mem 1).compl) 2
 
 end Witnesses

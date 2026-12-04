@@ -167,7 +167,7 @@ theorem iInf_pow_partialProgeny_eq_tsum {s : ℝ≥0∞} (hs : s < 1) (ω : ℕ 
     exact le_antisymm (iInf_le_of_le N (by change s ^ a N ≤ s ^ k; rw [hN]))
       (le_iInf fun n => pow_le_pow_of_le_one zero_le hs.le (hle n))
   · push Not at hk
-    rw [ENNReal.tsum_eq_zero.2 fun j => by simp [hk j]]
+    rw [tsum_eq_zero_iff.2 fun j => by simp [hk j]]
     refine le_antisymm ?_ zero_le
     have hunb : ∀ M : ℕ, ∃ n, M ≤ a n := by
       intro M

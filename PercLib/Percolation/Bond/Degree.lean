@@ -132,7 +132,7 @@ theorem lintegral_encard_boundary_pairs [Countable V] (q : Sym2 V → unitInterv
   simp_rw [hpt]
   rw [lintegral_tsum fun z => (measurable_const.indicator (hE z)).aemeasurable]
   simp_rw [lintegral_indicator_const (hE _), one_mul]
-  rw [ENNReal.tsum_prod', tsum_eq_sum (s := Λ)]
+  rw [tsum_prod', tsum_eq_sum (s := Λ)]
   · refine Finset.sum_congr rfl fun x hx => tsum_congr fun y => ?_
     by_cases hy : y ∈ Λ
     · simp [E, hy]
@@ -143,7 +143,7 @@ theorem lintegral_encard_boundary_pairs [Countable V] (q : Sym2 V → unitInterv
       rw [this, law_adj]
       simp only [hxy, ↓reduceIte]
   · intro x hx
-    refine ENNReal.tsum_eq_zero.2 fun y => ?_
+    refine tsum_eq_zero_iff.2 fun y => ?_
     have : E (x, y) = ∅ := by ext ω; simp [E, hx]
     rw [this, measure_empty]
 

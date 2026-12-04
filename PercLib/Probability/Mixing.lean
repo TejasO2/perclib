@@ -48,14 +48,21 @@ theorem exists_finset_measure_symmDiff_lt (μ : Measure (Set ι)) [IsFiniteMeasu
     {A : Set (Set ι)} (hA : MeasurableSet A) {ε : ℝ≥0∞} (hε : 0 < ε) :
     ∃ (F : Finset ι) (S : Set (F → Prop)), MeasurableSet S ∧
       μ ({ω : Set ι | (fun i : F => (i : ι) ∈ ω) ∈ S} ∆ A) < ε := by
-  obtain ⟨t, ht, hlt⟩ := exists_measure_symmDiff_lt_of_generateFrom_isSetRing (μ := μ)
-    (C := (measurableCylinders (fun _ : ι => Prop) : Set (Set (Set ι))))
+  -- Transport to `ι → Prop`, where `measurableCylinders` lives.
+  let e : (ι → Prop) ≃ᵐ Set ι := MeasurableEquiv.setOfPred
+  obtain ⟨t, ht, hlt⟩ := exists_measure_symmDiff_lt_of_generateFrom_isSetRing
+    (μ := μ.map e.symm) (C := measurableCylinders (fun _ : ι => Prop))
     isSetRing_measurableCylinders
     ⟨{Set.univ}, countable_singleton _,
       Set.singleton_subset_iff.2 (univ_mem_measurableCylinders (fun _ : ι => Prop)), by simp⟩
-    generateFrom_measurableCylinders.symm hA hε
+    generateFrom_measurableCylinders.symm (e.measurable hA) hε
   obtain ⟨F, S, hS, rfl⟩ := (mem_measurableCylinders _).1 ht
-  exact ⟨F, S, hS, hlt⟩
+  refine ⟨F, S, hS, ?_⟩
+  rw [e.symm.map_apply] at hlt
+  convert hlt using 2
+  ext ω
+  simp only [e, symmDiff_def, cylinder, Set.mem_union, Set.mem_sdiff, Set.mem_preimage]
+  rfl
 
 /-- A finite cylinder event is measurable. -/
 theorem measurableSet_finset_cylinder (F : Finset ι) {S : Set (F → Prop)}

@@ -302,7 +302,7 @@ example :
   apply Set.eq_empty_iff_forall_notMem.mpr
   intro ω h
   obtain ⟨F, _, hF, _, _, _, _, hFA, _⟩ :=
-    (mem_disjointOccurrence_iff_open (fun _ _ h hi => hi.mono h) isUpperSet_univ ω).mp h
+    (mem_disjointOccurrence_iff_open (fun _ _ h hi => by exact hi.mono h) isUpperSet_univ ω).mp h
   exact hFA hF
 
 end PercLib.Probability

@@ -181,7 +181,7 @@ theorem tsum_projFibre_exactKernel [NeZero L] {s : ℝ} (hL : 1 < (L : ℝ)) (hs
         (sub_nonneg.mpr hr1.le)), pow_add]
       congr 1
       ring
-  rw [hfun, ENNReal.tsum_add, tsum_ite_eq]
+  rw [hfun, tsum_add, tsum_ite_eq]
 
 /-- `L^d L^{-(d+α)} = L^{-α}`. -/
 theorem pow_mul_rpow_neg_add (hL : 0 < (L : ℝ)) (d : ℕ) (α : ℝ) :
@@ -253,7 +253,7 @@ theorem hasSum_projFibre_exactKernel (hL : 2 ≤ L) {α : ℝ} (hα : 0 < α) {n
       (L : ℝ) ^ (-α) / (1 - (L : ℝ) ^ (-α)) * (L : ℝ) ^ (-((d + α) * n)) :=
     add_nonneg (NNReal.coe_nonneg _) (mul_nonneg (div_nonneg (rpow_neg_nonneg hL1)
       (by linarith)) (Real.rpow_nonneg (by linarith) _))
-  have h := ENNReal.summable.hasSum
+  have h := CompleteLattice.summable.hasSum
     (f := fun z : projFibre n y => (exactKernel (L : ℝ) (d + α) s(x, z) : ℝ≥0∞))
   rw [tsum_projFibre_exactKernel_eq_ofReal hL hα hx hy hxy] at h
   have h' := NNReal.hasSum_coe.mpr (ENNReal.hasSum_coe.mp h)

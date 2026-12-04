@@ -544,7 +544,7 @@ theorem ConvexOn.exists_lipschitzWith_tendsto {φ : ℝ → ℝ} (hφ : ConvexOn
       simp only [hℓ, smul_eq_mul]; linear_combination (σ c * c - φ c) * hab)⟩
   have hℓK : ∀ c, LipschitzWith ‖σ c‖₊ (ℓ c) := fun c =>
     LipschitzWith.of_dist_le_mul fun x y => by
-      simp only [hℓ, Real.dist_eq, coe_nnnorm, Real.norm_eq_abs]
+      simp only [hℓ, Real.dist_eq, coe_nnNorm, Real.norm_eq_abs]
       rw [show φ c + σ c * (x - c) - (φ c + σ c * (y - c)) = σ c * (x - y) by ring, abs_mul]
   set e : ℕ → ℝ := fun i => ((Denumerable.ofNat ℚ i : ℚ) : ℝ) with he
   set F : ℕ → ℝ → ℝ := fun m =>

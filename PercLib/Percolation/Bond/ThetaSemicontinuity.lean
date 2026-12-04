@@ -151,7 +151,7 @@ theorem upperSemicontinuousOn_law_cluster_infinite [Countable V] (G : SimpleGrap
     intro q hq n
     refine measure_congr ?_
     filter_upwards [ae_open_offDiag_mem_edgeSet G hq] with ω hω
-    exact propext (mem_escape_iff_inter (hB n ω hω) x)
+    exact (mem_escape_iff_inter (hB n ω hω) x)
   have husc : UpperSemicontinuousOn (fun q : Sym2 V → unitInterval => ⨅ n, law q (D n))
       {q | ∀ e, e ∉ G.edgeSet → ¬ e.IsDiag → q e = 0} :=
     upperSemicontinuousOn_iInf fun n => (hcont n).upperSemicontinuous.upperSemicontinuousOn _

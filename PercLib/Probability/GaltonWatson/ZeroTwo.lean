@@ -114,7 +114,7 @@ variable {p : PMF ℕ}
 /-- A law with mass `1/2` at `0` and at `2` has no other atoms. -/
 theorem PMF.apply_eq_zero_of_apply_zero_two (h0 : p 0 = 2⁻¹) (h2 : p 2 = 2⁻¹) {j : ℕ}
     (hj0 : j ≠ 0) (hj2 : j ≠ 2) : p j = 0 := by
-  have hle : ∑ i ∈ ({0, 2, j} : Finset ℕ), p i ≤ ∑' i, p i := ENNReal.sum_le_tsum _
+  have hle : ∑ i ∈ ({0, 2, j} : Finset ℕ), p i ≤ ∑' i, p i := sum_le_tsum _
   rw [PMF.tsum_coe, Finset.sum_insert (by simp [hj0.symm]),
     Finset.sum_insert (by simp [hj2.symm]), Finset.sum_singleton, h0, h2, ← add_assoc,
     ENNReal.inv_two_add_inv_two] at hle
@@ -158,7 +158,7 @@ theorem galtonWatsonMeasure_totalProgeny_eq_two_mul_of_zero_two (h0 : p 0 = 2⁻
     (h2 : p 2 = 2⁻¹) (k : ℕ) :
     galtonWatsonMeasure p {ω | totalProgeny ω = (2 * k : ℕ)} = 0 := by
   rcases k with _ | k
-  · convert measure_empty (μ := galtonWatsonMeasure p)
+  · convert measure_empty (μ := galtonWatsonMeasure p) using 2
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
     intro h

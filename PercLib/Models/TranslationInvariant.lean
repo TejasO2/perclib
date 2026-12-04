@@ -71,7 +71,7 @@ theorem rowSum_le_tsum_of_offDiagonal_translationInvariant (J : G → G → ℝ�
     (hJ : ∀ x y, x ≠ y → J x y = k (y - x)) (v : G) :
     (∑' w, if w = v then 0 else (J v w : ℝ≥0∞)) ≤ ∑' z, (k z : ℝ≥0∞) := by
   rw [rowSum_eq_of_offDiagonal_translationInvariant J k hJ v]
-  exact ENNReal.tsum_le_tsum fun z => by split_ifs <;> simp
+  exact tsum_le_tsum fun z => by split_ifs <;> simp
 
 /-- A kernel identity `J(x,y) = k(y - x)` on distinct pairs forces `k` to be even. -/
 theorem neg_eq_of_translationInvariant_of_ne (J : Sym2 G → ℝ≥0) (k : G → ℝ≥0)
@@ -167,7 +167,7 @@ theorem tsum_coe_ite_eq_one [DecidableEq G] (b : G) :
 theorem tsum_twoPointKernel [DecidableEq G] (a : G) :
     (∑' z, ((((if z = a then 1 else 0) + (if z = -a then 1 else 0) : ℝ≥0)) : ℝ≥0∞)) = 2 := by
   simp_rw [ENNReal.coe_add]
-  rw [ENNReal.tsum_add, tsum_coe_ite_eq_one a, tsum_coe_ite_eq_one (-a)]
+  rw [tsum_add, tsum_coe_ite_eq_one a, tsum_coe_ite_eq_one (-a)]
   exact one_add_one_eq_two
 
 /-- The kernel with unit mass at `a` and at `-a` is even. -/

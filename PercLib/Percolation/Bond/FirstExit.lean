@@ -110,7 +110,7 @@ theorem law_escape_le_phi_subtype [Countable V] (q : Sym2 V → unitInterval)
   calc
     _ ≤ law q (⋃ y, ⋃ z, A y z) := measure_mono hsub
     _ ≤ ∑' y, law q (⋃ z, A y z) := measure_iUnion_le _
-    _ ≤ ∑' y, ∑' z, law q (A y z) := ENNReal.tsum_le_tsum (fun _ => measure_iUnion_le _)
+    _ ≤ ∑' y, ∑' z, law q (A y z) := tsum_le_tsum (fun _ => measure_iUnion_le _)
     _ = _ := by
       rw [tsum_fintype]
       apply Finset.sum_congr rfl
@@ -177,7 +177,7 @@ theorem law_escape_eq_zero_of_boundary_zero [Countable V] (q : Sym2 V → unitIn
   refine (law_escape_le_phi q S hx).trans_eq ?_
   apply Finset.sum_eq_zero
   intro y hy
-  apply ENNReal.tsum_eq_zero.mpr
+  apply tsum_eq_zero_iff.mpr
   intro z
   by_cases h : z ∈ S
   · simp [h]
@@ -194,7 +194,7 @@ theorem law_escape_nat_range (q : Sym2 ℕ → unitInterval) (t : unitInterval)
   have heq : (⋃ w ∈ (Finset.range (n+1) : Set ℕ)ᶜ, conn 0 w) =ᵐ[law q]
       conn 0 (n+1) := by
     filter_upwards [ae_openGraph_le_hasse_nat q hz] with ω hω
-    apply propext
+    refine ?_
     constructor
     · intro h
       obtain ⟨w,hw,⟨p⟩⟩ := Set.mem_iUnion₂.mp h
@@ -242,7 +242,7 @@ theorem phi_nat_range (q : Sym2 ℕ → unitInterval) (t : unitInterval)
         · simp [hz']
         · simp [hz', hzero n z (by simp) hz' (Or.inr hne)]
     · intro y hy hne
-      apply ENNReal.tsum_eq_zero.mpr
+      apply tsum_eq_zero_iff.mpr
       intro z
       by_cases hz' : z ∈ Finset.range (n+1)
       · simp [hz']

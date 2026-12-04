@@ -198,7 +198,7 @@ theorem lintegral_crossEdge_eq (q : Sym2 V → unitInterval) {S T : Finset V}
     rw [Finset.sum_eq_single (C ω, D ω)]
     · exact indicator_of_mem (show ω ∈ A (C ω, D ω) from ⟨rfl, rfl⟩) g
     · intro p _ hp
-      exact indicator_of_notMem (fun h => hp (Prod.ext h.1.symm h.2.symm)) g
+      exact indicator_of_notMem (fun h => by exact hp (Prod.ext h.1.symm h.2.symm)) g
     · intro h
       exact absurd (Finset.mem_product.2 ⟨Finset.mem_powerset.2 (hCS ω),
         Finset.mem_powerset.2 (hDT ω)⟩) h

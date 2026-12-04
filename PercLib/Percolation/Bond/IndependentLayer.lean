@@ -74,7 +74,7 @@ theorem tsum_ite_not_mem_le (s : Sym2 V → I) (C : Finset V) {u : V} (hu : u �
     ∑' v, (if v ∉ C then (unitInterval.toNNReal (s s(u, v)) : ℝ≥0∞) else 0) ≤
       rowSum (fun e => unitInterval.toENNReal (s e)) u := by
   rw [rowSum_toENNReal]
-  refine ENNReal.tsum_le_tsum fun v => ?_
+  refine tsum_le_tsum fun v => ?_
   by_cases hv : v ∈ C
   · simp [hv]
   · have : v ≠ u := fun h => hv (h ▸ hu)
@@ -160,7 +160,7 @@ theorem lintegral_ghost_union_le_of_rowSum_le [Countable V] (q₀ s : Sym2 V →
     intro C
     calc ∑' u, ∑' v, (if u ∈ C ∧ v ∉ C then (unitInterval.toNNReal (s s(u, v)) : ℝ≥0∞) else 0)
         ≤ ∑' u, (if u ∈ C then δ else 0) := by
-          refine ENNReal.tsum_le_tsum fun u => ?_
+          refine tsum_le_tsum fun u => ?_
           by_cases hu : u ∈ C
           · simp only [hu, true_and]
             exact (tsum_ite_not_mem_le s C hu).trans (hδ u)
@@ -220,8 +220,8 @@ theorem lintegral_ghost_union_le_of_rowSum_le [Countable V] (q₀ s : Sym2 V →
   calc _ ≤ Pr (E1 ∪ Einf ∪ ⋃ C, ⋃ u, ⋃ v, T C u v) := measure_mono hsub
     _ ≤ Pr (E1 ∪ Einf) + ∑' C, ∑' u, ∑' v, Pr (T C u v) := by
         refine (measure_union_le _ _).trans (add_le_add le_rfl ?_)
-        exact (measure_iUnion_le _).trans (ENNReal.tsum_le_tsum fun C =>
-          (measure_iUnion_le _).trans (ENNReal.tsum_le_tsum fun u => measure_iUnion_le _))
+        exact (measure_iUnion_le _).trans (tsum_le_tsum fun C =>
+          (measure_iUnion_le _).trans (tsum_le_tsum fun u => measure_iUnion_le _))
     _ ≤ Pr E1 + ∑' C : Finset V, law q₀ {ω | cluster ω o = C} *
           (((C : Set V).encard : ℝ≥0∞) *
             EReal.exp (-((h : EReal) * (((C : Set V).encard : ℝ≥0∞) : EReal)))) * (δ * G) := by
@@ -231,7 +231,7 @@ theorem lintegral_ghost_union_le_of_rowSum_le [Countable V] (q₀ s : Sym2 V →
             ≤ ∑' u, ∑' v, law q₀ {ω | cluster ω o = C} *
                 EReal.exp (-((h : EReal) * (((C : Set V).encard : ℝ≥0∞) : EReal))) * G *
                 (if u ∈ C ∧ v ∉ C then (unitInterval.toNNReal (s s(u, v)) : ℝ≥0∞) else 0) :=
-              ENNReal.tsum_le_tsum fun u => ENNReal.tsum_le_tsum fun v => hTle C u v
+              tsum_le_tsum fun u => tsum_le_tsum fun v => hTle C u v
           _ = law q₀ {ω | cluster ω o = C} *
                 EReal.exp (-((h : EReal) * (((C : Set V).encard : ℝ≥0∞) : EReal))) * G *
                 ∑' u, ∑' v,

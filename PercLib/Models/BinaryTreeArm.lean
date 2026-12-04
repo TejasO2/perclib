@@ -291,7 +291,7 @@ theorem law_reach_depth_eq_binaryArm (q : Sym2 (List (Fin 2)) → unitInterval)
   rw [h1]
   refine measure_congr ?_
   refine (ae_config_subset_host G q0 (fun e he => by simp [q0, he])).mono fun ω hω => ?_
-  refine propext ⟨fun ⟨w, hl, h⟩ => ⟨w, hl, ?_⟩, fun ⟨w, hl, h⟩ => ⟨w, hl, ?_⟩⟩
+  refine ⟨fun ⟨w, hl, h⟩ => ⟨w, hl, ?_⟩, fun ⟨w, hl, h⟩ => ⟨w, hl, ?_⟩⟩
   · subst hl
     exact (reachable_nil_iff_of_subset hω w).1 h
   · subst hl

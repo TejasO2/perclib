@@ -67,11 +67,11 @@ theorem sum_quadForm_hadamard_sq_le_of_posSemidef {V : Type*} [DecidableEq V] (t
   set S : Matrix F F ℝ := Matrix.of fun i j : F => t i j
   have h2 : ∀ i j : F, (S ^ 2) i j = ∑ u ∈ F, t i u * t u j := by
     intro i j
-    rw [sq, mul_apply]
+    rw [sq, Matrix.mul_apply]
     exact F.sum_coe_sort fun u => t i u * t u j
   have h3 : ∀ i j : F, (S ^ 3) i j = ∑ u ∈ F, ∑ w ∈ F, t i u * t u w * t w j := by
     intro i j
-    rw [pow_succ', mul_apply]
+    rw [pow_succ', Matrix.mul_apply]
     simp only [h2, S, of_apply, Finset.mul_sum, mul_assoc]
     exact F.sum_coe_sort fun u => ∑ w ∈ F, t i u * (t u w * t w j)
   have key : ∀ g : V → V → ℝ, ∑ i : F, ∑ j : F, g i j = ∑ x ∈ F, ∑ y ∈ F, g x y := fun g =>
@@ -90,8 +90,8 @@ theorem sum_hadamard_cube_le_tsum {V : Type*} (T : V → V → ℝ≥0∞) (b : 
       ∑' x, ∑' y, b x * (T x y * ∑' u, ∑' w, T x u * T u w * T w y) * b y := by
   calc _ ≤ ∑ x ∈ F, ∑ y ∈ F, b x * (T x y * ∑' u, ∑' w, T x u * T u w * T w y) * b y := by
         gcongr with x _ y _
-        exact (Finset.sum_le_sum fun u _ => ENNReal.sum_le_tsum F).trans (ENNReal.sum_le_tsum F)
-    _ ≤ _ := (Finset.sum_le_sum fun x _ => ENNReal.sum_le_tsum F).trans (ENNReal.sum_le_tsum F)
+        exact (Finset.sum_le_sum fun u _ => sum_le_tsum F).trans (sum_le_tsum F)
+    _ ≤ _ := (Finset.sum_le_sum fun x _ => sum_le_tsum F).trans (sum_le_tsum F)
 
 /-- **Quadratic-form comparison for an infinite nonnegative kernel.** Let `T : V → V → [0, ∞]`
 have finite entries and positive semidefinite finite principal submatrices. Then for every
@@ -131,7 +131,7 @@ theorem tsum_quadForm_hadamard_sq_le_of_posSemidef {V : Type*} (T : V → V → 
         (𝓝 (∑ x ∈ s, ∑ y ∈ t, b x * (∑' u, T x u * T u y) ^ 2 * b y)) := by
       refine tendsto_finsetSum s fun x _ => tendsto_finsetSum t fun y _ => ?_
       have h1 : Tendsto (fun r : Finset V => ∑ u ∈ r, T x u * T u y) atTop
-          (𝓝 (∑' u, T x u * T u y)) := ENNReal.summable.hasSum
+          (𝓝 (∑' u, T x u * T u y)) := CompleteLattice.summable.hasSum
       have h2 := ((ENNReal.continuous_pow 2).tendsto _).comp h1
       exact ENNReal.Tendsto.mul_const (ENNReal.Tendsto.const_mul h2 (Or.inr (hb x))) (Or.inr (hb y))
     refine le_of_tendsto' hlim fun r => le_trans ?_ (hfin (s ∪ t ∪ r))
@@ -145,7 +145,7 @@ theorem tsum_quadForm_hadamard_sq_le_of_posSemidef {V : Type*} (T : V → V → 
       _ ≤ _ := Finset.sum_le_sum_of_subset
             (Finset.subset_union_left.trans Finset.subset_union_left)
   -- Pass to the limit in the outer sums.
-  rw [← ENNReal.tsum_prod, ENNReal.tsum_eq_iSup_sum]
+  rw [← tsum_prod, tsum_eq_iSup_sum]
   refine iSup_le fun P => le_trans ?_ (hst (P.image Prod.fst) (P.image Prod.snd))
   rw [← Finset.sum_product']
   exact Finset.sum_le_sum_of_subset Finset.subset_product

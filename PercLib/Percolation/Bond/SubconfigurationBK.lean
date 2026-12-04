@@ -90,12 +90,12 @@ theorem lintegral_indicator_not_conn_encard_mul_le {μ : Measure Ω} (q : Sym2 V
   rw [lintegral_tsum fun y => (measurable_const.indicator (measurableSet_conn a y)).aemeasurable,
     lintegral_tsum fun z => (measurable_const.indicator (measurableSet_conn b z)).aemeasurable,
     ← ENNReal.tsum_mul_right]
-  refine ENNReal.tsum_le_tsum fun y => ?_
+  refine tsum_le_tsum fun y => ?_
   rw [lintegral_tsum (f := fun z ω => (conn a y ∩ (conn a b)ᶜ ∩ conn b z).indicator
       (fun _ => (1 : ℝ≥0∞)) (Ψ ω)) fun z =>
       ((measurable_const.indicator (hmE y z)).comp hΨm).aemeasurable,
     ← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun z => ?_
+  refine tsum_le_tsum fun z => ?_
   rw [lintegral_indicator_const (measurableSet_conn a y),
     lintegral_indicator_const (measurableSet_conn b z), one_mul, one_mul]
   calc ∫⁻ ω, (conn a y ∩ (conn a b)ᶜ ∩ conn b z).indicator (fun _ => (1 : ℝ≥0∞)) (Ψ ω) ∂μ

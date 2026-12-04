@@ -106,7 +106,7 @@ theorem measurable_one_sub_exp (hT : Measurable T) (t : ℝ) :
     ((T : ℝ≥0∞) : EReal))))).comp hT
 
 theorem measurableSet_le (hT : Measurable T) (n : ℕ∞) : MeasurableSet {ω | n ≤ T ω} :=
-  hT (Set.to_countable _).measurableSet
+  hT (Set.to_countable (Set.Ici n)).measurableSet
 
 /-- **Markov at `t = 1/n`.** `(1 - e^{-1}) P(T ≥ n) ≤ ∫ (1 - e^{-T/n})`. -/
 theorem mul_measure_le_laplace (hT : Measurable T) {n : ℕ} (hn : 1 ≤ n) :

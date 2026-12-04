@@ -384,7 +384,7 @@ theorem lintegral_ball_le [Countable V] (J : Sym2 V → ℝ≥0) {α β : ℝ≥
         ∂law (intensityProfile J β) ≤
       ((β : ℝ≥0∞) / α) ^ r * chi (intensityProfile J α) o := by
   rw [lintegral_encard_ball, chi_eq_tsum_tau, ← ENNReal.tsum_mul_left]
-  exact ENNReal.tsum_le_tsum fun x => law_edist_le_le J hα hαβ o x r
+  exact tsum_le_tsum fun x => law_edist_le_le J hα hαβ o x r
 
 private theorem one_add_inv_pow_le_exp (r : ℕ) (hr : r ≠ 0) :
     ((r + 1 : ℝ) / r) ^ r ≤ Real.exp 1 := by

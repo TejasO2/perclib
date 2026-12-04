@@ -200,7 +200,7 @@ theorem lintegral_enat_ne_top_and_ne_zero (hT : Measurable T) {A α : ℝ} (hA :
     rw [← this]
     exact ENNReal.ofReal_ne_top
   · intro h0
-    have hterm := (ENNReal.tsum_eq_zero.1 h0) N
+    have hterm := (tsum_eq_zero_iff.1 h0) N
     have hpos : 0 < (μ {ω | ((N + 1 : ℕ) : ℕ∞) ≤ T ω}).toReal :=
       lt_of_lt_of_le (mul_pos (half_pos hA) (Real.rpow_pos_of_pos (by positivity) _))
         (hN (N + 1) (by omega)).1
@@ -426,7 +426,7 @@ theorem tendsto_ghost_div_gamma (hT : Measurable T) {A α : ℝ} (hA : 0 < A) (h
   have : IsProbabilityMeasure ν := (Measure.isProbabilityMeasure_map_iff hX.aemeasurable).2 ‹_›
   have hν0 : ν (Set.Iio 0) = 0 := by
     rw [hν, Measure.map_apply hX measurableSet_Iio]
-    convert measure_empty (μ := μ)
+    convert measure_empty (μ := μ) using 2
     ext ω
     simp [hXdef]
   have hνtail : ∀ x : ℝ, 0 ≤ x →
@@ -437,9 +437,9 @@ theorem tendsto_ghost_div_gamma (hT : Measurable T) {A α : ℝ} (hA : 0 < A) (h
     refine measure_congr ?_
     filter_upwards [hae] with ω hω
     obtain ⟨m, hm⟩ := ENat.ne_top_iff_exists.1 hω
-    change (x < ((T ω).toNat : ℝ)) = (((⌊x⌋₊ + 1 : ℕ) : ℕ∞) ≤ T ω)
+    change (x < ((T ω).toNat : ℝ)) ↔ (((⌊x⌋₊ + 1 : ℕ) : ℕ∞) ≤ T ω)
     rw [← hm, ENat.toNat_natCast, Nat.cast_le, ← Nat.floor_lt hx]
-    exact propext Nat.lt_iff_add_one_le
+    exact Nat.lt_iff_add_one_le
   set f : ℝ → ℝ := fun x => A * Real.Gamma (1 - α) * x ^ (-α) with hf
   have hfm : Measurable f := measurable_const.mul (measurable_id.pow_const _)
   have hrv : RegularlyVarying (-α) f := by

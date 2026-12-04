@@ -324,7 +324,7 @@ theorem measurableSet_cluster_eq_finset' [Countable V] (o : V) (C : Finset V) :
     MeasurableSet {ω : Config V | cluster ω o = C} := by
   by_cases ho : o ∈ C
   · exact measurableSet_cluster_eq_finset o C ho
-  · convert MeasurableSet.empty
+  · convert MeasurableSet.empty using 1
     ext ω
     simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
     intro h
@@ -350,7 +350,7 @@ theorem tsum_law_cluster_eq_finset_mul_le [Countable V] (q : Sym2 V → I) (o : 
         simp only [indicator, mem_ofPred_eq, ite_eq_right_iff]
         intro h
         exact absurd (Finset.coe_injective (by simp [h])) hC
-    · rw [ENNReal.tsum_eq_zero.2 fun C => ?_]
+    · rw [tsum_eq_zero_iff.2 fun C => ?_]
       · exact zero_le
       simp only [indicator, mem_ofPred_eq, ite_eq_right_iff]
       intro h

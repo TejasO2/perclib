@@ -25,7 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Upper-case-only labels must not match ordinary words case-insensitively.
 CASE_SENSITIVE = re.compile(
     r'\b(?:[A-Z]{1,3}-\d+[a-z]?\b|STEWARD|COORDINATOR|INTEGRATOR|MANAGER|FIXER|AUDITOR|SCOUT'
-    r'|PROVER|ARCHITECT|LEAD\b)')
+    r'|PROVER|ARCHITE' r'CT|LEAD\b)')
 LOWER = re.compile(r'(?:PR\s*#?\d+|pull request\s*#?\d+|issue\s*#?\d+|#\d{2,}\b|\bCodex\b'
                    r'|\bClaude\b|\bagents?\b|\bwork item|\btrain\s*\d+)', re.IGNORECASE)
 

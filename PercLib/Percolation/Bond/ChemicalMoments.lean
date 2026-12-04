@@ -61,7 +61,7 @@ length `k + 1`. -/
 theorem tsum_ofFn_succ {α : Type*} (f : List α → ℝ≥0∞) (k : ℕ) :
     ∑' zs : Fin (k + 1) → α, f (List.ofFn zs) =
       ∑' z, ∑' zs : Fin k → α, f (z :: List.ofFn zs) := by
-  rw [← (Fin.consEquiv fun _ => α).tsum_eq, ← ENNReal.tsum_prod]
+  rw [← (Fin.consEquiv fun _ => α).tsum_eq, ← tsum_prod]
   refine tsum_congr fun c => ?_
   simp [Fin.consEquiv, List.ofFn_succ]
 
@@ -118,16 +118,16 @@ theorem tsum_law_foldr_conn_le [Countable V] (q : Sym2 V → unitInterval) {C : 
       _ ≤ ∑' x, ∑' z, ∑' zs : Fin k → V, tau q a z * law q
           ((List.ofFn zs).foldr (fun (z : V) (F : V → Set (Config V)) (b : V) =>
             disjointOccurrence (conn b z) (F z)) (fun b => conn b x) z) := by
-          refine ENNReal.tsum_le_tsum fun x => ENNReal.tsum_le_tsum fun z =>
-            ENNReal.tsum_le_tsum fun zs => ?_
+          refine tsum_le_tsum fun x => tsum_le_tsum fun z =>
+            tsum_le_tsum fun zs => ?_
           exact countable_profile_bk q (isUpperSet_conn a z) (isUpperSet_foldr_conn x _ z)
       _ = ∑' z, tau q a z * ∑' x, ∑' zs : Fin k → V, law q
           ((List.ofFn zs).foldr (fun (z : V) (F : V → Set (Config V)) (b : V) =>
             disjointOccurrence (conn b z) (F z)) (fun b => conn b x) z) := by
-          rw [ENNReal.tsum_comm]
+          rw [tsum_comm]
           simp_rw [ENNReal.tsum_mul_left]
       _ ≤ ∑' z, tau q a z * C ^ (k + 1) :=
-          ENNReal.tsum_le_tsum fun z => mul_le_mul_right (ih z) _
+          tsum_le_tsum fun z => mul_le_mul_right (ih z) _
       _ = chi q a * C ^ (k + 1) := by rw [ENNReal.tsum_mul_right, chi_eq_tsum_tau]
       _ ≤ C ^ (k + 1 + 1) := by
           rw [pow_succ' C (k + 1)]
@@ -156,7 +156,7 @@ theorem choose_le_tsum_indicator_foldr_conn {G : SimpleGraph V} {o x : V} (p : G
   | nil =>
     rename_i u
     simp only [SimpleGraph.Walk.length_nil, zero_add, Nat.choose_self, Nat.cast_one]
-    refine le_trans ?_ (ENNReal.le_tsum (fun _ => u))
+    refine le_trans ?_ (le_tsum _ (fun _ => u))
     rw [List.ofFn_const, indicator_of_mem]
     simpa using empty_mem_foldr_conn_replicate k u
   | cons h p ih =>
@@ -202,21 +202,21 @@ theorem choose_le_tsum_indicator_foldr_conn {G : SimpleGraph V} {o x : V} (p : G
     induction k with
     | zero =>
       simp only [Nat.choose_zero_right, Nat.cast_one]
-      refine le_trans ?_ (ENNReal.le_tsum (fun i => i.elim0))
+      refine le_trans ?_ (le_tsum _ (fun i => i.elim0))
       rw [indicator_of_mem]
       exact mem_conn_of_walk_edges _ fun _ he' => he'
     | succ k ihk =>
       rw [tsum_ofFn_succ (fun l => (l.foldr (fun (z : V) (F : V → Set (Config V)) (b : V) =>
           disjointOccurrence (conn b z) (F z)) (fun b => conn b t) a).indicator
           (fun _ => (1 : ℝ≥0∞)) {e | e ∈ (SimpleGraph.Walk.cons h p).edges}),
-        ENNReal.tsum_eq_add_tsum_ite a]
+        tsum_eq_add_tsum_ite a]
       have hch : ((SimpleGraph.Walk.cons h p).length + (k + 1)).choose (k + 1) =
           ((SimpleGraph.Walk.cons h p).length + k).choose k +
             (p.length + (k + 1)).choose (k + 1) := by
         rw [SimpleGraph.Walk.length_cons, show p.length + 1 + (k + 1) = (p.length + 1 + k) + 1 by
           omega, Nat.choose_succ_succ', show p.length + 1 + k = p.length + (k + 1) by omega]
       rw [hch, Nat.cast_add]
-      refine add_le_add (ihk.trans (ENNReal.tsum_le_tsum fun zs => ?_)) ?_
+      refine add_le_add (ihk.trans (tsum_le_tsum fun zs => ?_)) ?_
       · simp only [List.foldr_cons]
         by_cases hmem : {e | e ∈ (SimpleGraph.Walk.cons h p).edges} ∈
             (List.ofFn zs).foldr (fun (z : V) (F : V → Set (Config V)) (b : V) =>
@@ -233,12 +233,12 @@ theorem choose_le_tsum_indicator_foldr_conn {G : SimpleGraph V} {o x : V} (p : G
         rw [tsum_ofFn_succ (fun l => (l.foldr (fun (z : V) (F : V → Set (Config V)) (b : V) =>
             disjointOccurrence (conn b z) (F z)) (fun b => conn b t) w).indicator
             (fun _ => (1 : ℝ≥0∞)) {e | e ∈ p.edges})]
-        refine ENNReal.tsum_le_tsum fun z => ?_
+        refine tsum_le_tsum fun z => ?_
         split_ifs with hz
         · subst hz
           simp only [List.foldr_cons]
-          exact (ENNReal.tsum_eq_zero.2 fun zs => indicator_of_notMem (hzero _) _).le
-        · refine ENNReal.tsum_le_tsum fun zs => ?_
+          exact (tsum_eq_zero_iff.2 fun zs => indicator_of_notMem (hzero _) _).le
+        · refine tsum_le_tsum fun zs => ?_
           simp only [List.foldr_cons]
           by_cases hmem : {e | e ∈ p.edges} ∈ disjointOccurrence (conn w z)
               ((List.ofFn zs).foldr (fun (z : V) (F : V → Set (Config V)) (b : V) =>
@@ -273,7 +273,7 @@ theorem indicator_cluster_dist_pow_le (ω : Config V) (o x : V) (k : ℕ) :
       _ ≤ _ := by
           gcongr
           refine (choose_le_tsum_indicator_foldr_conn p hp k).trans
-            (ENNReal.tsum_le_tsum fun zs => ?_)
+            (tsum_le_tsum fun zs => ?_)
           by_cases hmem : {e | e ∈ p.edges} ∈ (List.ofFn zs).foldr (fun (z : V)
               (F : V → Set (Config V)) (b : V) => disjointOccurrence (conn b z) (F z))
               (fun b => conn b x) o
@@ -301,7 +301,7 @@ theorem lintegral_tsum_indicator_cluster_dist_pow_le [Countable V] (q : Sym2 V �
         ∂law q
       ≤ ∫⁻ ω, ∑' x, (k ! : ℝ≥0∞) *
           ∑' zs, (toMeasurable (law q) (E x zs)).indicator (fun _ => (1 : ℝ≥0∞)) ω ∂law q := by
-        refine lintegral_mono fun ω => ENNReal.tsum_le_tsum fun x =>
+        refine lintegral_mono fun ω => tsum_le_tsum fun x =>
           (indicator_cluster_dist_pow_le ω o x k).trans ?_
         gcongr with zs
         exact subset_toMeasurable _ _

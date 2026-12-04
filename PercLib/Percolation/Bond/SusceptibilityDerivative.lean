@@ -408,7 +408,7 @@ theorem finiteChi_le_chi [Countable V] (q : Sym2 V → unitInterval) (S : Finset
   calc _ ≤ ∑ y : (S : Set V), tau q x y :=
         Finset.sum_le_sum fun y _ => measure_mono fun ω h => conn_of_localConn ω _ x y h
     _ = ∑ y ∈ S, tau q x y := Finset.sum_finset_coe (fun y => tau q x y) S
-    _ ≤ ∑' y, tau q x y := ENNReal.sum_le_tsum S
+    _ ≤ ∑' y, tau q x y := sum_le_tsum S
     _ = chi q x := (chi_eq_tsum_tau q x).symm
 
 open Classical in
@@ -486,7 +486,7 @@ theorem russo_finiteChi_le_rowSum_mul_sq (S : Finset V) (o : (S : Set V)) {β : 
     rw [h1]
     refine ENNReal.toReal_mono hR ?_
     rw [← hrow, rowSum_def]
-    exact ENNReal.sum_le_tsum S
+    exact sum_le_tsum S
   have hnn : ∀ u y : (S : Set V), 0 ≤ (law q).real
       {ω : Config V | ((openGraph ω).induce (S : Set V)).Reachable u y} :=
     fun _ _ => measureReal_nonneg

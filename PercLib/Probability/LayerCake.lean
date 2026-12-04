@@ -43,7 +43,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {T : Ω → ℕ∞}
 
 theorem measurableSet_natCast_le (hT : Measurable T) (n : ℕ) :
     MeasurableSet {ω | (n : ℕ∞) ≤ T ω} :=
-  hT (Set.to_countable _).measurableSet
+  hT (Set.to_countable (Set.Ici (n : ℕ∞))).measurableSet
 
 /-! ### First moments -/
 

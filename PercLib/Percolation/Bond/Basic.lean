@@ -391,7 +391,7 @@ theorem rowSum_congr_offDiag {a b : Sym2 V → ℝ≥0∞} {v : V}
 theorem rowSum_le_rowSum {a b : Sym2 V → ℝ≥0∞} {v : V}
     (h : ∀ w, w ≠ v → a s(v, w) ≤ b s(v, w)) : rowSum a v ≤ rowSum b v := by
   simp only [rowSum_eq_tsum_ne]
-  exact ENNReal.tsum_le_tsum fun w => h w.1 w.2
+  exact tsum_le_tsum fun w => h w.1 w.2
 
 theorem rowSum_mono {a b : Sym2 V → ℝ≥0∞} (h : a ≤ b) (v : V) :
     rowSum a v ≤ rowSum b v :=
@@ -408,7 +408,7 @@ theorem rowSum_fun_zero (v : V) : rowSum (fun _ : Sym2 V => (0 : ℝ≥0∞)) v 
 theorem rowSum_add (a b : Sym2 V → ℝ≥0∞) (v : V) :
     rowSum (a + b) v = rowSum a v + rowSum b v := by
   simp only [rowSum_eq_tsum_ne, Pi.add_apply]
-  exact ENNReal.tsum_add
+  exact tsum_add
 
 theorem rowSum_const_mul (c : ℝ≥0∞) (a : Sym2 V → ℝ≥0∞) (v : V) :
     rowSum (fun e => c * a e) v = c * rowSum a v := by

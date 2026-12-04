@@ -56,7 +56,7 @@ theorem tau_mul_law_le_encard_le [Countable V] (q : Sym2 V → unitInterval) (x 
 theorem tau_mul_chi_le [Countable V] (q : Sym2 V → unitInterval) (x y : V) :
     tau q y x * chi q y ≤ chi q x := by
   rw [chi_eq_tsum_law_le_encard, chi_eq_tsum_law_le_encard, ← ENNReal.tsum_mul_left]
-  exact ENNReal.tsum_le_tsum fun n => tau_mul_law_le_encard_le q x y _
+  exact tsum_le_tsum fun n => tau_mul_law_le_encard_le q x y _
 
 /-- The probability that a walk of the complete graph is open is at most the two-point
 function in either direction. -/

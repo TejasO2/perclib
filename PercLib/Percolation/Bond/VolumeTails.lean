@@ -68,7 +68,7 @@ theorem toENNReal_eq_tsum_ite_le (N : ℕ∞) :
 /-- The tail events of the cluster volume are measurable. -/
 theorem measurableSet_le_encard_cluster [Countable V] (x : V) (n : ℕ∞) :
     MeasurableSet {ω : Config V | n ≤ (cluster ω x).encard} :=
-  measurable_encard_cluster x MeasurableSet.of_discrete
+  measurable_encard_cluster x (MeasurableSet.of_discrete (s := Set.Ici n))
 
 /-- The cluster is infinite exactly when every tail event occurs. -/
 theorem cluster_infinite_eq_iInter_le_encard (x : V) :
@@ -161,7 +161,7 @@ theorem one_add_rowSum_le_chi [Countable V] (q : Sym2 V → unitInterval) (x : V
     1 + rowSum (fun e => unitInterval.toENNReal (q e)) x ≤
       chi q x := by
   rw [rowSum_toENNReal, chi_eq_tsum_tau,
-    ENNReal.tsum_eq_add_tsum_ite (f := fun y => tau q x y) x, tau_self]
+    tsum_eq_add_tsum_ite (f := fun y => tau q x y) x, tau_self]
   gcongr with y
   split_ifs with hy
   · exact le_rfl
@@ -186,7 +186,7 @@ example : tau (fun _ : Sym2 Bool => (1 : unitInterval)) false true = 1 :=
 example (x : ℕ) : chi (fun _ : Sym2 ℕ => (1 : unitInterval)) x = ∞ := by
   refine top_le_iff.1 (le_trans ?_ (one_add_rowSum_le_chi _ x))
   refine le_trans ?_ le_add_self
-  have h := ENNReal.tsum_eq_add_tsum_ite (f := fun _ : ℕ => (1 : ℝ≥0∞)) x
+  have h := tsum_eq_add_tsum_ite (f := fun _ : ℕ => (1 : ℝ≥0∞)) x
   rw [ENNReal.tsum_const_eq_top_of_ne_zero one_ne_zero, eq_comm, ENNReal.add_eq_top] at h
   rcases h with h | h
   · exact absurd h ENNReal.one_ne_top

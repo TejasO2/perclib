@@ -90,7 +90,7 @@ theorem power_chi_intensity_le {d : ℕ} (hd : 1 ≤ d) {s : ℝ} (hs : (d : ℝ
   refine chi_intensity_le J (Real.toNNReal (∑' z : Fin d → ℤ, (‖z‖ : ℝ) ^ (-s)))
     (fun v => ?_) β hβ x
   rw [rowSum_def]
-  exact (ENNReal.tsum_le_tsum fun w => by split_ifs <;> simp).trans
+  exact (tsum_le_tsum fun w => by split_ifs <;> simp).trans
     (power_rowSum_le hd hs hJ v)
 
 /-- **Finite susceptibility of the power-law intensity in the high-temperature regime.** At
@@ -108,7 +108,7 @@ theorem power_chi_intensity_lt_top {d : ℕ} (hd : 1 ≤ d) {s : ℝ} (hs : (d :
   refine chi_intensity_lt_top J (Real.toNNReal (∑' z : Fin d → ℤ, (‖z‖ : ℝ) ^ (-s)))
     (fun v => ?_) β hβ x
   rw [rowSum_def]
-  exact (ENNReal.tsum_le_tsum fun w => by split_ifs <;> simp).trans
+  exact (tsum_le_tsum fun w => by split_ifs <;> simp).trans
     (power_rowSum_le hd hs hJ v)
 
 /-- **No percolation at small `β`.** For the power-law profile with `s > d` and `β M < 1`, almost
@@ -126,7 +126,7 @@ theorem power_law_exists_infinite_eq_zero {d : ℕ} (hd : 1 ≤ d) {s : ℝ} (hs
   refine law_exists_infinite_intensity_eq_zero J
     (Real.toNNReal (∑' z : Fin d → ℤ, (‖z‖ : ℝ) ^ (-s))) (fun v => ?_) β hβ
   rw [rowSum_def]
-  exact (ENNReal.tsum_le_tsum fun w => by split_ifs <;> simp).trans
+  exact (tsum_le_tsum fun w => by split_ifs <;> simp).trans
     (power_rowSum_le hd hs hJ v)
 
 /-! ## Positivity of the critical intensities -/
@@ -143,7 +143,7 @@ theorem power_inv_powerMass_le_globalCriticalIntensity {d : ℕ} (hd : 1 ≤ d) 
   refine inv_le_globalCriticalIntensity J
     (Real.toNNReal (∑' z : Fin d → ℤ, (‖z‖ : ℝ) ^ (-s))) (fun v => ?_)
   rw [rowSum_def]
-  exact (ENNReal.tsum_le_tsum fun w => by split_ifs <;> simp).trans
+  exact (tsum_le_tsum fun w => by split_ifs <;> simp).trans
     (power_rowSum_le hd hs hJ v)
 
 /-- **The root threshold of the power-law model is at least `M⁻¹`.** Source:
@@ -158,7 +158,7 @@ theorem power_inv_powerMass_le_rootCriticalIntensity {d : ℕ} (hd : 1 ≤ d) {s
   refine inv_le_rootCriticalIntensity J
     (Real.toNNReal (∑' z : Fin d → ℤ, (‖z‖ : ℝ) ^ (-s))) (fun v => ?_) x
   rw [rowSum_def]
-  exact (ENNReal.tsum_le_tsum fun w => by split_ifs <;> simp).trans
+  exact (tsum_le_tsum fun w => by split_ifs <;> simp).trans
     (power_rowSum_le hd hs hJ v)
 
 /-- **The critical intensity of the power-law model is strictly positive.** Source:

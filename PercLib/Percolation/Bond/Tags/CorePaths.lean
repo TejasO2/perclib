@@ -117,7 +117,7 @@ theorem tau_le_of_walk_length_ge_closed_form [Countable V] (G : SimpleGraph V)
     simp only [k]
     omega
   simp_rw [hterm, hcond]
-  rw [← (ENNReal.summable).sum_add_tsum_nat_add' (k := k)]
+  rw [← (CompleteLattice.summable).sum_add_tsum_nat_add' (k := k)]
   have hzero : ∑ i ∈ range k, (if k ≤ i then (Δ : ℝ≥0∞) * P * r ^ i else 0) = 0 := by
     refine Finset.sum_eq_zero fun i hi => ?_
     rw [Finset.mem_range] at hi

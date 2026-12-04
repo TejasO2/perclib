@@ -223,7 +223,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {T : Ω → ℕ∞}
 /-- Splitting a sum over `ℕ∞` into its value at `⊤` and its values at the naturals. -/
 theorem ENat.tsum_eq_top_add_tsum_coe (f : ℕ∞ → ℝ≥0∞) :
     ∑' t, f t = f ⊤ + ∑' n : ℕ, f n := by
-  rw [ENNReal.tsum_eq_add_tsum_ite ⊤]
+  rw [tsum_eq_add_tsum_ite ⊤]
   congr 1
   rw [← (Nat.cast_injective (R := ℕ∞)).tsum_eq]
   · simp
@@ -301,7 +301,7 @@ theorem sqrt_sub_le_magnetization_of_le_deriv [IsProbabilityMeasure μ] (hT : Me
   -- `E[T; T < ∞] ≠ 0`
   have hχ0 : χ ≠ 0 := by
     intro h0
-    rw [hχ, lintegral_ne_top_eq_tsum hT, ENNReal.tsum_eq_zero] at h0
+    rw [hχ, lintegral_ne_top_eq_tsum hT, tsum_eq_zero_iff] at h0
     have hnull : ∀ n : ℕ, μ {ω | T ω = n} = 0 := fun n => by
       rcases n with _ | n
       · simp only [Nat.cast_zero, hempty, measure_empty]

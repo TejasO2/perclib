@@ -7,8 +7,7 @@
   are compared with the allowed list (`propext`, `Classical.choice`, `Quot.sound`). No
   script described below replaces either check.
 - **Who can be merged automatically.** `.github/workflows/automerge.yml` merges a pull
-  request only when its author is listed in `.github/automerge-authors` (D-37, ruling
-  10(2)), the CI run for its current head and base is green, and the change is proof-only
+  request only when its author is listed in `.github/automerge-authors` (D-37), the CI run for its current head and base is green, and the change is proof-only
   by the classifier below. Changes by anyone else wait for a maintainer.
 - **Lexical approximations.** Two scripts read Lean source without running Lean:
   - the forbidden-construct scanner (`scripts/check_forbidden.py`, through

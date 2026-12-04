@@ -87,7 +87,7 @@ theorem totalProgeny_def (ω : ℕ → ℕ → ℕ) :
 /-- Each generation is at most the total progeny. -/
 theorem generationSize_le_totalProgeny (n : ℕ) (ω : ℕ → ℕ → ℕ) :
     (generationSize n ω : ℝ≥0∞) ≤ totalProgeny ω :=
-  ENNReal.le_tsum (f := fun n => (generationSize n ω : ℝ≥0∞)) n
+  le_tsum (f := fun n => (generationSize n ω : ℝ≥0∞)) n
 
 /-- The root is counted in the total progeny. -/
 theorem one_le_totalProgeny (ω : ℕ → ℕ → ℕ) : 1 ≤ totalProgeny ω := by
@@ -137,7 +137,7 @@ theorem measurable_generationSize (n : ℕ) : Measurable (generationSize n) := b
 @[fun_prop]
 theorem measurable_totalProgeny : Measurable totalProgeny := by
   unfold totalProgeny
-  simp_rw [ENNReal.tsum_eq_iSup_sum]
+  simp_rw [tsum_eq_iSup_sum]
   exact .iSup fun s => s.measurable_fun_sum fun n _ =>
     (measurable_from_nat (f := fun k : ℕ => (k : ℝ≥0∞))).comp (measurable_generationSize n)
 
@@ -191,7 +191,7 @@ theorem totalProgenyFrom_zero_left (ω : ℕ → ℕ → ℕ) : totalProgenyFrom
 
 /-- The ancestors are counted in the total progeny. -/
 theorem le_totalProgenyFrom (k : ℕ) (ω : ℕ → ℕ → ℕ) : (k : ℝ≥0∞) ≤ totalProgenyFrom k ω :=
-  ENNReal.le_tsum (f := fun n => (generationSizeFrom k n ω : ℝ≥0∞)) 0
+  le_tsum (f := fun n => (generationSizeFrom k n ω : ℝ≥0∞)) 0
 
 @[fun_prop]
 theorem measurable_generationSizeFrom (k n : ℕ) : Measurable (generationSizeFrom k n) := by
@@ -211,7 +211,7 @@ theorem measurable_generationSizeFrom (k n : ℕ) : Measurable (generationSizeFr
 @[fun_prop]
 theorem measurable_totalProgenyFrom (k : ℕ) : Measurable (totalProgenyFrom k) := by
   unfold totalProgenyFrom
-  simp_rw [ENNReal.tsum_eq_iSup_sum]
+  simp_rw [tsum_eq_iSup_sum]
   exact .iSup fun s => s.measurable_fun_sum fun n _ =>
     (measurable_from_nat (f := fun i : ℕ => (i : ℝ≥0∞))).comp
       (measurable_generationSizeFrom k n)

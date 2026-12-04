@@ -574,7 +574,7 @@ theorem lintegral_min_ofReal_le_of_meas_le_rpow {f : Ω → ℝ≥0∞} (hf : Me
             rw [e ω]
             exact (ENNReal.ofReal_lt_ofReal_iff (lt_trans (Set.mem_Ioi.1 ht) hω)).2 hω
           exact (h1.trans_le (min_le_left _ _)).le
-        · rw [Set.indicator_of_notMem (fun h => htc h.2)]
+        · rw [Set.indicator_of_notMem (fun h => by exact htc h.2)]
           have : {ω | t < g ω} = ∅ := by
             ext ω
             simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
@@ -817,7 +817,7 @@ theorem setLIntegral_mul_one_sub_exp_div_le_of_meas_le_rpow {Qv Mv : Ω → ℝ�
   have hKh : 0 ≤ K * h ^ (1 / 2 + θ) := by positivity
   have hsumP : ∑' n, ∫⁻ ω in P n, F ω ∂μ ≤ ENNReal.ofReal (K * h ^ (1 / 2 + θ) * (1 - a)⁻¹) := by
     calc ∑' n, ∫⁻ ω in P n, F ω ∂μ ≤ ∑' n : ℕ, ENNReal.ofReal (K * h ^ (1 / 2 + θ) * a ^ n) :=
-          ENNReal.tsum_le_tsum hpieceP
+          tsum_le_tsum hpieceP
       _ = ENNReal.ofReal (∑' n : ℕ, K * h ^ (1 / 2 + θ) * a ^ n) :=
           (ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity)
             ((summable_geometric_of_lt_one ha0 ha1).mul_left _)).symm
@@ -825,7 +825,7 @@ theorem setLIntegral_mul_one_sub_exp_div_le_of_meas_le_rpow {Qv Mv : Ω → ℝ�
   have hsumN : ∑' n, ∫⁻ ω in N n, F ω ∂μ ≤
       ENNReal.ofReal (K * h ^ (1 / 2 + θ) * b * (1 - b)⁻¹) := by
     calc ∑' n, ∫⁻ ω in N n, F ω ∂μ ≤ ∑' n : ℕ, ENNReal.ofReal (K * h ^ (1 / 2 + θ) * b ^ (n + 1)) :=
-          ENNReal.tsum_le_tsum hpieceN
+          tsum_le_tsum hpieceN
       _ = ∑' n : ℕ, ENNReal.ofReal (K * h ^ (1 / 2 + θ) * b * b ^ n) := by
           congr 1
           funext n

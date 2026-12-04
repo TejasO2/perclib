@@ -223,7 +223,7 @@ theorem hierarchicalTwoPointAveraged (d L : ℕ) (α c C : ℝ) :
             simp only [Finset.mem_sdiff, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
             omega
   · -- the shell sum is at most the ball sum
-    refine mul_le_mul' le_rfl (ENNReal.tsum_le_tsum fun x => ?_)
+    refine mul_le_mul' le_rfl (tsum_le_tsum fun x => ?_)
     split_ifs with h1 h2 h2
     · exact measure_mono (localConn_subset_conn _ 0 x)
     · omega

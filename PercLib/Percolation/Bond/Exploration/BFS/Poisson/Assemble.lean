@@ -59,7 +59,7 @@ theorem lintegral_bfs_epow_le_rowBound_pow [Countable V] (p : Sym2 V → unitInt
           (∫⁻ ω in {ω | finState ω o k = σ}, G ω ∂(prodBernoulli p))
             * (ENNReal.ofReal (Real.exp ((t.toReal - 1) * M))) ^ finStateCard σ := by
   refine le_trans (lintegral_bfs_epow_le_rowBound' p o k G H hH hG t ht ht_top hM)
-    (ENNReal.tsum_le_tsum fun σ => ?_)
+    (tsum_le_tsum fun σ => ?_)
   exact mul_le_mul' le_rfl (le_of_eq (ofReal_exp_card_mul t M (finStateCard σ)))
 
 /-- **The moment of the true generation on the finite-state event.**  If the exploration state
@@ -113,7 +113,7 @@ theorem lintegral_bfs_epow_envelopeStep [Countable V] (p : Sym2 V → unitInterv
   refine le_trans (lintegral_bfs_epow_le_rowBound_pow p o k G H hH hG
     (ENNReal.ofReal (lam * u)) (by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hlu1)
     ENNReal.ofReal_ne_top hM) ?_
-  refine ENNReal.tsum_le_tsum fun σ => mul_le_mul' le_rfl (le_of_eq ?_)
+  refine tsum_le_tsum fun σ => mul_le_mul' le_rfl (le_of_eq ?_)
   rw [htoReal, PercLib.Probability.ExplorationEnvelope.envelopeStep,
     show ((lam * u) - 1) * m = m * (lam * u - 1) by ring]
 
@@ -139,7 +139,7 @@ theorem lintegral_bfs_epow_gen_envelopeStep [Countable V] (p : Sym2 V → unitIn
   refine le_trans (lintegral_bfs_epow_gen_le_rowBound p o k G H hH hG
     (ENNReal.ofReal (lam * u)) (by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hlu1)
     ENNReal.ofReal_ne_top hM hfin) ?_
-  refine ENNReal.tsum_le_tsum fun σ => mul_le_mul' le_rfl (le_of_eq ?_)
+  refine tsum_le_tsum fun σ => mul_le_mul' le_rfl (le_of_eq ?_)
   rw [htoReal, PercLib.Probability.ExplorationEnvelope.envelopeStep,
     show ((lam * u) - 1) * m = m * (lam * u - 1) by ring]
 

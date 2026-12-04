@@ -140,17 +140,17 @@ theorem tsum_sq_le_sq_iff_forall_invariant_weight {E S : Set X}
   · intro h w _ _ hw
     have hB : ((B : ℝ≥0∞) ^ 2) ≠ ⊤ := by simp
     have hfa : ∀ x : S, a x ≠ ⊤ := fun x hx => by
-      have := (ENNReal.le_tsum (f := fun x : S => a x ^ 2) x).trans h
+      have := (le_tsum (f := fun x : S => a x ^ 2) x).trans h
       rw [hx] at this; simp at this
-    rw [ENNReal.tsum_eq_iSup_sum]
+    rw [tsum_eq_iSup_sum]
     refine iSup_le fun s => ?_
     have hsw : ∑ x ∈ s, w x ≤ 1 := by
       rw [← ENNReal.coe_le_coe, ENNReal.ofNNReal_finsetSum, ENNReal.coe_one, ← hw]
-      exact ENNReal.sum_le_tsum s
+      exact sum_le_tsum s
     have hsa : ∑ x ∈ s, (a x).toNNReal ^ 2 ≤ B ^ 2 := by
       rw [← ENNReal.coe_le_coe, ENNReal.ofNNReal_finsetSum, ENNReal.coe_pow]
       refine le_trans (le_of_eq (Finset.sum_congr rfl fun x _ => ?_))
-        ((ENNReal.sum_le_tsum s).trans h)
+        ((sum_le_tsum s).trans h)
       rw [ENNReal.coe_pow, ENNReal.coe_toNNReal (hfa x)]
     have hcs :=
       Finset.sum_mul_sq_le_sq_mul_sq s (fun x => NNReal.sqrt (w x)) (fun x => (a x).toNNReal)
@@ -180,7 +180,7 @@ theorem tsum_sq_le_sq_iff_forall_invariant_weight {E S : Set X}
       rw [htop, ENNReal.mul_top] at h2
       · exact ENNReal.coe_ne_top (top_le_iff.1 h2)
       · simpa using hZ
-    rw [ENNReal.tsum_eq_iSup_sum]
+    rw [tsum_eq_iSup_sum]
     refine iSup_le fun s => ?_
     obtain ⟨T, hsT, hTS, hcl⟩ := exists_finset_orbit_closed hfin (s.map (Function.Embedding.subtype
       _)) (by intro y hy; obtain ⟨x, -, rfl⟩ := Finset.mem_map.1 hy; exact x.2)
@@ -253,6 +253,6 @@ theorem tsum_incidenceSet_sq_le_sq_iff_forall_invariant_weight (G : SimpleGraph 
       simpa [hG] using he
   have hfin' : ∀ e ∈ G.incidenceSet o, (MulAction.orbit Γ e ∩ G.incidenceSet o).Finite :=
     fun e he => (hfin e he.1).subset fun f hf => ⟨hf.2, hf.1⟩
-  exact PercLib.tsum_sq_le_sq_iff_forall_invariant_weight hE (fun e he => he.1) hfin' ha B
+  exact PercLib.tsum_sq_le_sq_iff_forall_invariant_weight hE (fun e he => by exact he.1) hfin' ha B
 
 end SimpleGraph

@@ -530,7 +530,7 @@ theorem ProbabilityMeasure.isTightMeasureSet_of_uniform_lintegral_bound [NormalS
           {μ : ProbabilityMeasure Y | (u n : ℝ≥0∞) ≤ (μ : Measure Y) (K n)ᶜ} :=
         (measure_mono hsubset).trans (measure_iUnion_le _)
     _ ≤ ∑' n, (u n : ℝ≥0∞) := by
-        refine ENNReal.tsum_le_tsum fun n => ?_
+        refine tsum_le_tsum fun n => ?_
         have hmeas : Measurable fun μ : ProbabilityMeasure Y => (μ : Measure Y) (K n)ᶜ :=
           (Measure.measurable_coe (hK n).isClosed.measurableSet.compl).comp
             measurable_subtype_coe

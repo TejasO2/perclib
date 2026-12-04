@@ -50,7 +50,9 @@ theorem finite_event_difference_hasDerivWithinAt [Fintype ι]
       (prodBernoulli (p t)).real {ω | insert e ω ∈ A} -
         (prodBernoulli (p t)).real {ω | ω \ {e} ∈ A} := by
     rw [integral_sub Integrable.of_finite Integrable.of_finite]
-    congr 1 <;> exact integral_indicator_one (Set.toFinite _).measurableSet
+    congr 1
+    · exact integral_indicator_one (s := {ω | insert e ω ∈ A}) (Set.toFinite _).measurableSet
+    · exact integral_indicator_one (s := {ω | ω \ {e} ∈ A}) (Set.toFinite _).measurableSet
   have hi (r : ι → unitInterval) :
       (∫ ω, A.indicator (fun _ => (1:ℝ)) ω ∂prodBernoulli r) = (prodBernoulli r).real A :=
     integral_indicator_one (Set.toFinite A).measurableSet

@@ -393,7 +393,7 @@ theorem ae_eq_empty_zero_profile :
 
 theorem law_zero_profile_eq_zero {S : Set (Config ℕ)} (hS : (∅ : Config ℕ) ∉ S) :
     law (fun _ : Sym2 ℕ => (0 : unitInterval)) S = 0 := by
-  refine measure_mono_null (fun ω hω (h : ω = ∅) => hS (h ▸ hω)) ?_
+  refine measure_mono_null (t := {ω | ¬ω = ∅}) (by intro ω hω h; exact hS (h ▸ hω)) ?_
   exact ae_iff.mp ae_eq_empty_zero_profile
 
 theorem tightnessScale_zero_profile {Λ : Finset ℕ} (hΛ : Λ.Nonempty) :

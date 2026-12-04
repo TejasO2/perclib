@@ -242,7 +242,7 @@ theorem tsum_level_gt_intensity_le (J : Sym2 (ℕ →₀ (Fin d → ZMod L)) →
       (β : ℝ≥0∞) * ((C : ℝ≥0∞) * ((L ^ d - 1 : ℕ) : ℝ≥0∞) * r / (1 - (L : ℝ≥0∞) ^ d * r) *
         ((L : ℝ≥0∞) ^ d * r) ^ n) := by
   rw [← tsum_level_gt_eq J C r hJ n x, ← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun y => ?_
+  refine tsum_le_tsum fun y => ?_
   split_ifs
   · rw [← ENNReal.coe_mul]
     exact ENNReal.coe_le_coe.2 (intensityProfile_toNNReal_le J β _)
@@ -332,7 +332,7 @@ theorem hierarchical_of_M_eq_zero (J : Sym2 (ℕ →₀ (Fin d → ZMod L)) → 
   refine intensityProfile_eq_zero_of_eq_zero J ?_ β
   have hx := hrow0 x
   rw [rowSum_def] at hx
-  have h0 := ENNReal.tsum_eq_zero.1 (nonpos_iff_eq_zero.1 hx) y
+  have h0 := tsum_eq_zero_iff.1 (nonpos_iff_eq_zero.1 hx) y
   rw [ite_eq_right (Ne.symm hxy), ENNReal.coe_eq_zero] at h0
   exact h0
 

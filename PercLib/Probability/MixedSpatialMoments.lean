@@ -75,7 +75,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The extended norm of a finite product of reals is the product of the extended norms. -/
 theorem enorm_prod_real {ι : Type*} (s : Finset ι) (g : ι → ℝ) :
     ‖∏ j ∈ s, g j‖ₑ = ∏ j ∈ s, ‖g j‖ₑ := by
-  simp only [enorm_eq_nnnorm, nnnorm_prod, ENNReal.ofNNReal_finsetProd]
+  simp only [eNorm_eq_nnNorm, nnNorm_prod, ENNReal.ofNNReal_finsetProd]
 
 /-- **Pointwise.** For a finite nonempty `K` and products of linear forms of total degree
 `p ≥ 1`, `∑_{x ∈ K^n} ∏_i |P_i(x_i)| ≤ p⁻¹ ∑_{ij} |K|^{n-1} ∑_{y ∈ K} |⟨y, u_{ij}⟩|^p`. -/
@@ -189,7 +189,7 @@ theorem lintegral_mixedMoment_le (P : Measure Ω) [IsProbabilityMeasure P] (K : 
     calc (1 : ℝ≥0∞) = ∫⁻ _, 1 ∂P := by simp
       _ ≤ χ := lintegral_mono hN1
   have hmeas : ∀ (v : E) (q : ℕ), Measurable fun y : E => ‖⟪y, v⟫‖ₑ ^ q := fun v q =>
-    ((continuous_id.inner continuous_const).enorm.measurable).pow_const q
+    ((continuous_id.inner continuous_const).eNorm.measurable).pow_const q
   set M := ⨆ f : (Σ i, Fin (deg i)),
     (∫⁻ ω, ∑ y ∈ K ω, (‖⟪y, u f.1 f.2⟫‖ₑ ^ p) ^ 2 ∂P) ^ (1 / 2 : ℝ) with hM
   set A := ∫⁻ ω, (#(K ω) : ℝ≥0∞) * (#(K ω) : ℝ≥0∞) ^ (2 * n - 2) ∂P with hA

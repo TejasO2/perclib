@@ -393,7 +393,7 @@ example : globalCriticalIntensity
     (fun e : Sym2 ℕ => if e.IsDiag then (1 : ℝ≥0) else 0)).2 0 (by
       intro v
       apply le_of_eq
-      apply ENNReal.tsum_eq_zero.mpr
+      apply tsum_eq_zero_iff.mpr
       intro w
       by_cases hw : w = v
       · simp [hw]

@@ -8,7 +8,7 @@ claims, pull requests, checks, merging, issues) is in [CONTRIBUTING.md](CONTRIBU
 detailed rules are in [docs/COORDINATION.md](docs/COORDINATION.md); the reasons are in
 [docs/DECISIONS.md](docs/DECISIONS.md) (later decisions override earlier ones; D-35 and
 D-37 are the current rules). Where `docs/COORDINATION.md` or `docs/DECISIONS.md`
-describe the project's internal roles (ARCHITECT, LEAD, workers, `work/<package>` branches, who runs full builds), they
+describe the project's internal roles (maintainers, lead, workers, `work/<package>` branches, who runs full builds), they
 do not bind outside contributors; where they differ from this file or CONTRIBUTING.md, these two files win.
 
 ## Start
@@ -81,9 +81,9 @@ order; the gate stops at the first failure:
 
 **Memory and time.** A full build needs several GB of memory and, from the downloaded
 mathlib cache, about 4.5 minutes on 4 cores; run one build or gate at a time on a machine
-and never two in parallel. The kernel replay, `scripts/kernel_replay.sh 6`, is separate
+and never two in parallel. The kernel replay, `scripts/kernel_replay.sh`, is separate
 from the gate and optional for contributors: it replays every module through
-`leanchecker`, 6 modules per process at about 4 GB each, and must not run beside a build.
+the Lean kernel (scripts/ReplayExact.lean), one module per process, and must not run beside a build.
 Never run `lake env leanchecker PercLib`: one process needs more than 15 GB and is killed.
 
 **What CI checks** (`.github/workflows/ci.yml`, on every pull request):

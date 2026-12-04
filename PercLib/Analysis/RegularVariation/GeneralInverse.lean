@@ -722,7 +722,7 @@ theorem intervalIntegrable_indicator_Ioi_of_intervalIntegrable {g : ℝ → ℝ}
       by_cases hb : max a r₀ ≤ b
       · have hi := h (max a r₀) b (le_max_right _ _) hb
         exact (integrableOn_congr_fun (fun x hx => Set.indicator_of_mem
-          (Set.mem_Ioi.2 ((le_max_right _ _).trans_lt hx.1)) g) measurableSet_Ioc).mpr hi
+          (Set.mem_Ioi.2 ((le_max_right _ _).trans_lt (by exact hx.1))) g) measurableSet_Ioc).mpr hi
       · have hempty : Ioc (max a r₀) b = ∅ := by
           apply eq_empty_iff_forall_notMem.mpr
           intro x hx

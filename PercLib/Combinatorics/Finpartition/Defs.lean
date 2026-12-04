@@ -52,7 +52,7 @@ variable {α : Type*} [DecidableEq α] {s : Finset α} {a : α}
 /-- Add the new part `{a}` to a partition of `s`, where `a ∉ s`. -/
 def extendSingleton (P : Finpartition s) (ha : a ∉ s) : Finpartition (insert a s) :=
   P.extend (b := {a}) (singleton_ne_empty a) (disjoint_singleton_right.2 ha)
-    (by rw [sup_eq_union, union_comm, ← insert_eq])
+    (by rw [union_comm, ← insert_eq])
 
 @[simp]
 theorem parts_extendSingleton (P : Finpartition s) (ha : a ∉ s) :
@@ -81,7 +81,7 @@ def insertIntoPart (P : Finpartition s) (ha : a ∉ s) (t : Finset α) (ht : t �
   sup_parts := by
     have h := P.sup_parts
     rw [← insert_erase ht, sup_insert] at h
-    simp only [sup_insert, id, sup_eq_union] at h ⊢
+    simp only [sup_insert, id] at h ⊢
     rw [insert_union, h]
   bot_notMem h := by
     rcases mem_insert.1 h with h | h

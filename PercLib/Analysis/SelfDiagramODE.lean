@@ -218,9 +218,9 @@ theorem exists_log_tail_bound_of_deriv_ge_of_le_log {a b k C : ℝ} {y D : ℝ �
     rw [abs_of_nonneg (by positivity), div_le_one (by positivity)]
     exact pow_le_pow_left₀ hL0 hLu 2
   have hlip : LipschitzOnWith 1 F (Ici 1) := by
-    refine (convex_Ici (1 : ℝ)).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+    refine (convex_Ici (1 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
       (fun u hu => (hFd u hu).hasDerivWithinAt) fun u hu => ?_
-    rw [← NNReal.coe_le_coe, coe_nnnorm, Real.norm_eq_abs, NNReal.coe_one]
+    rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs, NNReal.coe_one]
     exact hFbound u hu
   have hF0 : Tendsto F atTop (𝓝 0) := by
     -- `0 ≤ F u ≤ 80/√u`
@@ -389,9 +389,9 @@ theorem eventually_le_rpow_of_deriv_ge_of_le_rpow {a b k C q : ℝ} {y D : ℝ �
   have hΦd : ∀ u, 1 ≤ u → HasDerivAt (fun u : ℝ => u ^ (-r)) (Φ' u) u := fun u hu =>
     Real.hasDerivAt_rpow_const (Or.inl (by linarith))
   have hlip : LipschitzOnWith (Real.toNNReal r) (fun u : ℝ => u ^ (-r)) (Ici 1) := by
-    refine (convex_Ici (1 : ℝ)).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+    refine (convex_Ici (1 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
       (fun u hu => (hΦd u hu).hasDerivWithinAt) fun u hu => ?_
-    rw [← NNReal.coe_le_coe, coe_nnnorm, Real.norm_eq_abs, Real.coe_toNNReal _ hr0.le]
+    rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs, Real.coe_toNNReal _ hr0.le]
     have hu1 : 1 ≤ u := hu
     have h1 : u ^ (-r - 1) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hu1 (by linarith)
     have h0 : 0 ≤ u ^ (-r - 1) := Real.rpow_nonneg (by linarith) _

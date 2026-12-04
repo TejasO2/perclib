@@ -106,7 +106,7 @@ theorem finite_norm_le (n : ℕ) : {z : Fin d → ℤ | ‖z‖ ≤ n}.Finite :=
     fun z hz => (mem_Icc_iff_norm_le z n).2 hz
 
 theorem finite_floor_norm_eq (n : ℕ) : Finite {z : Fin d → ℤ // ⌊‖z‖⌋₊ = n} :=
-  ((finite_norm_le n).subset fun z (hz : ⌊‖z‖⌋₊ = n) =>
+  ((finite_norm_le n).subset <| Set.ofPred_subset_ofPred_of_imp fun z (hz : ⌊‖z‖⌋₊ = n) =>
     le_of_eq ((floor_norm_eq_iff z n).1 hz)).to_subtype
 
 /-- The sphere of radius `n ≥ 1` in `ℤ^d` has `(2n+1)^d - (2n-1)^d` points. -/
@@ -166,7 +166,7 @@ theorem card_norm_eq_bounds {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) :
 theorem tsum_comp_floor_norm (g : ℕ → ℝ≥0∞) :
     ∑' z : Fin d → ℤ, g ⌊‖z‖⌋₊ =
       ∑' n : ℕ, (Nat.card {z : Fin d → ℤ // ‖z‖ = n} : ℝ≥0∞) * g n := by
-  rw [← (Equiv.sigmaFiberEquiv fun z : Fin d → ℤ => ⌊‖z‖⌋₊).tsum_eq, ENNReal.tsum_sigma']
+  rw [← (Equiv.sigmaFiberEquiv fun z : Fin d → ℤ => ⌊‖z‖⌋₊).tsum_eq, tsum_sigma']
   congr 1
   funext n
   have := finite_floor_norm_eq (d := d) n
@@ -196,12 +196,12 @@ theorem tsum_comp_floor_norm_bounds (hd : 1 ≤ d) (g : ℕ → ℝ≥0∞) (hg 
         ((2 * d * 3 ^ (d - 1) : ℕ) : ℝ≥0∞) * ∑' n : ℕ, ((n ^ (d - 1) : ℕ) : ℝ≥0∞) * g n := by
   rw [tsum_comp_floor_norm, ← ENNReal.tsum_mul_left]
   constructor
-  · refine ENNReal.tsum_le_tsum fun n => ?_
+  · refine tsum_le_tsum fun n => ?_
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp [hg]
     · gcongr
       exact (card_norm_eq_le_le hd hn).1
-  · refine ENNReal.tsum_le_tsum fun n => ?_
+  · refine tsum_le_tsum fun n => ?_
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp [hg]
     · rw [← mul_assoc, ← Nat.cast_mul]

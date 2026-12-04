@@ -96,7 +96,7 @@ export const item = (p) =>
   `<a class="item-row" href="${articleUrl(p.id)}"><span class="item-main"><span class="item-title">${esc(p.title)}</span><span class="item-desc">${esc(p.subtitle || p.summary)}</span></span></a>`;
 export const railBlock = (title, body) =>
   `<div class="context-block"><h2 class="context-title">${esc(title)}</h2>${body}</div>`;
-// The notice at the top of every page (ruling of 21 November 2026: the wiki is
+// The notice at the top of every page (project decision of 21 November 2026: the wiki is
 // published unfinished). The words are Tom Hutchcroft's to approve; tests check
 // them verbatim.
 export const unfinishedNotice =

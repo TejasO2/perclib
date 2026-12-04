@@ -54,7 +54,7 @@ theorem spatialMoment_def (q : Sym2 V → unitInterval) (o : V) (w : V → ℝ�
 /-- Monotonicity in the weight. -/
 theorem spatialMoment_mono (q : Sym2 V → unitInterval) (o : V) {w w' : V → ℝ≥0∞}
     (h : w ≤ w') : spatialMoment q o w ≤ spatialMoment q o w' :=
-  lintegral_mono fun _ => ENNReal.tsum_le_tsum fun x =>
+  lintegral_mono fun _ => tsum_le_tsum fun x =>
     indicator_le_indicator (h (x - o))
 
 /-- Tonelli form: `E[∑_{x ∈ K_o} w(x - o)] = ∑_x w(x - o) τ(o, x)`. -/

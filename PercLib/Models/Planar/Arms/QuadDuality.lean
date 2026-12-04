@@ -345,14 +345,14 @@ theorem exists_notMem_Icc_of_perimeterPos (h₀ : lo 0 < hi 0) (h₁ : lo 1 < hi
     · rw [mem_boxBoundary_two_iff]
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, le_refl, true_or, or_true, true_and,
         and_true]
-      all_goals omega
+      omega
     · unfold perimeterPos
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
       split_ifs <;> omega
     · rw [mem_boxBoundary_two_iff]
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, le_refl, true_or, or_true, true_and,
         and_true]
-      all_goals omega
+      omega
     · unfold perimeterPos
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
       split_ifs <;> omega

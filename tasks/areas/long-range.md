@@ -672,7 +672,7 @@ corresponding wiki assertion (B5SL for I.4.21) as unformalised. See the concorda
 |---|---|---|---|---|
 | `R6CI` | corollary | The source interception error is negligible above and at the upper critical dimension | unformalised | Lemma I.5.27; Proposition I.4.20 |
 
-## Branches taken by Yujin Kim (ruling 24; fork `yujinhkim/perclib`)
+## Branches taken by Yujin Kim (fork `yujinhkim/perclib`)
 
 His branches are the claims in this area: do not start the same work. Tip and status as last seen by the coordinator.
 

@@ -103,7 +103,7 @@ theorem tsum_levelBall_le (hL : 2 ≤ L) {α : ℝ} (hα : 0 < α) {A : ℝ} (hA
   rw [tsum_levelBall_eq_tsum_level]
   calc ∑' z : ℕ →₀ (Fin d → ZMod L), (if z.support.sup Nat.succ ≤ n then f x (x + z) else 0)
       ≤ ∑' z : ℕ →₀ (Fin d → ZMod L), g (z.support.sup Nat.succ) := by
-        refine ENNReal.tsum_le_tsum fun z => ?_
+        refine tsum_le_tsum fun z => ?_
         simp only [g]
         split_ifs with h1 h2
         · rw [level_eq_zero_iff] at h2
@@ -197,7 +197,7 @@ theorem le_tsum_levelBall (hL : 2 ≤ L) (hd : 1 ≤ d) {α : ℝ} {a : ℝ} (ha
         · intro k hk
           simp [g, hk]
     _ ≤ _ := by
-        refine ENNReal.tsum_le_tsum fun z => ?_
+        refine tsum_le_tsum fun z => ?_
         simp only [g]
         split_ifs with h1 h2
         · have hz : x ≠ x + z := by
@@ -292,7 +292,7 @@ theorem localConn_ball_bounds (hL : 2 ≤ L) (hd : 1 ≤ d) {α : ℝ}
   have hlowP := le_tsum_levelBall hL hd ha P hlow x hn
   refine ⟨⟨hlowP, tsum_levelBall_le hL hα hA P hPd hup x n⟩, ?_⟩
   rw [lintegral_encard_cluster_inter_ball]
-  exact hlowP.trans (ENNReal.tsum_le_tsum fun y => by
+  exact hlowP.trans (tsum_le_tsum fun y => by
     split_ifs
     · exact hPτ x y
     · exact le_rfl)

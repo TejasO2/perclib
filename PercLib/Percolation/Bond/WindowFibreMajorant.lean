@@ -114,8 +114,8 @@ theorem lintegral_pair_series_le_of_fibre_majorant [Countable α] [MeasurableSpa
       ≤ (∑' x, w x * gx x) + ∑' y, w y * gy y := by
   have hpt : ∀ ω : δ, (∑' x, ∑' y, p x y * (c x y * F x y ω))
       ≤ ∑' x, ∑' y, (w x + w y) * (c x y * F x y ω) := fun ω =>
-    ENNReal.tsum_le_tsum fun x =>
-      ENNReal.tsum_le_tsum fun y => mul_le_mul' (hp x y) le_rfl
+    tsum_le_tsum fun x =>
+      tsum_le_tsum fun y => mul_le_mul' (hp x y) le_rfl
   refine le_trans (lintegral_mono hpt) ?_
   have hmeas' : ∀ x, AEMeasurable
       (fun ω : δ => ∑' y, (w x + w y) * (c x y * F x y ω)) μ :=
@@ -136,8 +136,8 @@ theorem lintegral_pair_series_le_of_fibre_majorant [Countable α] [MeasurableSpa
               tsum_congr fun x => tsum_congr fun y => add_mul _ _ _
           _ = ∑' x, ((∑' y : α, w x * ∫⁻ ω, c x y * F x y ω ∂μ)
                 + ∑' y : α, w y * ∫⁻ ω, c x y * F x y ω ∂μ) :=
-              tsum_congr fun x => ENNReal.tsum_add
-          _ = _ := ENNReal.tsum_add
+              tsum_congr fun x => tsum_add
+          _ = _ := tsum_add
     _ ≤ (∑' x, w x * gx x) + ∑' y, w y * gy y := by
         refine add_le_add ?_ ?_
         · calc (∑' x, ∑' y, w x * ∫⁻ ω, c x y * F x y ω ∂μ)
@@ -145,14 +145,14 @@ theorem lintegral_pair_series_le_of_fibre_majorant [Countable α] [MeasurableSpa
                 refine tsum_congr fun x => ?_
                 rw [ENNReal.tsum_mul_left]
             _ ≤ ∑' x, w x * gx x :=
-                ENNReal.tsum_le_tsum fun x => mul_le_mul' le_rfl (hx x)
+                tsum_le_tsum fun x => mul_le_mul' le_rfl (hx x)
         · calc (∑' x, ∑' y, w y * ∫⁻ ω, c x y * F x y ω ∂μ)
-              = ∑' y, ∑' x, w y * ∫⁻ ω, c x y * F x y ω ∂μ := ENNReal.tsum_comm
+              = ∑' y, ∑' x, w y * ∫⁻ ω, c x y * F x y ω ∂μ := tsum_comm
             _ = ∑' y, w y * (∑' x, ∫⁻ ω, c x y * F x y ω ∂μ) := by
                 refine tsum_congr fun y => ?_
                 rw [ENNReal.tsum_mul_left]
             _ ≤ ∑' y, w y * gy y :=
-                ENNReal.tsum_le_tsum fun y => mul_le_mul' le_rfl (hy y)
+                tsum_le_tsum fun y => mul_le_mul' le_rfl (hy y)
 
 end PercLib.Percolation.Bond
 
@@ -229,7 +229,7 @@ theorem lintegral_pivotal_series_le_of_fibre_majorant {d : ℕ}
     intro ω
     rw [tsum_pivotal_eq_tsum_crossing ω o p (fun e => pwt e * c e)]
     simp only [hX]
-    refine ENNReal.tsum_le_tsum fun x => ENNReal.tsum_le_tsum fun y =>
+    refine tsum_le_tsum fun x => tsum_le_tsum fun y =>
       mul_radial_window_le (hpw x y)
   refine le_trans (lintegral_mono hpt) ?_
   exact lintegral_pair_series_le_of_fibre_majorant (fun x y => c (s(x, y))) X hXm
@@ -423,7 +423,7 @@ theorem tsum_lintegral_pow_sub_le_sum_monomial {d : ℕ} {μ : Measure (Config (
             (u y ω * (a ω ^ ℓ * b y ω ^ (p - ℓ))) := tsum_congr hy
       _ = ∑ ℓ ∈ Finset.range p, ∑' y : Fin d → ℤ, (p.choose ℓ : ℝ≥0∞) *
             (u y ω * (a ω ^ ℓ * b y ω ^ (p - ℓ))) :=
-          Summable.tsum_finsetSum (fun _ _ => ENNReal.summable)
+          Summable.tsum_finsetSum (fun _ _ => CompleteLattice.summable)
       _ = ∑ ℓ ∈ Finset.range p, (p.choose ℓ : ℝ≥0∞) *
             ∑' y : Fin d → ℤ, u y ω * (a ω ^ ℓ * b y ω ^ (p - ℓ)) := by
           refine Finset.sum_congr rfl fun ℓ _ => ?_

@@ -92,7 +92,7 @@ theorem tau_le_of_degree_le_of_length_ge [Countable V] (G : SimpleGraph V) [G.Lo
   calc tau q x y ≤ law q (⋃ n, E n) := measure_mono_ae hsub
     _ ≤ ∑' n, law q (E n) := measure_iUnion_le _
     _ ≤ _ := by
-      refine ENNReal.tsum_le_tsum fun n => ?_
+      refine tsum_le_tsum fun n => ?_
       simp only [hE]
       split_ifs
       · refine (law_exists_path_length_le G hΔ q p hle x n).trans (le_of_eq ?_)
@@ -127,9 +127,9 @@ theorem chi_le_one_add_tsum_selfAvoiding [Countable V] (G : SimpleGraph V) [G.Lo
     calc tau q x y ≤ law q (⋃ n, ⋃ r : P n, A n r) := measure_mono_ae hsub
       _ ≤ ∑' n, law q (⋃ r : P n, A n r) := measure_iUnion_le _
       _ ≤ ∑' n, ∑' r : P n, law q (A n r) :=
-          ENNReal.tsum_le_tsum fun n => measure_iUnion_le _
+          tsum_le_tsum fun n => measure_iUnion_le _
       _ ≤ _ := by
-          refine ENNReal.tsum_le_tsum fun n => ENNReal.tsum_le_tsum fun r => ?_
+          refine tsum_le_tsum fun n => tsum_le_tsum fun r => ?_
           simp only [A]
           split_ifs
           · exact law_path_open_le G q p hle r.1.2 r.2
@@ -142,21 +142,21 @@ theorem chi_le_one_add_tsum_selfAvoiding [Countable V] (G : SimpleGraph V) [G.Lo
     gcongr
     calc (Nat.card (P n) : ℝ≥0∞) ≤ ((Δ * (Δ - 1) ^ n : ℕ) : ℝ≥0∞) := by exact_mod_cast hc.2
       _ = _ := by push_cast; rfl
-  rw [chi_eq_tsum_tau, ENNReal.tsum_eq_add_tsum_ite x, tau_self]
+  rw [chi_eq_tsum_tau, tsum_eq_add_tsum_ite x, tau_self]
   gcongr
   calc ∑' y, (if y = x then 0 else tau q x y)
       ≤ ∑' y, ∑' n, ∑' r : P n, (if r.1.1 = y then c n else 0) := by
-        refine ENNReal.tsum_le_tsum fun y => ?_
+        refine tsum_le_tsum fun y => ?_
         split_ifs with h
         · exact bot_le
         · exact hτ y h
     _ = ∑' n, ∑' r : P n, ∑' y, (if r.1.1 = y then c n else 0) := by
-        rw [ENNReal.tsum_comm]
-        exact tsum_congr fun n => ENNReal.tsum_comm
+        rw [tsum_comm]
+        exact tsum_congr fun n => tsum_comm
     _ = ∑' n, ∑' _r : P n, c n := by
         refine tsum_congr fun n => tsum_congr fun r => ?_
         simp
-    _ ≤ _ := ENNReal.tsum_le_tsum hcount
+    _ ≤ _ := tsum_le_tsum hcount
 
 /-! ### `ℤ^d` -/
 

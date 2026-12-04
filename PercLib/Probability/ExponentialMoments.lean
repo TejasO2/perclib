@@ -85,8 +85,8 @@ theorem hasSum_inv_sqrt_one_sub {z : ℝ} (hz0 : 0 ≤ z) (hz1 : z < 1) :
     HasSum (fun n : ℕ => (Nat.doubleFactorial (2 * n - 1) : ℝ) / (n ! * 2 ^ n) * z ^ n)
         (1 / sqrt (1 - z)) := by
   have hb : z ∈ Metric.eball (0 : ℝ) 1 := by
-    rw [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm, ENNReal.coe_lt_one_iff,
-      ← NNReal.coe_lt_coe, coe_nnnorm, Real.norm_of_nonneg hz0]
+    rw [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm, ENNReal.coe_lt_one_iff,
+      ← NNReal.coe_lt_coe, coe_nnNorm, Real.norm_of_nonneg hz0]
     exact hz1
   have h := (one_div_one_sub_rpow_hasFPowerSeriesOnBall_zero (1 / 2)).hasSum hb
   simp only [FormalMultilinearSeries.ofScalars_apply_eq, zero_add, smul_eq_mul] at h
@@ -101,8 +101,8 @@ theorem hasSum_one_sub_sqrt_one_sub {z : ℝ} (hz0 : 0 ≤ z) (hz1 : z < 1) :
         (n + 1))
       (1 - sqrt (1 - z)) := by
   have hb : z ∈ Metric.eball (0 : ℝ) 1 := by
-    rw [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm, ENNReal.coe_lt_one_iff,
-      ← NNReal.coe_lt_coe, coe_nnnorm, Real.norm_of_nonneg hz0]
+    rw [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm, ENNReal.coe_lt_one_iff,
+      ← NNReal.coe_lt_coe, coe_nnNorm, Real.norm_of_nonneg hz0]
     exact hz1
   have h := (one_div_one_sub_rpow_hasFPowerSeriesOnBall_zero (-1 / 2)).hasSum hb
   simp only [FormalMultilinearSeries.ofScalars_apply_eq, zero_add, smul_eq_mul] at h
@@ -199,7 +199,7 @@ theorem lintegral_mul_exp_le_of_moment_le (hX : Measurable X) (hX0 : ∀ ω, 0 �
   calc ∑' k : ℕ, ENNReal.ofReal (r ^ k / k !) * ∫⁻ ω, ENNReal.ofReal (X ω ^ (1 + k)) ∂P
       ≤ ∑' k : ℕ, ENNReal.ofReal (a * ((Nat.doubleFactorial (2 * k - 1) : ℝ) /
           (k ! * 2 ^ k) * (2 * r * M ^ 2) ^ k)) := by
-        refine ENNReal.tsum_le_tsum fun k => ?_
+        refine tsum_le_tsum fun k => ?_
         rw [add_comm 1 k]
         calc ENNReal.ofReal (r ^ k / k !) * ∫⁻ ω, ENNReal.ofReal (X ω ^ (k + 1)) ∂P
             ≤ ENNReal.ofReal (r ^ k / k !) *
