@@ -464,6 +464,7 @@ public import PercLib.Percolation.Bond.Tags.ClosedSeparatorDefs
 public import PercLib.Percolation.Bond.Tags.ClusterCorrelation
 public import PercLib.Percolation.Bond.Tags.ClusterCountInsert
 public import PercLib.Percolation.Bond.Tags.ClusterMassTransport
+public import PercLib.Percolation.Bond.Tags.ClusterMixedMoments
 public import PercLib.Percolation.Bond.Tags.ClusterSecondMoment
 public import PercLib.Percolation.Bond.Tags.ConnectionKernel
 public import PercLib.Percolation.Bond.Tags.ConnectionKernelSingleton
