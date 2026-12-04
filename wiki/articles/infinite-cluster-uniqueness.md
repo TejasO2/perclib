@@ -27,7 +27,7 @@
 }
 ---
 
-<p>In translation-invariant independent <a href="/articles/product-model/">bond percolation</a> on $\mathbb Z^d$, the number of infinite clusters is almost surely constant. When the possible bond displacements generate the lattice, the Newman–Schulman trichotomy leaves three possible counts: zero, one, and infinitely many. The long-range uniqueness theorem of Gandolfi, Keane and Newman leaves only zero and one.</p>
+<p>In translation-invariant independent <a href="/articles/product-model/">bond percolation</a> on $\mathbb Z^d$, the number of infinite clusters is almost surely constant. When the possible bond displacements generate the lattice, the Newman–Schulman trichotomy leaves three possible counts: zero, one, and infinitely many. Long-range uniqueness leaves only zero and one; its proof combines the encounter-point argument of Burton and Keane, extended to long-range models by Gandolfi, Keane and Newman, with the connectivity theorem of Grimmett, Keane and Marstrand.</p>
 
 ## Definitions and setting {#section-count}
 
