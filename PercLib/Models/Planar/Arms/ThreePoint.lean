@@ -4,14 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: PercLib contributors
 -/
 /-
-New proofs, written on 2026-11-21 (lower bound) and 2026-12-04 (upper bound). No upstream proof is
-copied.
+New proofs, written on 2026-11-21 (lower bound) and 2026-12-04 (upper bound, ratio bounds and
+exponent). No upstream proof is copied.
 Mathematical reference: H. Duminil-Copin, Introduction to Bernoulli percolation, lecture notes,
 7 October 2018, Section 4, Corollary 4.7 (circuits in annuli and the one-arm bounds, pp. 23-24).
-The lower bound follows the proof in the PercLib wiki article critical-exponents, section "Three
-points at two scales". The upper bound uses the comparison of connections across an annulus of
-D. Basu and A. Sapozhnikov, Kesten's incipient infinite cluster and quasi-multiplicativity of
-crossing probabilities, Electron. Commun. Probab. 22 (2017), arXiv:1603.06884v2, equation (1.2).
+The lower bound, the ratio bounds and the exponent follow the proofs in the PercLib wiki article
+critical-exponents, section "Three points at two scales". The upper bound uses the comparison of
+connections across an annulus of D. Basu and A. Sapozhnikov, Kesten's incipient infinite cluster
+and quasi-multiplicativity of crossing probabilities, Electron. Commun. Probab. 22 (2017),
+arXiv:1603.06884v2, equation (1.2).
 -/
 module
 
@@ -19,7 +20,7 @@ public import PercLib.Models.Planar.Arms.ConnectionComparison
 public import PercLib.Models.Planar.Arms.TwoPoint
 
 /-!
-# The three-point function at two scales at the self-dual point of `ℤ²`
+# The three-point function at the self-dual point of `ℤ²`: two scales, ratios, exponent
 
 At the self-dual point, where every nearest-neighbour edge of `ℤ²` is open with probability
 `1/2`, the probability `t(a, b, c)` that three points lie in one open cluster, the event
@@ -29,7 +30,9 @@ such that `c₃ π(s) π(R)² ≤ t(a, b, c) ≤ C₃ π(s) π(R)²`. Here `π(r
 `armEvent 0 r` of `Arms/Defs.lean`, and `‖a - b‖∞` is written
 `max (a 0 - b 0).natAbs (a 1 - b 1).natAbs`. The lower bound needs `a ≠ b` and `s ≤ R`, and no
 hypothesis off the edges of `ℤ²`. The upper bound needs `s ≤ R`, `s ≤ ‖b - c‖∞` and that no pair
-other than the edges of `ℤ²` is ever open, but not `a ≠ b`.
+other than the edges of `ℤ²` is ever open, but not `a ≠ b`. Two consequences follow: bounds on the
+ratio of `t(a, b, c)` to `√(τ(a, b) τ(a, c) τ(b, c))`, and the three-point logarithmic exponent
+(wiki tag UQ4B, "The three-point logarithmic exponent retains the smallest pair scale").
 
 * **The construction** (`law_armEvent_mul_law_fourStrip_le_law_conn_inter_conn`). Arms of radius
   `8s` at `b` and `8R` at `a` and at `c`, and the four-strip events of the annuli
@@ -66,11 +69,41 @@ other than the edges of `ℤ²` is ever open, but not `a ≠ b`.
 In K8A1 the three points are distinct and labelled so that `s` is the smallest and `R` the
 largest pair distance; then `a ≠ b`, `s ≤ R` and `s ≤ ‖b - c‖∞`, so
 `exists_law_conn_inter_conn_comparable` is the two-scale comparison of K8A1. The case `s = R`
-needs nothing special. The ratio bound `t / √(τ(a, b) τ(a, c) τ(b, c)) ≤ 2√2` of K8A1 still
-rests on the three-point product inequality of tag 87RB, which this library does not prove.
+needs nothing special.
+
+**Ratio bounds.** With no pair other than the edges of `ℤ²` ever open, the law is invariant under
+translations (`tau_add_add`), so the two-point comparison of `Arms/TwoPoint.lean` (tag Y8K3),
+stated for `τ(0, x)`, holds at any two points: `c π(r)² ≤ τ(x, y) ≤ C π(r)²` for `x ≠ y` and
+`r = ‖x - y‖∞` (`exists_tau_comparable_armEvent_sq_of_ne`). Put `r = ‖b - c‖∞`. If `s ≤ R` and
+`s ≤ r`, the triangle inequality gives `R ≤ 2r` and `r ≤ 2R`, so three doublings make `π(r)` and
+`π(R)` comparable, and `√(τ(a, b) τ(a, c) τ(b, c))` lies between fixed positive multiples of
+`π(s) π(R)²`. With the two-scale comparison this gives, for `a ≠ b`, `s ≤ R` and `s ≤ r`,
+`c₄ √(τ(a, b) τ(a, c) τ(b, c)) ≤ t(a, b, c)`
+(`exists_pos_mul_sqrt_tau_le_law_conn_inter_conn`, the lower ratio bound of K8A1) and
+`t(a, b, c) ≤ C₄ √(τ(a, b) τ(a, c) τ(b, c))` (`exists_law_conn_inter_conn_le_mul_sqrt_tau`).
+The upper ratio bound is proved only with an unspecified constant `C₄`. The constant `2√2` of
+K8A1, `t(a, b, c) ≤ 2√2 √(τ(a, b) τ(a, c) τ(b, c))`, is not proved: it rests on the three-point
+product inequality of tag 87RB, which this library does not prove.
+
+**The three-point exponent.** Suppose `-log π(r) / log r → α`. The two-scale comparison gives
+`-log t(a, b, c) = -log π(s) - 2 log π(R) + O(1)`, uniformly. Along triples with `Rₙ → ∞` and
+`log sₙ / log Rₙ → λ`, divide by `log Rₙ`: the term `-2 log π(Rₙ)` gives `2α`, and the term
+`-log π(sₙ)` gives `αλ` even when `sₙ` does not tend to infinity, because the error
+`-log π(r) - α log r` is at most `ε log r + C_ε` for every `r`
+(`tendsto_div_of_tendsto_div_log`). Hence
+`-log t(aₙ, bₙ, cₙ) / log Rₙ → α (2 + λ)`. The labelled form
+(`tendsto_neg_log_law_conn_inter_conn_div_log`) takes the labels of K8A1 as hypotheses. The form
+of UQ4B (`tendsto_neg_log_law_conn_inter_conn_div_log_of_distinct`) takes distinct triples, with
+`Rₙ` the largest and `sₙ` the smallest of the three pair distances, and relabels each triple
+(`exists_conn_inter_conn_eq_min_max`); the event does not depend on the labels, since
+`conn a b ∩ conn a c = conn b a ∩ conn b c` (`conn_inter_conn_comm`).
 
 ## Main results
 
+* `PercLib.Models.Planar.tendsto_neg_log_law_conn_inter_conn_div_log_of_distinct`
+* `PercLib.Models.Planar.tendsto_neg_log_law_conn_inter_conn_div_log`
+* `PercLib.Models.Planar.exists_pos_mul_sqrt_tau_le_law_conn_inter_conn`
+* `PercLib.Models.Planar.exists_law_conn_inter_conn_le_mul_sqrt_tau`
 * `PercLib.Models.Planar.exists_law_conn_inter_conn_comparable`
 * `PercLib.Models.Planar.exists_le_law_conn_inter_conn`
 * `PercLib.Models.Planar.exists_law_conn_inter_conn_le`
@@ -79,14 +112,33 @@ rests on the three-point product inequality of tag 87RB, which this library does
 * `PercLib.Models.Planar.law_conn_inter_conn_le_law_armEvent_pow_three`
 * `PercLib.Models.Planar.law_conn_inter_conn_le_law_armEvent_mul_law_setOf_localConn`
 * `PercLib.Models.Planar.exists_pos_mul_law_armEvent_mul_law_setOf_localConn_le`
+* `PercLib.Models.Planar.exists_tau_comparable_armEvent_sq_of_ne`
+* `PercLib.Models.Planar.tau_add_add`
+* `PercLib.Models.Planar.tendsto_div_of_tendsto_div_log`
+* `PercLib.Models.Planar.exists_conn_inter_conn_eq_min_max`
+* `PercLib.Percolation.Bond.conn_inter_conn_comm`
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open MeasureTheory Set PercLib.Percolation.Bond PercLib.Models.Site PercLib.Probability
+open MeasureTheory Set Filter Topology PercLib.Percolation.Bond PercLib.Models.Site
+  PercLib.Probability
 open scoped ENNReal
+
+namespace PercLib.Percolation.Bond
+
+/-- **The three-point event does not depend on the root.** The event that `a`, `b`, `c` lie in one
+open cluster, `conn a b ∩ conn a c`, is also `conn b a ∩ conn b c`. With `Set.inter_comm` this
+gives every relabelling of the three points. -/
+theorem conn_inter_conn_comm {V : Type*} (a b c : V) :
+    (conn a b ∩ conn a c : Set (Config V)) = conn b a ∩ conn b c := by
+  ext ω
+  simp only [mem_inter_iff, mem_conn_iff]
+  exact ⟨fun h => ⟨h.1.symm, h.1.symm.trans h.2⟩, fun h => ⟨h.1.symm, h.1.symm.trans h.2⟩⟩
+
+end PercLib.Percolation.Bond
 
 namespace PercLib.Models.Planar
 
@@ -658,5 +710,414 @@ theorem exists_law_conn_inter_conn_comparable :
   obtain ⟨C₃, hC₃, hup⟩ := exists_law_conn_inter_conn_le
   exact ⟨c₃, C₃, hc₃, hC₃, fun q hq hq0 a b c hab hsR hsbc =>
     ⟨hlow q hq a b c hab hsR, hup q hq hq0 a b c hsR hsbc⟩⟩
+
+/-! ### The two-point function at any two points -/
+
+/-- **Translation invariance of the two-point function.** If the profile is constant on the
+edges of `ℤ^d` and vanishes off them, then `τ(x + g, y + g) = τ(x, y)`. -/
+theorem tau_add_add {d : ℕ} {q : Sym2 (LatticeSite d) → unitInterval} {p : ℝ}
+    (hq : ∀ e ∈ (zdGraph d).edgeSet, (q e : ℝ) = p) (hq0 : ∀ e ∉ (zdGraph d).edgeSet, q e = 0)
+    (x y g : LatticeSite d) : tau q (x + g) (y + g) = tau q x y := by
+  obtain ⟨σ, hσ⟩ := exists_zdGraph_iso_add (d := d) g
+  have hqσ : ∀ e, q (Sym2.map σ.toEquiv e) = q e := by
+    intro e
+    have hiff : Sym2.map σ.toEquiv e ∈ (zdGraph d).edgeSet ↔ e ∈ (zdGraph d).edgeSet := by
+      induction e using Sym2.ind with
+      | h u v => exact σ.map_adj_iff
+    by_cases he : e ∈ (zdGraph d).edgeSet
+    · exact Subtype.ext (by rw [hq _ (hiff.2 he), hq _ he])
+    · rw [hq0 _ (mt hiff.1 he), hq0 _ he]
+  have h := tau_apply_eq_of_map_law_eq σ.toEquiv
+    (prodBernoulli_map_image_sym2_invariant q σ.toEquiv hqσ) x y
+  simpa [hσ] using h
+
+/-- **The two-point comparison at any two points** (Y8K3, translated). At the self-dual point of
+`ℤ²`, with no pair other than the edges of `ℤ²` ever open, there are `c, C > 0` such that
+`c π(‖x - y‖∞)² ≤ τ(x, y) ≤ C π(‖x - y‖∞)²` for all points `x ≠ y`. -/
+theorem exists_tau_comparable_armEvent_sq_of_ne :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ q : Sym2 (LatticeSite 2) → unitInterval,
+      (∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2) → (∀ e ∉ (zdGraph 2).edgeSet, q e = 0) →
+      ∀ x y : LatticeSite 2, x ≠ y →
+        c * (law q).real (armEvent 0 (max (x 0 - y 0).natAbs (x 1 - y 1).natAbs)) ^ 2 ≤
+          (tau q x y).toReal ∧
+        (tau q x y).toReal ≤
+          C * (law q).real (armEvent 0 (max (x 0 - y 0).natAbs (x 1 - y 1).natAbs)) ^ 2 := by
+  obtain ⟨c, C, hc, hcC, h⟩ := exists_tau_comparable_armEvent_sq
+  refine ⟨c, C, hc, hc.trans_le hcC, fun q hq hq0 x y hxy => ?_⟩
+  have hτ : tau q x y = tau q 0 (y - x) := by
+    simpa using tau_add_add hq hq0 0 (y - x) x
+  have hr : max ((y - x) 0).natAbs ((y - x) 1).natAbs =
+      max (x 0 - y 0).natAbs (x 1 - y 1).natAbs := by
+    simp only [Pi.sub_apply]
+    omega
+  rw [hτ, ← hr]
+  exact h q hq hq0 (y - x) (sub_ne_zero.2 hxy.symm)
+
+/-! ### Ratio bounds against the two-point function -/
+
+/-- **The lower ratio bound** (the lower half of the ratio display of tag K8A1). At the self-dual
+point of `ℤ²`, with no pair other than the edges of `ℤ²` ever open, there is `c₄ > 0` such that
+for all points `a ≠ b` and `c` with `‖a - b‖∞` at most `‖a - c‖∞` and at most `‖b - c‖∞`,
+`c₄ √(τ(a, b) τ(a, c) τ(b, c)) ≤ t(a, b, c)`. -/
+theorem exists_pos_mul_sqrt_tau_le_law_conn_inter_conn :
+    ∃ c₄ : ℝ, 0 < c₄ ∧ ∀ q : Sym2 (LatticeSite 2) → unitInterval,
+      (∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2) →
+      (∀ e ∉ (zdGraph 2).edgeSet, q e = 0) →
+      ∀ a b c : LatticeSite 2, a ≠ b →
+        max (a 0 - b 0).natAbs (a 1 - b 1).natAbs ≤ max (a 0 - c 0).natAbs (a 1 - c 1).natAbs →
+        max (a 0 - b 0).natAbs (a 1 - b 1).natAbs ≤ max (b 0 - c 0).natAbs (b 1 - c 1).natAbs →
+        c₄ * Real.sqrt ((tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal) ≤
+          (law q).real (conn a b ∩ conn a c) := by
+  obtain ⟨c₃, hc₃, hlow⟩ := exists_le_law_conn_inter_conn
+  obtain ⟨_c, C, _hc, hC, hτ⟩ := exists_tau_comparable_armEvent_sq_of_ne
+  obtain ⟨κ, hκ, hκq⟩ := exists_pos_mul_law_armEvent_le_eight_mul
+  set M := max (C ^ 3 / κ ^ 2) 1 with hM
+  have hM1 : 1 ≤ M := le_max_right _ _
+  have hM0 : 0 < M := one_pos.trans_le hM1
+  refine ⟨c₃ / M, by positivity, fun q hq hq0 a b c hab hsR hsr => ?_⟩
+  have hs1 : 1 ≤ max (a 0 - b 0).natAbs (a 1 - b 1).natAbs := by
+    by_contra h
+    exact hab (funext (Fin.forall_fin_two.2 ⟨by omega, by omega⟩))
+  have hac : a ≠ c := by
+    rintro rfl
+    simp only [sub_self, Int.natAbs_zero, max_self] at hsR
+    omega
+  have hbc : b ≠ c := by
+    rintro rfl
+    simp only [sub_self, Int.natAbs_zero, max_self] at hsr
+    omega
+  -- `R ≤ s + r ≤ 2r`, so `κ π(r) ≤ π(R)`
+  have hκD : κ * (law q).real (armEvent 0 (max (b 0 - c 0).natAbs (b 1 - c 1).natAbs)) ≤
+      (law q).real (armEvent 0 (max (a 0 - c 0).natAbs (a 1 - c 1).natAbs)) :=
+    (hκq q hq _).trans (measureReal_mono (armEvent_anti 0 (by omega)))
+  set A := (law q).real (armEvent 0 (max (a 0 - b 0).natAbs (a 1 - b 1).natAbs)) with hA
+  set B := (law q).real (armEvent 0 (max (a 0 - c 0).natAbs (a 1 - c 1).natAbs)) with hB
+  set D := (law q).real (armEvent 0 (max (b 0 - c 0).natAbs (b 1 - c 1).natAbs)) with hD
+  have hA0 : 0 ≤ A := measureReal_nonneg
+  have hB0 : 0 ≤ B := measureReal_nonneg
+  have hD0 : 0 ≤ D := measureReal_nonneg
+  have h₁ : (tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal ≤
+      C * A ^ 2 * (C * B ^ 2) * (C * D ^ 2) := by
+    gcongr
+    · exact (hτ q hq hq0 a b hab).2
+    · exact (hτ q hq hq0 a c hac).2
+    · exact (hτ q hq hq0 b c hbc).2
+  have h₂ : κ ^ 2 * (C * A ^ 2 * (C * B ^ 2) * (C * D ^ 2)) ≤ C ^ 3 * (A * B ^ 2) ^ 2 := by
+    have h : (κ * D) ^ 2 ≤ B ^ 2 := pow_le_pow_left₀ (by positivity) hκD 2
+    calc κ ^ 2 * (C * A ^ 2 * (C * B ^ 2) * (C * D ^ 2))
+        = C ^ 3 * A ^ 2 * B ^ 2 * (κ * D) ^ 2 := by ring
+      _ ≤ C ^ 3 * A ^ 2 * B ^ 2 * B ^ 2 := by gcongr
+      _ = C ^ 3 * (A * B ^ 2) ^ 2 := by ring
+  have h₃ : C ^ 3 / κ ^ 2 ≤ M ^ 2 :=
+    calc C ^ 3 / κ ^ 2 ≤ M := le_max_left _ _
+      _ ≤ M ^ 2 := by
+          rw [sq]
+          exact le_mul_of_one_le_left hM0.le hM1
+  have hP : (tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal ≤
+      (M * (A * B ^ 2)) ^ 2 :=
+    calc (tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal
+        ≤ C * A ^ 2 * (C * B ^ 2) * (C * D ^ 2) := h₁
+      _ ≤ C ^ 3 * (A * B ^ 2) ^ 2 / κ ^ 2 := by
+          rw [le_div_iff₀ (by positivity)]
+          linarith
+      _ = C ^ 3 / κ ^ 2 * (A * B ^ 2) ^ 2 := by ring
+      _ ≤ M ^ 2 * (A * B ^ 2) ^ 2 := by gcongr
+      _ = (M * (A * B ^ 2)) ^ 2 := by ring
+  have hsq : Real.sqrt ((tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal) ≤
+      M * (A * B ^ 2) :=
+    (Real.sqrt_le_left (by positivity)).2 hP
+  calc c₃ / M * Real.sqrt ((tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal)
+      ≤ c₃ / M * (M * (A * B ^ 2)) := by gcongr
+    _ = c₃ * A * B ^ 2 := by field_simp
+    _ ≤ (law q).real (conn a b ∩ conn a c) := hlow q hq a b c hab hsR
+
+/-- **The upper ratio bound, with an unspecified constant.** At the self-dual point of `ℤ²`, with
+no pair other than the edges of `ℤ²` ever open, there is `C₄ > 0` such that for all points
+`a ≠ b` and `c` with `‖a - b‖∞` at most `‖a - c‖∞` and at most `‖b - c‖∞`,
+`t(a, b, c) ≤ C₄ √(τ(a, b) τ(a, c) τ(b, c))`. The constant `2√2` of tag K8A1, which rests on the
+three-point product inequality of tag 87RB, is not proved here. -/
+theorem exists_law_conn_inter_conn_le_mul_sqrt_tau :
+    ∃ C₄ : ℝ, 0 < C₄ ∧ ∀ q : Sym2 (LatticeSite 2) → unitInterval,
+      (∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2) →
+      (∀ e ∉ (zdGraph 2).edgeSet, q e = 0) →
+      ∀ a b c : LatticeSite 2, a ≠ b →
+        max (a 0 - b 0).natAbs (a 1 - b 1).natAbs ≤ max (a 0 - c 0).natAbs (a 1 - c 1).natAbs →
+        max (a 0 - b 0).natAbs (a 1 - b 1).natAbs ≤ max (b 0 - c 0).natAbs (b 1 - c 1).natAbs →
+        (law q).real (conn a b ∩ conn a c) ≤
+          C₄ * Real.sqrt ((tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal) := by
+  obtain ⟨C₃, hC₃, hup⟩ := exists_law_conn_inter_conn_le
+  obtain ⟨c₂, _C, hc₂, _hC, hτ⟩ := exists_tau_comparable_armEvent_sq_of_ne
+  obtain ⟨κ, hκ, hκq⟩ := exists_pos_mul_law_armEvent_le_eight_mul
+  set m := min (c₂ ^ 3 * κ ^ 2) 1 with hm
+  have hm0 : 0 < m := lt_min (by positivity) one_pos
+  have hm1 : m ≤ 1 := min_le_right _ _
+  refine ⟨C₃ / m, by positivity, fun q hq hq0 a b c hab hsR hsr => ?_⟩
+  have hs1 : 1 ≤ max (a 0 - b 0).natAbs (a 1 - b 1).natAbs := by
+    by_contra h
+    exact hab (funext (Fin.forall_fin_two.2 ⟨by omega, by omega⟩))
+  have hac : a ≠ c := by
+    rintro rfl
+    simp only [sub_self, Int.natAbs_zero, max_self] at hsR
+    omega
+  have hbc : b ≠ c := by
+    rintro rfl
+    simp only [sub_self, Int.natAbs_zero, max_self] at hsr
+    omega
+  -- `r ≤ s + R ≤ 2R`, so `κ π(R) ≤ π(r)`
+  have hκB : κ * (law q).real (armEvent 0 (max (a 0 - c 0).natAbs (a 1 - c 1).natAbs)) ≤
+      (law q).real (armEvent 0 (max (b 0 - c 0).natAbs (b 1 - c 1).natAbs)) :=
+    (hκq q hq _).trans (measureReal_mono (armEvent_anti 0 (by omega)))
+  set A := (law q).real (armEvent 0 (max (a 0 - b 0).natAbs (a 1 - b 1).natAbs)) with hA
+  set B := (law q).real (armEvent 0 (max (a 0 - c 0).natAbs (a 1 - c 1).natAbs)) with hB
+  set D := (law q).real (armEvent 0 (max (b 0 - c 0).natAbs (b 1 - c 1).natAbs)) with hD
+  have hA0 : 0 ≤ A := measureReal_nonneg
+  have hB0 : 0 ≤ B := measureReal_nonneg
+  have h₁ : c₂ * A ^ 2 * (c₂ * B ^ 2) * (c₂ * D ^ 2) ≤
+      (tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal := by
+    gcongr
+    · exact (hτ q hq hq0 a b hab).1
+    · exact (hτ q hq hq0 a c hac).1
+    · exact (hτ q hq hq0 b c hbc).1
+  have h₂ : m ^ 2 ≤ c₂ ^ 3 * κ ^ 2 :=
+    calc m ^ 2 ≤ m := by
+          rw [sq]
+          exact mul_le_of_le_one_left hm0.le hm1
+      _ ≤ c₂ ^ 3 * κ ^ 2 := min_le_left _ _
+  have hP : (m * (A * B ^ 2)) ^ 2 ≤
+      (tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal := by
+    have h : (κ * B) ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ (by positivity) hκB 2
+    calc (m * (A * B ^ 2)) ^ 2 = m ^ 2 * (A * B ^ 2) ^ 2 := by ring
+      _ ≤ c₂ ^ 3 * κ ^ 2 * (A * B ^ 2) ^ 2 := by gcongr
+      _ = c₂ ^ 3 * A ^ 2 * B ^ 2 * (κ * B) ^ 2 := by ring
+      _ ≤ c₂ ^ 3 * A ^ 2 * B ^ 2 * D ^ 2 := by gcongr
+      _ = c₂ * A ^ 2 * (c₂ * B ^ 2) * (c₂ * D ^ 2) := by ring
+      _ ≤ (tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal := h₁
+  have hsq : m * (A * B ^ 2) ≤
+      Real.sqrt ((tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal) :=
+    (Real.le_sqrt (by positivity) (by positivity)).2 hP
+  calc (law q).real (conn a b ∩ conn a c) ≤ C₃ * A * B ^ 2 := hup q hq hq0 a b c hsR hsr
+    _ = C₃ / m * (m * (A * B ^ 2)) := by field_simp
+    _ ≤ C₃ / m * Real.sqrt ((tau q a b).toReal * (tau q a c).toReal * (tau q b c).toReal) := by
+        gcongr
+
+/-! ### The three-point exponent -/
+
+/-- **Logarithmic exponents along arbitrary scales.** If `f r / log r → α` as `r → ∞` over the
+integers, `L i → ∞` and `log (s i) / L i → λ`, then `f (s i) / L i → α λ`. The scales `s i` need
+not tend to infinity: the error `f r - α log r` is at most `ε log r + C_ε` for every `r`. -/
+theorem tendsto_div_of_tendsto_div_log {ι : Type*} {l : Filter ι} {f : ℕ → ℝ} {α lam : ℝ}
+    (hf : Tendsto (fun r : ℕ => f r / Real.log r) atTop (𝓝 α)) {s : ι → ℕ} {L : ι → ℝ}
+    (hL : Tendsto L l atTop) (hlam : Tendsto (fun i => Real.log (s i) / L i) l (𝓝 lam)) :
+    Tendsto (fun i => f (s i) / L i) l (𝓝 (α * lam)) := by
+  obtain ⟨e, he⟩ : ∃ e : ℕ → ℝ, e = fun r => f r - α * Real.log r := ⟨_, rfl⟩
+  -- `e r = o(log r)`
+  have he0 : Tendsto (fun r : ℕ => e r / Real.log r) atTop (𝓝 0) := by
+    have h := hf.sub_const α
+    rw [sub_self] at h
+    refine h.congr' ?_
+    filter_upwards [eventually_ge_atTop 2] with r hr
+    have hlog : Real.log r ≠ 0 := (Real.log_pos (by exact_mod_cast (show 1 < r by omega))).ne'
+    rw [he, sub_div, mul_div_assoc, div_self hlog, mul_one]
+  -- `|e r| ≤ ε log r + C_ε` for every `r`
+  have hbound : ∀ ε > 0, ∃ C : ℝ, ∀ r : ℕ, |e r| ≤ ε * Real.log r + C := by
+    intro ε hε
+    obtain ⟨N, hN⟩ := Metric.tendsto_atTop.1 he0 ε hε
+    have h0 : 0 ≤ ∑ r ∈ Finset.range (N + 2), |e r| :=
+      Finset.sum_nonneg fun i _ => abs_nonneg (e i)
+    refine ⟨∑ r ∈ Finset.range (N + 2), |e r|, fun r => ?_⟩
+    have hlog0 : 0 ≤ ε * Real.log r := mul_nonneg hε.le (Real.log_natCast_nonneg r)
+    rcases lt_or_ge r (N + 2) with hr | hr
+    · have h1 : |e r| ≤ ∑ r ∈ Finset.range (N + 2), |e r| :=
+        Finset.single_le_sum (fun i _ => abs_nonneg (e i)) (Finset.mem_range.2 hr)
+      linarith
+    · have hlog : 0 < Real.log r := Real.log_pos (by exact_mod_cast (show 1 < r by omega))
+      have h := hN r (by omega)
+      rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hlog, div_lt_iff₀ hlog] at h
+      linarith
+  -- `e (s i) / L i → 0`
+  have hes : Tendsto (fun i => e (s i) / L i) l (𝓝 0) := by
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    set K := |lam| + 1 with hK
+    have hK0 : 0 < K := by positivity
+    obtain ⟨C, hC⟩ := hbound (ε / (2 * K)) (by positivity)
+    have h₁ : ∀ᶠ i in l, Real.log (s i) / L i < K :=
+      hlam.eventually (eventually_lt_nhds (by linarith [le_abs_self lam]))
+    have h₂ : ∀ᶠ i in l, C / L i < ε / 2 :=
+      (tendsto_const_nhds.div_atTop hL).eventually (eventually_lt_nhds (by positivity))
+    filter_upwards [h₁, h₂, hL.eventually_gt_atTop 0] with i h₁ h₂ h₃
+    rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos h₃]
+    have h₄ : ε / (2 * K) * (Real.log (s i) / L i) < ε / (2 * K) * K :=
+      mul_lt_mul_of_pos_left h₁ (by positivity)
+    have h₅ : ε / (2 * K) * K = ε / 2 := by field_simp
+    calc |e (s i)| / L i ≤ (ε / (2 * K) * Real.log (s i) + C) / L i := by
+          gcongr
+          exact hC (s i)
+      _ = ε / (2 * K) * (Real.log (s i) / L i) + C / L i := by ring
+      _ < ε := by linarith
+  have h := (hlam.const_mul α).add hes
+  rw [add_zero] at h
+  refine h.congr fun i => ?_
+  rw [he]
+  ring
+
+/-- **The three-point exponent, labelled form** (tag UQ4B, with the labels of K8A1). At the
+self-dual point of `ℤ²`, with no pair other than the edges of `ℤ²` ever open, suppose that
+`-log π(r) / log r → α`. Let `aₙ ≠ bₙ` and `cₙ` be points with `sₙ = ‖aₙ - bₙ‖∞` at most
+`Rₙ = ‖aₙ - cₙ‖∞` and at most `‖bₙ - cₙ‖∞`, with `Rₙ → ∞` and `log sₙ / log Rₙ → λ`. Then
+`-log t(aₙ, bₙ, cₙ) / log Rₙ → α (2 + λ)`. The scales `sₙ` need not tend to infinity. -/
+theorem tendsto_neg_log_law_conn_inter_conn_div_log {q : Sym2 (LatticeSite 2) → unitInterval}
+    (hq : ∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2)
+    (hq0 : ∀ e ∉ (zdGraph 2).edgeSet, q e = 0) {α lam : ℝ}
+    (hα : Tendsto (fun r : ℕ => -Real.log ((law q).real (armEvent 0 r)) / Real.log r) atTop
+      (𝓝 α))
+    {a b c : ℕ → LatticeSite 2} {s R : ℕ → ℕ}
+    (hs : ∀ n, s n = max (a n 0 - b n 0).natAbs (a n 1 - b n 1).natAbs)
+    (hR : ∀ n, R n = max (a n 0 - c n 0).natAbs (a n 1 - c n 1).natAbs)
+    (hab : ∀ n, a n ≠ b n) (hsR : ∀ n, s n ≤ R n)
+    (hsr : ∀ n, s n ≤ max (b n 0 - c n 0).natAbs (b n 1 - c n 1).natAbs)
+    (hRtop : Tendsto R atTop atTop)
+    (hlam : Tendsto (fun n => Real.log (s n) / Real.log (R n)) atTop (𝓝 lam)) :
+    Tendsto (fun n => -Real.log ((law q).real (conn (a n) (b n) ∩ conn (a n) (c n))) /
+      Real.log (R n)) atTop (𝓝 (α * (2 + lam))) := by
+  obtain ⟨c₃, C₃, hc₃, hC₃, h⟩ := exists_law_conn_inter_conn_comparable
+  -- the one-arm probability is positive
+  have hA : ∀ r : ℕ, 0 < (law q).real (armEvent (0 : LatticeSite 2) r) := fun r =>
+    ENNReal.toReal_pos (ne_of_gt (lt_of_lt_of_le
+      (ENNReal.pow_pos (ENNReal.inv_pos.2 ENNReal.ofNat_ne_top) r)
+      (inv_two_pow_le_law_armEvent hq r))) (measure_ne_top _ _)
+  obtain ⟨f, hf⟩ : ∃ f : ℕ → ℝ, f = fun r => -Real.log ((law q).real (armEvent 0 r)) :=
+    ⟨_, rfl⟩
+  obtain ⟨t, ht⟩ : ∃ t : ℕ → ℝ,
+      t = fun n => (law q).real (conn (a n) (b n) ∩ conn (a n) (c n)) := ⟨_, rfl⟩
+  replace hα : Tendsto (fun r : ℕ => f r / Real.log r) atTop (𝓝 α) := by
+    rw [hf]
+    exact hα
+  -- `-log t = f(s) + 2 f(R) + O(1)`
+  set K := |Real.log c₃| + |Real.log C₃| with hK
+  have hd : ∀ n, |-Real.log (t n) - (f (s n) + 2 * f (R n))| ≤ K := by
+    intro n
+    obtain ⟨h₁, h₂⟩ := h q hq hq0 (a n) (b n) (c n) (hab n)
+      (by rw [← hs n, ← hR n]; exact hsR n) (by rw [← hs n]; exact hsr n)
+    rw [← hs n, ← hR n] at h₁ h₂
+    have hAs := hA (s n)
+    have hAR := hA (R n)
+    have hpos : 0 < c₃ * (law q).real (armEvent 0 (s n)) * (law q).real (armEvent 0 (R n)) ^ 2 :=
+      by positivity
+    have l₁ := Real.log_le_log hpos h₁
+    have l₂ := Real.log_le_log (hpos.trans_le h₁) h₂
+    rw [Real.log_mul (by positivity) (by positivity), Real.log_mul hc₃.ne' hAs.ne',
+      Real.log_pow] at l₁
+    rw [Real.log_mul (by positivity) (by positivity), Real.log_mul hC₃.ne' hAs.ne',
+      Real.log_pow] at l₂
+    push_cast at l₁ l₂
+    simp only [ht, hf, hK]
+    rw [abs_le]
+    constructor
+    · linarith [le_abs_self (Real.log C₃), abs_nonneg (Real.log c₃)]
+    · linarith [neg_abs_le (Real.log c₃), abs_nonneg (Real.log C₃)]
+  have hL : Tendsto (fun n => Real.log (R n)) atTop atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop.comp hRtop)
+  have h₁ : Tendsto (fun n => f (s n) / Real.log (R n)) atTop (𝓝 (α * lam)) :=
+    tendsto_div_of_tendsto_div_log hα (L := fun n => Real.log (R n)) hL hlam
+  have h₂ : Tendsto (fun n => f (R n) / Real.log (R n)) atTop (𝓝 α) := hα.comp hRtop
+  have h₃ : Tendsto (fun n => (-Real.log (t n) - (f (s n) + 2 * f (R n))) / Real.log (R n))
+      atTop (𝓝 0) := by
+    refine squeeze_zero_norm (fun n => ?_) ((tendsto_const_nhds (x := K)).div_atTop hL)
+    rw [Real.norm_eq_abs, abs_div, abs_of_nonneg (Real.log_natCast_nonneg _)]
+    exact div_le_div_of_nonneg_right (hd n) (Real.log_natCast_nonneg _)
+  have h₄ := (h₁.add (h₂.const_mul 2)).add h₃
+  rw [show α * lam + 2 * α + 0 = α * (2 + lam) by ring] at h₄
+  refine h₄.congr fun n => ?_
+  rw [ht]
+  ring
+
+/-- **Relabelling three points.** For a symmetric function `d` of pairs, any three points `a`,
+`b`, `c` can be listed as `a'`, `b'`, `c'` so that `d a' b'` is the smallest and `d a' c'` the
+largest of the three pair values, without changing the event that the three points lie in one
+open cluster. -/
+theorem exists_conn_inter_conn_eq_min_max {V : Type*} (d : V → V → ℕ)
+    (hd : ∀ x y, d x y = d y x) (a b c : V) :
+    ∃ a' b' c' : V, (conn a' b' ∩ conn a' c' : Set (Config V)) = conn a b ∩ conn a c ∧
+      d a' b' = min (min (d a b) (d a c)) (d b c) ∧
+      d a' c' = max (max (d a b) (d a c)) (d b c) ∧
+      min (min (d a b) (d a c)) (d b c) ≤ d b' c' := by
+  have h₁ := conn_inter_conn_comm a b c
+  have h₂ := conn_inter_conn_comm a c b
+  have h₃ := conn_inter_conn_comm b c a
+  have hba := hd b a
+  have hca := hd c a
+  have hcb := hd c b
+  by_cases hab : d a b ≤ d a c ∧ d a b ≤ d b c
+  · by_cases hm : d b c ≤ d a c
+    · exact ⟨a, b, c, rfl, by omega, by omega, by omega⟩
+    · exact ⟨b, a, c, h₁.symm, by omega, by omega, by omega⟩
+  · by_cases hac : d a c ≤ d a b ∧ d a c ≤ d b c
+    · by_cases hm : d b c ≤ d a b
+      · exact ⟨a, c, b, inter_comm _ _, by omega, by omega, by omega⟩
+      · exact ⟨c, a, b, h₂.symm.trans (inter_comm _ _), by omega, by omega, by omega⟩
+    · by_cases hm : d a c ≤ d a b
+      · exact ⟨b, c, a, (inter_comm _ _).trans h₁.symm, by omega, by omega, by omega⟩
+      · exact ⟨c, b, a, h₃.symm.trans ((inter_comm _ _).trans h₁.symm), by omega, by omega,
+          by omega⟩
+
+/-- **The three-point exponent for distinct triples** (tag UQ4B). At the self-dual point of `ℤ²`,
+with no pair other than the edges of `ℤ²` ever open, suppose that `-log π(r) / log r → α`. Let
+`aₙ`, `bₙ`, `cₙ` be distinct points whose largest pair distance `Rₙ` tends to infinity and whose
+smallest pair distance `sₙ` satisfies `log sₙ / log Rₙ → λ`, all distances in the sup norm. Then
+`-log t(aₙ, bₙ, cₙ) / log Rₙ → α (2 + λ)`. -/
+theorem tendsto_neg_log_law_conn_inter_conn_div_log_of_distinct
+    {q : Sym2 (LatticeSite 2) → unitInterval}
+    (hq : ∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2)
+    (hq0 : ∀ e ∉ (zdGraph 2).edgeSet, q e = 0) {α lam : ℝ}
+    (hα : Tendsto (fun r : ℕ => -Real.log ((law q).real (armEvent 0 r)) / Real.log r) atTop
+      (𝓝 α))
+    {a b c : ℕ → LatticeSite 2} {dab dac dbc : ℕ → ℕ}
+    (hdab : ∀ n, dab n = max (a n 0 - b n 0).natAbs (a n 1 - b n 1).natAbs)
+    (hdac : ∀ n, dac n = max (a n 0 - c n 0).natAbs (a n 1 - c n 1).natAbs)
+    (hdbc : ∀ n, dbc n = max (b n 0 - c n 0).natAbs (b n 1 - c n 1).natAbs)
+    (hne : ∀ n, a n ≠ b n ∧ a n ≠ c n ∧ b n ≠ c n)
+    (hRtop : Tendsto (fun n => max (max (dab n) (dac n)) (dbc n)) atTop atTop)
+    (hlam : Tendsto (fun n => Real.log ((min (min (dab n) (dac n)) (dbc n) : ℕ) : ℝ) /
+      Real.log ((max (max (dab n) (dac n)) (dbc n) : ℕ) : ℝ)) atTop (𝓝 lam)) :
+    Tendsto (fun n => -Real.log ((law q).real (conn (a n) (b n) ∩ conn (a n) (c n))) /
+      Real.log ((max (max (dab n) (dac n)) (dbc n) : ℕ) : ℝ)) atTop (𝓝 (α * (2 + lam))) := by
+  obtain ⟨D, hD⟩ : ∃ D : LatticeSite 2 → LatticeSite 2 → ℕ,
+      D = fun x y => max (x 0 - y 0).natAbs (x 1 - y 1).natAbs := ⟨_, rfl⟩
+  have hDsymm : ∀ x y, D x y = D y x := fun x y => by
+    simp only [hD]
+    omega
+  have hDpos : ∀ x y, x ≠ y → 1 ≤ D x y := fun x y hxy => by
+    simp only [hD]
+    by_contra h
+    exact hxy (funext (Fin.forall_fin_two.2 ⟨by omega, by omega⟩))
+  have hDself : ∀ x, D x x = 0 := fun x => by simp [hD]
+  have hab' : ∀ n, dab n = D (a n) (b n) := fun n => by rw [hdab n, hD]
+  have hac' : ∀ n, dac n = D (a n) (c n) := fun n => by rw [hdac n, hD]
+  have hbc' : ∀ n, dbc n = D (b n) (c n) := fun n => by rw [hdbc n, hD]
+  choose a' b' c' hE hmin hmax hmid using fun n =>
+    exists_conn_inter_conn_eq_min_max D hDsymm (a n) (b n) (c n)
+  have hM : ∀ n, max (max (dab n) (dac n)) (dbc n) = D (a' n) (c' n) := fun n => by
+    rw [hmax n, hab' n, hac' n, hbc' n]
+  have hm : ∀ n, min (min (dab n) (dac n)) (dbc n) = D (a' n) (b' n) := fun n => by
+    rw [hmin n, hab' n, hac' n, hbc' n]
+  have key := tendsto_neg_log_law_conn_inter_conn_div_log hq hq0 hα (a := a') (b := b')
+    (c := c') (s := fun n => D (a' n) (b' n)) (R := fun n => D (a' n) (c' n))
+    (fun n => by rw [hD]) (fun n => by rw [hD])
+    (fun n h => by
+      have h₁ : 1 ≤ dab n := by rw [hab' n]; exact hDpos _ _ (hne n).1
+      have h₂ : 1 ≤ dac n := by rw [hac' n]; exact hDpos _ _ (hne n).2.1
+      have h₃ : 1 ≤ dbc n := by rw [hbc' n]; exact hDpos _ _ (hne n).2.2
+      have h₀ := hm n
+      rw [h, hDself] at h₀
+      omega)
+    (fun n => by
+      show D (a' n) (b' n) ≤ D (a' n) (c' n)
+      rw [← hm n, ← hM n]
+      omega)
+    (fun n => (hmin n).trans_le ((hmid n).trans (le_of_eq (by rw [hD]))))
+    (hRtop.congr hM) (hlam.congr fun n => by rw [hm n, hM n])
+  refine key.congr fun n => ?_
+  rw [hE n, hM n]
 
 end PercLib.Models.Planar
