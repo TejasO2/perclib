@@ -390,6 +390,7 @@ public import PercLib.Percolation.Bond.IntensityFamilies
 public import PercLib.Percolation.Bond.IntensityMonotone
 public import PercLib.Percolation.Bond.IntensityScaling
 public import PercLib.Percolation.Bond.IntrinsicBalls
+public import PercLib.Percolation.Bond.IntrinsicGeometry.Defs
 public import PercLib.Percolation.Bond.IntrinsicGrowth
 public import PercLib.Percolation.Bond.IntrinsicRenewal
 public import PercLib.Percolation.Bond.LargestClusterExpectation
