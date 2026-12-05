@@ -9,6 +9,7 @@ New proofs, written on 2026-11-16. No upstream proof is copied.
 module
 
 public import PercLib.Models.BinaryTreeCatalan
+public import TauCeti.Combinatorics.Enumerative.Catalan
 public import PercLib.Percolation.Bond.Susceptibility
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Data.Nat.Choose.Central
@@ -53,11 +54,8 @@ theorem setOf_ncard_eq_and_finite (n : ℕ) :
     exact_mod_cast this
 
 /-- `Cat(n) ≤ 4ⁿ`. -/
-theorem catalan_le_four_pow (n : ℕ) : catalan n ≤ 4 ^ n := by
-  have h := succ_mul_catalan_eq_centralBinom n
-  calc catalan n ≤ (n + 1) * catalan n := Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
-    _ = Nat.centralBinom n := h
-    _ ≤ 4 ^ n := Nat.centralBinom_le_four_pow n
+theorem catalan_le_four_pow (n : ℕ) : catalan n ≤ 4 ^ n :=
+  Nat.catalan_le_four_pow n
 
 /-- The moment series converges for `p ∈ (0,1)`, `p ≠ 1/2`. -/
 theorem summable_moment_terms {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hp : p ≠ 1 / 2) (s : ℝ) :

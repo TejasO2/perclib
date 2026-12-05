@@ -16,6 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import PercLib.Meta.Tag
+public import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Rpow
 
 /-!
 # Double-factorial asymptotics from a closed power-law moment hierarchy (5O1G)
@@ -60,10 +61,8 @@ theorem sub_le_of_ae_deriv_sub_le_rpow {S : ℝ → ℝ} {R X γ β k : ℝ} (hR
     rw [uIcc_of_le hRX] at hx
     exact hR.trans_le hx.1
   have h0 : (0 : ℝ) ∉ uIcc R X := fun h => lt_irrefl _ (hpos 0 h)
-  have hw : AbsolutelyContinuousOnInterval (fun x : ℝ => x ^ (-γ)) R X := by
-    apply ContDiffOn.absolutelyContinuousOnInterval
-    intro x hx
-    exact (Real.contDiffAt_rpow_const_of_ne (hpos x hx).ne').contDiffWithinAt
+  have hw : AbsolutelyContinuousOnInterval (fun x : ℝ => x ^ (-γ)) R X :=
+    Real.absolutelyContinuousOnInterval_rpow_const (Or.inr h0)
   have hV : AbsolutelyContinuousOnInterval (fun x => S x * x ^ (-γ)) R X := hac.mul hw
   have hFTC := hV.integral_deriv_eq_sub
   have hbound : ∫ x in R..X, deriv (fun x => S x * x ^ (-γ)) x

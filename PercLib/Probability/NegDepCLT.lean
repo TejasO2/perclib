@@ -14,6 +14,7 @@ Theorems 25.10, 25.12 and 27.2 for the weak-convergence facts used.
 module
 
 public import PercLib.Probability.Lindeberg
+public import TauCeti.Probability.Distributions.Gaussian.Moments
 public import PercLib.Probability.ConvexOrder
 public import Mathlib.MeasureTheory.Measure.Prokhorov
 public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
@@ -257,10 +258,7 @@ theorem integrable_sq_gaussianReal :
   (memLp_id_gaussianReal 2).integrable_sq
 
 theorem integral_sq_gaussianReal : ∫ x, x ^ 2 ∂(gaussianReal 0 1) = 1 := by
-  have h := variance_fun_id_gaussianReal (μ := 0) (v := 1)
-  rw [variance_of_integral_eq_zero aemeasurable_id' (by simp)]
-    at h
-  exact_mod_cast h
+  simpa using TauCeti.Probability.integral_sq_gaussianReal 0 1
 
 end Generic
 

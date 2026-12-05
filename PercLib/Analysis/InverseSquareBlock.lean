@@ -11,6 +11,7 @@ integral test for antitone functions).
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import TauCeti.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SumIntegralComparisons
 
 /-!
@@ -40,23 +41,7 @@ namespace PercLib.Analysis
 /-- The inner integral: `∫₀^A (b + y)⁻² dy = 1/b - 1/(b + A)` for `b > 0`, `A ≥ 0`. -/
 theorem integral_one_div_add_sq {b A : ℝ} (hb : 0 < b) (hA : 0 ≤ A) :
     ∫ y in (0 : ℝ)..A, 1 / (b + y) ^ 2 = 1 / b - 1 / (b + A) := by
-  have hderiv : ∀ y ∈ uIcc (0 : ℝ) A,
-      HasDerivAt (fun y => -(b + y)⁻¹) (1 / (b + y) ^ 2) y := by
-    intro y hy
-    rw [uIcc_of_le hA] at hy
-    have hne : b + y ≠ 0 := by linarith [hy.1]
-    have := ((hasDerivAt_id y).const_add b).inv hne
-    convert this.neg using 1
-    · ext; simp
-    · simp [neg_div]
-  have hcont : ContinuousOn (fun y : ℝ => 1 / (b + y) ^ 2) (uIcc 0 A) := by
-    rw [uIcc_of_le hA]
-    refine ContinuousOn.div continuousOn_const (by fun_prop) fun y hy => ?_
-    have : 0 < b + y := by linarith [hy.1]
-    positivity
-  rw [integral_eq_sub_of_hasDerivAt hderiv (hcont.intervalIntegrable)]
-  simp only [add_zero, one_div]
-  ring
+  simpa only [one_div] using Real.integral_one_div_add_sq hb hA
 
 theorem integral_integral_one_div_add_add_sq {a A : ℝ} (ha : 0 < a) (hA : 0 ≤ A) :
     ∫ x in (0 : ℝ)..A, ∫ y in (0 : ℝ)..A, 1 / (a + x + y) ^ 2 =
