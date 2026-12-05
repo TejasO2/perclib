@@ -14,6 +14,7 @@ module
 
 public import PercLib.Models.Planar.Arms.FiveArmCounting
 public import PercLib.Models.Planar.Arms.FiveArmPairs
+public import PercLib.Models.Planar.Arms.FiveArmSubfamilies
 
 /-!
 # The five-arm exponent at one half: upper bound
@@ -36,6 +37,9 @@ counterclockwise order, is at most `C / R²` (Werner's count).
 * **From the count to `π₅`.** For `R ≥ 4s + 3` the five arms of `x ∈ B_s(0)` to distance `R`
   give five arms to the boundary of `Λ`; by translation invariance,
   `(2s + 1)² π₅(R) ≤ 2 β⁻²`. Taking `s = ⌊(R - 3) / 4⌋` gives `R² π₅(R) ≤ C`.
+* **Six alternating arms.** Six arms of colours `(open, dual, open, dual, open, dual)` contain five
+  arms of colours `(open, dual, open, open, dual)` (`multiArmEvent_six_subset_multiArmEvent_five`),
+  so the probability `π₆(R)` of six alternating arms is also at most `C / R²`.
 
 ## Main results
 
@@ -43,6 +47,8 @@ counterclockwise order, is at most `C / R²` (Werner's count).
   in the box `[-(3s + 3), 3s + 3]²` is bounded uniformly in `s`.
 * `exists_mul_sq_law_multiArmEvent_five_le`: `R² π₅(R) ≤ C`.
 * `exists_law_multiArmEvent_five_le_div_sq`: `π₅(R) ≤ C / R²` at every point, in real form.
+* `exists_mul_sq_law_multiArmEvent_six_le`, `exists_law_multiArmEvent_six_le_div_sq`: the same
+  bounds for six alternating arms.
 -/
 
 @[expose] public section
@@ -268,5 +274,32 @@ theorem exists_law_multiArmEvent_five_le_div_sq :
   have h₁ := ENNReal.toReal_mono hC (h q hq R)
   rw [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_natCast] at h₁
   linarith
+
+
+/-- **Six alternating arms at one half, upper bound.** There is `C < ∞` such that `R² π₆(R) ≤ C`
+for every profile equal to `1/2` on the edges of `ℤ²`, where `π₆(R)` is the probability of six
+disjoint arms of colours `(open, dual, open, dual, open, dual)` in counterclockwise order from the
+origin to the boundary of `B_R(0)`: they contain five arms of colours
+`(open, dual, open, open, dual)`. -/
+theorem exists_mul_sq_law_multiArmEvent_six_le :
+    ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ q : Sym2 (LatticeSite 2) → unitInterval,
+      (∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2) → ∀ R : ℕ,
+        (R : ℝ≥0∞) ^ 2 *
+          law q (multiArmEvent ![true, false, true, false, true, false] 0 0 R) ≤ C := by
+  obtain ⟨C, hC, h⟩ := exists_mul_sq_law_multiArmEvent_five_le
+  exact ⟨C, hC, fun q hq R => (mul_le_mul' le_rfl
+    (measure_mono (multiArmEvent_six_subset_multiArmEvent_five 0 0 R))).trans (h q hq R)⟩
+
+/-- **Six alternating arms at one half, upper bound, real form**: `π₆(R) ≤ C / R²` for `R ≥ 1`,
+at every point `z`, for every profile equal to `1/2` on the edges of `ℤ²`. -/
+theorem exists_law_multiArmEvent_six_le_div_sq :
+    ∃ C : ℝ, 0 < C ∧ ∀ q : Sym2 (LatticeSite 2) → unitInterval,
+      (∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2) → ∀ (z : LatticeSite 2) (R : ℕ), 1 ≤ R →
+        (law q).real (multiArmEvent ![true, false, true, false, true, false] z 0 R) ≤
+          C / (R : ℝ) ^ 2 := by
+  obtain ⟨C, hC, h⟩ := exists_law_multiArmEvent_five_le_div_sq
+  exact ⟨C, hC, fun q hq z R hR =>
+    (measureReal_mono (multiArmEvent_six_subset_multiArmEvent_five z 0 R)).trans
+      (h q hq z R hR)⟩
 
 end PercLib.Models.Planar
