@@ -78,7 +78,7 @@ theorem exists_sum_law_multiArmEventTo_five_le :
   set Cs := {η : Config (LatticeSite 2) | ∃ u v : LatticeSite 2,
       (|u 0| ≤ ((s + 1 : ℕ) : ℤ) ∧ |u 1| ≤ ((s + 1 : ℕ) : ℤ)) ∧
         (3 * ((s + 1 : ℕ) : ℤ) ≤ |v 0| ∨ 3 * ((s + 1 : ℕ) : ℤ) ≤ |v 1|) ∧
-        η ∩ (zdGraph 2).edgeSet ∈ localConn univ u v} with hCs
+        η ∩ (zdGraph 2).edgeSet ∈ localConn univ u v}
   have hCup : IsUpperSet Cs := isUpperSet_setOf_exists_pred_inter_mem_localConn _ _ _ _
   have hCL : ∀ ω, ω ∩ (zdGraph 2).edgeSet ∈ Cs ↔ ω ∈ Cs :=
     inter_mem_setOf_exists_pred_inter_mem_localConn_iff _ _ _ _
@@ -88,8 +88,7 @@ theorem exists_sum_law_multiArmEventTo_five_le :
     fun ω T hT _ hTF => ?_).trans (ENNReal.sum_range_pow_sqrt_succ_le hβ1 hlam _)
   -- the dual configuration crossing edges of the box, and dual-joinedness in the box
   set D := dualConfig ω ∩ dualEdge '' {e | e ∈ (zdGraph 2).edgeSet ∧ ∀ v ∈ e, v ∈ Icc lo hi}
-    with hD
-  set H := Icc (lo - 1) hi with hH
+  set H := Icc (lo - 1) hi
   have hTs : ∀ x ∈ T, -(s : ℤ) ≤ x 0 ∧ x 0 ≤ s ∧ -(s : ℤ) ≤ x 1 ∧ x 1 ≤ s := fun x hx => by
     have h := Finset.mem_Icc.1 (hT hx)
     have h0 := h.1 0
@@ -117,10 +116,9 @@ theorem exists_sum_law_multiArmEventTo_five_le :
     have hn := hδ.not_nil hB
     have hc : c ∈ Icc (x - 1) x := by simpa using hδ.isCrossing.start_mem
     have hcv := hδ.mem_localConn hn δ.end_mem_support
-    obtain ⟨-, hdH, -⟩ := mem_localConn.1 hcv
     have hd := hδ.isCrossing.end_notMem
-    rw [mem_Icc_two_iff] at hc hdH hd
-    simp only [Pi.sub_apply, Pi.one_apply, hlo', hhi'] at hc hdH hd
+    rw [mem_Icc_two_iff] at hc hd
+    simp only [Pi.sub_apply, Pi.one_apply, hlo', hhi'] at hc hd
     refine ⟨hδ.mem_localConn hn δ.start_mem_support, ⟨?_, ?_⟩, d, ?_, hcv⟩
     · rw [abs_le]
       omega
@@ -168,7 +166,6 @@ theorem exists_sum_law_multiArmEventTo_five_le :
   rw [hUc] at hmem
   exact isUpperSet_foldl_disjointOccurrence (fun B hB => (List.eq_of_mem_replicate hB) ▸ hCup)
     isUpperSet_univ inter_subset_left hmem
-
 
 /-- **Five arms at one half, upper bound** (Werner's count). There is `C < ∞` such that
 `R² π₅(R) ≤ C` for every profile equal to `1/2` on the edges of `ℤ²`, where `π₅(R)` is the
