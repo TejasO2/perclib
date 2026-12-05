@@ -13,17 +13,24 @@ five-arm exponent; P. Nolin, Near-critical percolation in two dimensions, Electr
 module
 
 public import PercLib.Models.Planar.Arms.CorridorGluing
-public import PercLib.Models.Planar.Arms.FiveArmCounting
+public import PercLib.Models.Planar.Arms.FiveArmLowest
+public import PercLib.Models.Planar.Arms.FiveArmSubfamilies
+public import PercLib.Models.Planar.Arms.FiveArmUpperBound
 
 /-!
-# The five-arm exponent at one half: the probabilistic half of the lower bound
+# The five-arm exponent at one half
 
-At `1/2`, the probability `π₅(R)` that the origin has five disjoint arms to distance `R`, with
+At `1/2`, the probability `π₅(R)` that a point has five disjoint arms to distance `R`, with
 colours `(open, dual, open, open, dual)` (`![true, false, true, true, false]`) in
-counterclockwise order, is at least `c / R²`. This file proves the probabilistic half of that
-bound. The deterministic half, the construction of a five-arm point from an explored dual cluster
-with three crossings of the unexplored region, is taken as an explicit hypothesis `hdet` of the
-two main theorems.
+counterclockwise order, is of order `1 / R²`: `c / R² ≤ π₅(R) ≤ C / R²` for `R ≥ 1`. The upper
+bound is Werner's count (`FiveArmUpperBound.lean`). This file proves the lower bound: it conditions
+on an explored dual cluster and applies the deterministic construction of `FiveArmLowest.lean`
+(`exists_mem_multiArmEvent_five_of_explored`), in which the point is the last vertex of the
+frontier of the explored cluster from which a walk of faces outside the cluster, across closed
+edges, reaches the right side, and its five arms are the two halves of the frontier, that walk, a
+walk of faces through the cluster to the wired column, and an open path beyond the frontier given
+by quad duality. Five arms contain four alternating arms, so the probability of four alternating
+arms is also at least `c / R²`.
 
 Fix `m ≥ 6`, the box `Λ = [-8m, 8m]²` and its dual box `T = [-8m - 1, 8m] × [-8m, 8m - 1]` with
 the left column wired, and let `D` be the explored cluster, the dual cluster of the wired left
@@ -44,7 +51,8 @@ column (`PercLib/Models/Planar/Arms/Separation.lean`, section `Explored`).
   of `ω`; Harris and independence bound them below by `c 20 ^ 3`.
 * **Summing over the explored cluster.** By independence, `P(D = D₀, unexplored crossings) ≥
   c 20 ^ 3 P(D = D₀)`; summing over the admissible `D₀`
-  (`MeasureTheory.mul_measure_iUnion_le_measure_iUnion_inter`) and applying `hdet`, some point of
+  (`MeasureTheory.mul_measure_iUnion_le_measure_iUnion_inter`) and applying
+  `exists_mem_multiArmEvent_five_of_explored`, some point of
   `X_m = [-3m, m] × [-4m, 2m + 1]` has five arms to distance `4m` with probability at least
   `c 20 ^ 6`.
 * **From the box to `π₅`.** A union bound over `X_m`, translation invariance and monotonicity in
@@ -72,11 +80,13 @@ column (`PercLib/Models/Planar/Arms/Separation.lean`, section `Explored`).
 * `measurableSet_setOf_dualConfig_sdiff_mem_crossing`, `measurableSet_setOf_union_mem_crossing`,
   `dualConfig_sdiff_mem_crossing_iff_of_inter_compl_eq`,
   `union_mem_crossing_iff_of_inter_compl_eq`: crossing events of `ω \ E` and `ω ∪ E`.
-* `CrossingBounds.pow_mul_pow_le_law_iUnion_multiArmEvent_five_of_forall`: the bound at one scale.
-* `exists_pos_le_law_iUnion_multiArmEvent_five_of_forall`: `c₀ ≤ P(some x ∈ X_m has five arms to
-  distance 4m)`, given the deterministic half.
-* `exists_pos_le_mul_sq_law_multiArmEvent_five_of_forall`: `c ≤ R² π₅(R)`, given the deterministic
-  half.
+* `CrossingBounds.pow_mul_pow_le_law_iUnion_multiArmEvent_five`: the bound at one scale.
+* `exists_pos_le_law_iUnion_multiArmEvent_five`: `c₀ ≤ P(some x ∈ X_m has five arms to
+  distance 4m)`.
+* `exists_pos_le_mul_sq_law_multiArmEvent_five`: `c ≤ R² π₅(R)`.
+* `exists_pos_div_sq_le_law_multiArmEvent_five`: `c / R² ≤ π₅(R)` at every point, in real form.
+* `exists_multiArmEvent_five_bounds`: **the five-arm exponent**, `c / R² ≤ π₅(R) ≤ C / R²`.
+* `exists_pos_div_sq_le_law_multiArmEvent_four`: four alternating arms, `c / R² ≤ π₄(R)`.
 -/
 
 @[expose] public section
@@ -514,31 +524,13 @@ theorem pow_le_law_dualConfig_crossing_one_inter_dualConfig_crossing_zero_inter_
     change 0 ≤ v 0
     omega
 
-/-- **The five-arm lower bound at one scale, given the deterministic half.** Under crossing bounds
-at every scale, for `m ≥ 6`, if an admissible explored cluster with the three unexplored crossings
-always gives a point of `[-3m, m] × [-4m, 2m + 1]` with five arms to distance `4m` (`hdet`), then
-such a point exists with probability at least `c 20 ^ 3 * c 20 ^ 3`. -/
-theorem pow_mul_pow_le_law_iUnion_multiArmEvent_five_of_forall (h : CrossingBounds q ⊤ c)
-    {m : ℕ} (hm : 6 ≤ m)
-    (hdet : ∀ (ω ζ' : Config (LatticeSite 2)) (D₀ : Finset (LatticeSite 2)),
-      ζ' = dualConfig ω ∩
-          {s | ∀ v ∈ s, v ∈ Icc (![-(8 * m : ℤ) - 1, -(8 * m)] : LatticeSite 2)
-            ![8 * m, 8 * m - 1]} ∪
-        {s | ∃ y : ℤ, -(8 * m : ℤ) ≤ y ∧ y + 1 ≤ 8 * m - 1 ∧
-          s = s(![-(8 * m : ℤ) - 1, y], (![-(8 * m : ℤ) - 1, y + 1] : LatticeSite 2))} →
-      cluster ζ' ![-(8 * m : ℤ) - 1, -(8 * m)] = ↑D₀ →
-      (∀ f ∈ D₀, f 0 ≤ (m : ℤ) - 1) →
-      (∃ (a b : LatticeSite 2) (F : (zdGraph 2).Walk a b), a 1 = -(8 * m : ℤ) ∧
-        b 1 = 8 * m - 1 ∧
-        ∀ f ∈ F.support, f ∈ D₀ ∧ -(3 * m : ℤ) ≤ f 0 ∧ f 0 ≤ -(2 * m : ℤ) - 1) →
-      dualConfig (ω \ {e | e ∈ (zdGraph 2).edgeSet ∧ ∃ f ∈ dualEdge e, f ∈ D₀}) ∈
-        crossing 0 ![-(8 * m : ℤ) - 1, -(2 * m)] ![8 * m, -(m : ℤ) - 1] →
-      dualConfig (ω \ {e | e ∈ (zdGraph 2).edgeSet ∧ ∃ f ∈ dualEdge e, f ∈ D₀}) ∈
-        crossing 0 ![-(8 * m : ℤ) - 1, -(4 * m)] ![8 * m, -(3 * m : ℤ) - 1] →
-      ω ∪ {e | e ∈ (zdGraph 2).edgeSet ∧ ∃ f ∈ dualEdge e, f ∈ D₀} ∈
-        crossing 0 ![-(8 * m : ℤ), m] ![8 * m, 2 * m] →
-      ∃ x ∈ Icc (![-(3 * m : ℤ), -(4 * m)] : LatticeSite 2) ![m, 2 * m + 1],
-        ω ∈ multiArmEvent ![true, false, true, true, false] x 0 (4 * m)) :
+/-- **The five-arm lower bound at one scale.** Under crossing bounds at every scale, for `m ≥ 6`,
+some point of `[-3m, m] × [-4m, 2m + 1]` has five arms of colours `(open, dual, open, open, dual)`
+to distance `4m` with probability at least `c 20 ^ 3 * c 20 ^ 3`: on an admissible explored
+cluster with the three unexplored crossings, `exists_mem_multiArmEvent_five_of_explored` gives
+such a point. -/
+theorem pow_mul_pow_le_law_iUnion_multiArmEvent_five (h : CrossingBounds q ⊤ c) {m : ℕ}
+    (hm : 6 ≤ m) :
     c 20 ^ 3 * c 20 ^ 3 ≤ law q (⋃ x ∈ Icc (![-(3 * m : ℤ), -(4 * m)] : LatticeSite 2)
       ![m, 2 * m + 1], multiArmEvent ![true, false, true, true, false] x 0 (4 * m)) := by
   classical
@@ -652,7 +644,8 @@ theorem pow_mul_pow_le_law_iUnion_multiArmEvent_five_of_forall (h : CrossingBoun
     rw [hBv] at hωB
     obtain ⟨⟨h₁, h₂⟩, h₃⟩ := hωB
     obtain ⟨hD₁, hD₂⟩ := (hAdm D₀).1 hD₀
-    obtain ⟨x, hx, hxω⟩ := hdet ω (W ω) D₀ (hW ω) hωA hD₁ hD₂ h₁ h₂ h₃
+    obtain ⟨x, hx, hxω⟩ := exists_mem_multiArmEvent_five_of_explored hm (hW ω) hωA hD₁ hD₂
+      h₁ h₂ h₃
     exact mem_iUnion₂.2 ⟨x, hx, hxω⟩
   have hmain := mul_measure_iUnion_le_measure_iUnion_inter (law q)
     (A := fun i : {D₀ // Adm D₀} => Av i.1) (B := fun i => Bv i.1) (fun i => hAm i.1)
@@ -666,35 +659,12 @@ theorem pow_mul_pow_le_law_iUnion_multiArmEvent_five_of_forall (h : CrossingBoun
 
 end CrossingBounds
 
-/-! ### The five-arm lower bound, given the deterministic half -/
+/-! ### The five-arm exponent at one half -/
 
-/-- **Five-arm points in a box of size `m`, given the deterministic half.** If, for every `m ≥ 6`,
-an admissible explored cluster of the box `[-8m, 8m]²` (left of the column `m`, containing a
-vertical walk of faces in the columns `[-3m, -2m - 1]`) with two dual crossings of `ω \ E` below
-the row `-m` and an open crossing of `ω ∪ E` of `[-8m, 8m] × [m, 2m]` always gives a point of
-`[-3m, m] × [-4m, 2m + 1]` with five arms of colours `(open, dual, open, open, dual)` to distance
-`4m` (`hdet`), then at `1/2` such a point exists with probability bounded below uniformly in
-`m ≥ 6`. -/
-theorem exists_pos_le_law_iUnion_multiArmEvent_five_of_forall
-    (hdet : ∀ (m : ℕ), 6 ≤ m → ∀ (ω ζ' : Config (LatticeSite 2)) (D₀ : Finset (LatticeSite 2)),
-      ζ' = dualConfig ω ∩
-          {s | ∀ v ∈ s, v ∈ Icc (![-(8 * m : ℤ) - 1, -(8 * m)] : LatticeSite 2)
-            ![8 * m, 8 * m - 1]} ∪
-        {s | ∃ y : ℤ, -(8 * m : ℤ) ≤ y ∧ y + 1 ≤ 8 * m - 1 ∧
-          s = s(![-(8 * m : ℤ) - 1, y], (![-(8 * m : ℤ) - 1, y + 1] : LatticeSite 2))} →
-      cluster ζ' ![-(8 * m : ℤ) - 1, -(8 * m)] = ↑D₀ →
-      (∀ f ∈ D₀, f 0 ≤ (m : ℤ) - 1) →
-      (∃ (a b : LatticeSite 2) (F : (zdGraph 2).Walk a b), a 1 = -(8 * m : ℤ) ∧
-        b 1 = 8 * m - 1 ∧
-        ∀ f ∈ F.support, f ∈ D₀ ∧ -(3 * m : ℤ) ≤ f 0 ∧ f 0 ≤ -(2 * m : ℤ) - 1) →
-      dualConfig (ω \ {e | e ∈ (zdGraph 2).edgeSet ∧ ∃ f ∈ dualEdge e, f ∈ D₀}) ∈
-        crossing 0 ![-(8 * m : ℤ) - 1, -(2 * m)] ![8 * m, -(m : ℤ) - 1] →
-      dualConfig (ω \ {e | e ∈ (zdGraph 2).edgeSet ∧ ∃ f ∈ dualEdge e, f ∈ D₀}) ∈
-        crossing 0 ![-(8 * m : ℤ) - 1, -(4 * m)] ![8 * m, -(3 * m : ℤ) - 1] →
-      ω ∪ {e | e ∈ (zdGraph 2).edgeSet ∧ ∃ f ∈ dualEdge e, f ∈ D₀} ∈
-        crossing 0 ![-(8 * m : ℤ), m] ![8 * m, 2 * m] →
-      ∃ x ∈ Icc (![-(3 * m : ℤ), -(4 * m)] : LatticeSite 2) ![m, 2 * m + 1],
-        ω ∈ multiArmEvent ![true, false, true, true, false] x 0 (4 * m)) :
+/-- **Five-arm points in a box of size `m`.** At `1/2`, the probability that some point of
+`[-3m, m] × [-4m, 2m + 1]` has five arms of colours `(open, dual, open, open, dual)` to distance
+`4m` is bounded below uniformly in `m ≥ 6`. -/
+theorem exists_pos_le_law_iUnion_multiArmEvent_five :
     ∃ c₀ : ℝ≥0∞, 0 < c₀ ∧ ∀ q : Sym2 (LatticeSite 2) → unitInterval,
       (∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2) → ∀ m : ℕ, 6 ≤ m →
         c₀ ≤ law q (⋃ x ∈ Icc (![-(3 * m : ℤ), -(4 * m)] : LatticeSite 2) ![m, 2 * m + 1],
@@ -703,38 +673,18 @@ theorem exists_pos_le_law_iUnion_multiArmEvent_five_of_forall
   have hpos : 0 < c 20 ^ 3 := ENNReal.pow_pos
     ((hc (fun _ => (⟨1 / 2, by norm_num, by norm_num⟩ : unitInterval)) fun _ _ => rfl).pos 20) 3
   exact ⟨c 20 ^ 3 * c 20 ^ 3, ENNReal.mul_pos hpos.ne' hpos.ne', fun q hq m hm =>
-    (hc q hq).pow_mul_pow_le_law_iUnion_multiArmEvent_five_of_forall hm (hdet m hm)⟩
+    (hc q hq).pow_mul_pow_le_law_iUnion_multiArmEvent_five hm⟩
 
-/-- **The five-arm exponent at one half, lower bound, given the deterministic half.** Under the
-hypothesis `hdet` of `exists_pos_le_law_iUnion_multiArmEvent_five_of_forall`, there is `c > 0`
-such that, for every profile equal to `1/2` on the edges of `ℤ²` and every `R ≥ 1`, the
-probability `π₅(R)` that the origin has five disjoint arms of colours
+/-- **The five-arm exponent at one half, lower bound** (Kesten–Sidoravicius–Zhang; Nolin,
+Theorem 24). There is `c > 0` such that, for every profile equal to `1/2` on the edges of `ℤ²` and
+every `R ≥ 1`, the probability `π₅(R)` that the origin has five disjoint arms of colours
 `(open, dual, open, open, dual)` in counterclockwise order to distance `R` satisfies
 `c ≤ R² π₅(R)`. -/
-theorem exists_pos_le_mul_sq_law_multiArmEvent_five_of_forall
-    (hdet : ∀ (m : ℕ), 6 ≤ m → ∀ (ω ζ' : Config (LatticeSite 2)) (D₀ : Finset (LatticeSite 2)),
-      ζ' = dualConfig ω ∩
-          {s | ∀ v ∈ s, v ∈ Icc (![-(8 * m : ℤ) - 1, -(8 * m)] : LatticeSite 2)
-            ![8 * m, 8 * m - 1]} ∪
-        {s | ∃ y : ℤ, -(8 * m : ℤ) ≤ y ∧ y + 1 ≤ 8 * m - 1 ∧
-          s = s(![-(8 * m : ℤ) - 1, y], (![-(8 * m : ℤ) - 1, y + 1] : LatticeSite 2))} →
-      cluster ζ' ![-(8 * m : ℤ) - 1, -(8 * m)] = ↑D₀ →
-      (∀ f ∈ D₀, f 0 ≤ (m : ℤ) - 1) →
-      (∃ (a b : LatticeSite 2) (F : (zdGraph 2).Walk a b), a 1 = -(8 * m : ℤ) ∧
-        b 1 = 8 * m - 1 ∧
-        ∀ f ∈ F.support, f ∈ D₀ ∧ -(3 * m : ℤ) ≤ f 0 ∧ f 0 ≤ -(2 * m : ℤ) - 1) →
-      dualConfig (ω \ {e | e ∈ (zdGraph 2).edgeSet ∧ ∃ f ∈ dualEdge e, f ∈ D₀}) ∈
-        crossing 0 ![-(8 * m : ℤ) - 1, -(2 * m)] ![8 * m, -(m : ℤ) - 1] →
-      dualConfig (ω \ {e | e ∈ (zdGraph 2).edgeSet ∧ ∃ f ∈ dualEdge e, f ∈ D₀}) ∈
-        crossing 0 ![-(8 * m : ℤ) - 1, -(4 * m)] ![8 * m, -(3 * m : ℤ) - 1] →
-      ω ∪ {e | e ∈ (zdGraph 2).edgeSet ∧ ∃ f ∈ dualEdge e, f ∈ D₀} ∈
-        crossing 0 ![-(8 * m : ℤ), m] ![8 * m, 2 * m] →
-      ∃ x ∈ Icc (![-(3 * m : ℤ), -(4 * m)] : LatticeSite 2) ![m, 2 * m + 1],
-        ω ∈ multiArmEvent ![true, false, true, true, false] x 0 (4 * m)) :
+theorem exists_pos_le_mul_sq_law_multiArmEvent_five :
     ∃ c : ℝ≥0∞, 0 < c ∧ ∀ q : Sym2 (LatticeSite 2) → unitInterval,
       (∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2) → ∀ R : ℕ, 1 ≤ R →
         c ≤ (R : ℝ≥0∞) ^ 2 * law q (multiArmEvent ![true, false, true, true, false] 0 0 R) := by
-  obtain ⟨c₀, hc₀, hc⟩ := exists_pos_le_law_iUnion_multiArmEvent_five_of_forall hdet
+  obtain ⟨c₀, hc₀, hc⟩ := exists_pos_le_law_iUnion_multiArmEvent_five
   refine ⟨c₀ / 1040, ENNReal.div_pos hc₀.ne' (by norm_num), fun q hq R hR => ?_⟩
   set m := R / 4 + 6 with hm
   have hm6 : 6 ≤ m := by omega
@@ -773,5 +723,48 @@ theorem exists_pos_le_mul_sq_law_multiArmEvent_five_of_forall
         law q (multiArmEvent ![true, false, true, true, false] 0 0 R) := mul_le_mul' hN' le_rfl
     _ = (R : ℝ≥0∞) ^ 2 * law q (multiArmEvent ![true, false, true, true, false] 0 0 R) *
         1040 := by ring
+
+/-- **The five-arm exponent at one half, lower bound, real form**: `c / R² ≤ π₅(R)` for `R ≥ 1`,
+at every point `z`, for every profile equal to `1/2` on the edges of `ℤ²`. -/
+theorem exists_pos_div_sq_le_law_multiArmEvent_five :
+    ∃ c : ℝ, 0 < c ∧ ∀ q : Sym2 (LatticeSite 2) → unitInterval,
+      (∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2) → ∀ (z : LatticeSite 2) (R : ℕ), 1 ≤ R →
+        c / (R : ℝ) ^ 2 ≤ (law q).real (multiArmEvent ![true, false, true, true, false] z 0 R) := by
+  obtain ⟨c, hc, h⟩ := exists_pos_le_mul_sq_law_multiArmEvent_five
+  have hc1 : min c 1 ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top (min_le_right _ _)
+  refine ⟨(min c 1).toReal, ENNReal.toReal_pos (lt_min hc one_pos).ne' hc1,
+    fun q hq z R hR => ?_⟩
+  have hR0 : (0 : ℝ) < (R : ℝ) ^ 2 := pow_pos (Nat.cast_pos.2 (by omega)) 2
+  have h₁ := ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.pow_ne_top
+    (ENNReal.natCast_ne_top R)) (measure_ne_top _ _)) ((min_le_left c 1).trans (h q hq R hR))
+  rw [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_natCast] at h₁
+  rw [measureReal_def, law_multiArmEvent_eq_law_multiArmEvent_zero hq, div_le_iff₀ hR0]
+  linarith
+
+/-- **The five-arm exponent at one half** (Kesten–Sidoravicius–Zhang; Nolin, Theorem 24; Werner,
+*Lectures on two-dimensional critical percolation*, first exercise sheet). At `1/2`, the
+probability that a point has five disjoint arms of colours `(open, dual, open, open, dual)` in
+counterclockwise order to distance `R` is of order `1 / R²`. -/
+theorem exists_multiArmEvent_five_bounds :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ q : Sym2 (LatticeSite 2) → unitInterval,
+      (∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2) → ∀ (z : LatticeSite 2) (R : ℕ), 1 ≤ R →
+        c / (R : ℝ) ^ 2 ≤ (law q).real (multiArmEvent ![true, false, true, true, false] z 0 R) ∧
+          (law q).real (multiArmEvent ![true, false, true, true, false] z 0 R) ≤
+            C / (R : ℝ) ^ 2 := by
+  obtain ⟨c, hc, hlow⟩ := exists_pos_div_sq_le_law_multiArmEvent_five
+  obtain ⟨C, hC, hup⟩ := exists_law_multiArmEvent_five_le_div_sq
+  exact ⟨c, C, hc, hC, fun q hq z R hR => ⟨hlow q hq z R hR, hup q hq z R hR⟩⟩
+
+/-- **Four alternating arms at one half, lower bound**: `c / R² ≤ π₄(R)` for `R ≥ 1`, at every
+point `z`, for every profile equal to `1/2` on the edges of `ℤ²`, where `π₄(R)` is the
+probability of four disjoint arms of colours `(open, dual, open, dual)` in counterclockwise order
+to distance `R`: five arms of colours `(open, dual, open, open, dual)` contain them. -/
+theorem exists_pos_div_sq_le_law_multiArmEvent_four :
+    ∃ c : ℝ, 0 < c ∧ ∀ q : Sym2 (LatticeSite 2) → unitInterval,
+      (∀ e ∈ (zdGraph 2).edgeSet, (q e : ℝ) = 1 / 2) → ∀ (z : LatticeSite 2) (R : ℕ), 1 ≤ R →
+        c / (R : ℝ) ^ 2 ≤ (law q).real (multiArmEvent ![true, false, true, false] z 0 R) := by
+  obtain ⟨c, hc, hlow⟩ := exists_pos_div_sq_le_law_multiArmEvent_five
+  exact ⟨c, hc, fun q hq z R hR => (hlow q hq z R hR).trans
+    (measureReal_mono (multiArmEvent_five_subset_multiArmEvent_four z 0 R) (measure_ne_top _ _))⟩
 
 end PercLib.Models.Planar
