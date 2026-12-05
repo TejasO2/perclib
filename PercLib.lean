@@ -239,6 +239,8 @@ public import PercLib.Models.Planar.Arms.Defs
 public import PercLib.Models.Planar.Arms.Extendability
 public import PercLib.Models.Planar.Arms.FiveArmCounting
 public import PercLib.Models.Planar.Arms.FiveArmExponent
+public import PercLib.Models.Planar.Arms.FiveArmFrontier
+public import PercLib.Models.Planar.Arms.FiveArmLowest
 public import PercLib.Models.Planar.Arms.FiveArmPairs
 public import PercLib.Models.Planar.Arms.FiveArmSubfamilies
 public import PercLib.Models.Planar.Arms.FiveArmTopology
