@@ -333,8 +333,8 @@ variable {g g' p p' : LatticeSite 2}
 end in the box. -/
 theorem mem_Icc_or_mem_Icc_of_corners {lo hi : LatticeSite 2} (hle₀ : lo 0 ≤ hi 0)
     (hle₁ : lo 1 ≤ hi 1) (hg : (zdGraph 2).Adj g g') (hp : (zdGraph 2).Adj p p')
-    (h₁ : p ∈ Icc g (g + 1)) (h₂ : p' ∈ Icc g (g + 1)) (h₃ : p ∈ Icc g' (g' + 1)) (h₄ : p' ∈ Icc g' (g' + 1))
-    (hgB : g ∈ Icc (lo - 1) hi) (hg'B : g' ∈ Icc (lo - 1) hi) :
+    (h₁ : p ∈ Icc g (g + 1)) (h₂ : p' ∈ Icc g (g + 1)) (h₃ : p ∈ Icc g' (g' + 1))
+    (h₄ : p' ∈ Icc g' (g' + 1)) (hgB : g ∈ Icc (lo - 1) hi) (hg'B : g' ∈ Icc (lo - 1) hi) :
     p ∈ Icc lo hi ∨ p' ∈ Icc lo hi := by
   rw [mem_Icc_two_iff] at h₁ h₂ h₃ h₄ hgB hg'B ⊢
   rw [mem_Icc_two_iff]
@@ -743,7 +743,7 @@ theorem exists_forall_mem_halfArmEvent_two {ω : Config (LatticeSite 2)} {r₀ R
         W₀.bypass_isPath.ne_of_mem_tail hv (mem_singleton_iff.1 h), fun v hv => ?_,
         fun v hv => ?_, fun e he => ?_⟩
       · rcases hW₀s v (W₀.support_bypass_subset_support hv) with ⟨h1, h2, h3⟩ | ⟨hvb, -, -⟩
-        · show v ∈ Icc (z - (ρ : LatticeSite 2)) (z + ρ)
+        · change v ∈ Icc (z - (ρ : LatticeSite 2)) (z + ρ)
           rw [mem_Icc_two_iff]
           simp only [Pi.sub_apply, Pi.add_apply, Pi.natCast_apply]
           omega
@@ -764,7 +764,7 @@ theorem exists_forall_mem_halfArmEvent_two {ω : Config (LatticeSite 2)} {r₀ R
     · -- the dual route
       refine ⟨![z 0 - 1, z 1], W₁.bypass, ?_, fun v hv hvB => ?_, fun v hv => ?_,
         fun v hv => ?_, fun E hE => ?_⟩
-      · show ![z 0 - 1, z 1] ∈ Icc (z - 1) z
+      · change ![z 0 - 1, z 1] ∈ Icc (z - 1) z
         rw [mem_Icc_two_iff]
         simp only [Pi.sub_apply, Pi.one_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
         omega
@@ -779,7 +779,7 @@ theorem exists_forall_mem_halfArmEvent_two {ω : Config (LatticeSite 2)} {r₀ R
           rw [mem_boxBoundary_two_iff] at hvb
           simp only [Pi.sub_apply, Pi.add_apply, Pi.natCast_apply, Pi.one_apply] at hvb
           omega
-      · show v ∈ Icc (z - (ρ : LatticeSite 2) - 1) (z + ρ)
+      · change v ∈ Icc (z - (ρ : LatticeSite 2) - 1) (z + ρ)
         rcases hW₁s v (W₁.support_bypass_subset_support hv) with ⟨h1, h2, h3⟩ | ⟨hvb, -, -⟩
         · rw [mem_Icc_two_iff]
           simp only [Pi.sub_apply, Pi.add_apply, Pi.natCast_apply, Pi.one_apply]
