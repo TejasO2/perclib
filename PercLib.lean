@@ -250,6 +250,7 @@ public import PercLib.Models.Planar.Arms.HalfMotionPlan
 public import PercLib.Models.Planar.Arms.HalfOuterArmSeparation
 public import PercLib.Models.Planar.Arms.HalfOuterSeparation
 public import PercLib.Models.Planar.Arms.HalfPlaneAnnuli
+public import PercLib.Models.Planar.Arms.HalfPlaneAnnulusExponents
 public import PercLib.Models.Planar.Arms.HalfPlaneExponents
 public import PercLib.Models.Planar.Arms.HalfPlaneInnerRadius
 public import PercLib.Models.Planar.Arms.HalfPlaneThreeArms
