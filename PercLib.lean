@@ -23,6 +23,8 @@ public import PercLib.Analysis.HomogeneousBallIntegrals
 public import PercLib.Analysis.InverseSquareBlock
 public import PercLib.Analysis.LaplaceUniqueness
 public import PercLib.Analysis.LazyWalkThresholds
+public import PercLib.Analysis.LatticeFourier.Basic
+public import PercLib.Analysis.LatticeFourier.Defs
 public import PercLib.Analysis.LatticePowerSums
 public import PercLib.Analysis.Tags.LatticePowerSums
 public import PercLib.Analysis.LinearODEAsymptotics
@@ -57,6 +59,7 @@ public import PercLib.Analysis.SchurTest
 public import PercLib.Analysis.SelfDiagramODE
 public import PercLib.Analysis.SignedDrivenODE
 public import PercLib.Analysis.SqrtLowerBound
+public import PercLib.Analysis.SpreadOutWalk.Defs
 public import PercLib.Analysis.Tags.BlockPositivity
 public import PercLib.Analysis.Tags.CriticalExponents
 public import PercLib.Analysis.Tags.HadamardOperator
@@ -331,6 +334,7 @@ public import PercLib.Models.Tags.Lattice
 public import PercLib.Models.Tags.Line
 public import PercLib.Models.Tags.LineTriangleFormula
 public import PercLib.Models.Tags.PathCount
+public import PercLib.Models.Tags.Planar
 public import PercLib.Models.Tags.Site
 public import PercLib.Models.Tags.SmallIntensity
 public import PercLib.Models.Tags.TranslationInvariant
@@ -501,6 +505,7 @@ public import PercLib.Percolation.Bond.SpatialMoments.Derivative
 public import PercLib.Percolation.Bond.SpatialMoments.Localization
 public import PercLib.Percolation.Bond.SpatialMoments.LocalizationMetric
 public import PercLib.Percolation.Bond.SubconfigurationBK
+public import PercLib.Percolation.Bond.SubcriticalAnalyticity
 public import PercLib.Percolation.Bond.SupercriticalDensity
 public import PercLib.Percolation.Bond.Susceptibility
 public import PercLib.Percolation.Bond.SusceptibilityContinuity

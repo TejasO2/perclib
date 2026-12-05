@@ -28,6 +28,7 @@ stated almost everywhere; `import Mathlib`, `autoImplicit`, disabled linters,
 module
 
 public import PercLib.Probability.ChiSquareDeterminacy
+public import TauCeti.Probability.Distributions.Gamma.Basic
 public import PercLib.Probability.SizeBiasLimits
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.Prod
@@ -148,13 +149,8 @@ end SizeBias
 /-! ### The Laplace transform of the Gamma law -/
 
 /-- Every Gamma law is carried by `(0,∞)`. -/
-theorem ae_pos_gammaMeasure (a r : ℝ) : ∀ᵐ x ∂gammaMeasure a r, 0 < x := by
-  have h : gammaMeasure a r (Iic 0) = 0 := by
-    rw [gammaMeasure, withDensity_apply _ measurableSet_Iic,
-      ← setLIntegral_congr (Iio_ae_eq_Iic (μ := volume) (a := (0 : ℝ)))]
-    exact lintegral_gammaPDF_of_nonpos le_rfl
-  rw [ae_iff]
-  exact measure_mono_null (fun x hx => by simpa using hx) h
+theorem ae_pos_gammaMeasure (a r : ℝ) : ∀ᵐ x ∂gammaMeasure a r, 0 < x :=
+  TauCeti.Probability.ae_pos_gammaMeasure a r
 
 /-- **The Laplace transform of the Gamma law.** `∫ e^{-tx} dΓ(a, r)(x) = (r / (r + t))^a` for
 `t > -r`. -/

@@ -32,6 +32,7 @@ public import PercLib.Analysis.RegularVariation.LevelInverse
 public import PercLib.Analysis.RegularVariation.LogScaling
 public import PercLib.Analysis.LogarithmicCorrections
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
+public import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Rpow
 
 /-! # Driven linear ODEs with a regularly varying forcing term
 
@@ -84,8 +85,7 @@ theorem absolutelyContinuousOnInterval_of_hasDerivAt_of_norm_le {f f' : ℝ → 
 /-- A real power is absolutely continuous on an interval not containing `0`. -/
 theorem absolutelyContinuousOnInterval_rpow {a b : ℝ} (α : ℝ) (h0 : ∀ x ∈ uIcc a b, x ≠ 0) :
     AbsolutelyContinuousOnInterval (fun x : ℝ => x ^ α) a b :=
-  ContDiffOn.absolutelyContinuousOnInterval fun x hx =>
-    (Real.contDiffAt_rpow_const_of_ne (h0 x hx)).contDiffWithinAt
+  Real.absolutelyContinuousOnInterval_rpow_const (Or.inr fun hx => h0 0 hx rfl)
 
 /-- The exponential of an absolutely continuous function is absolutely continuous. -/
 theorem AbsolutelyContinuousOnInterval.exp {H : ℝ → ℝ} {a b : ℝ}
