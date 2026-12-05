@@ -48,7 +48,8 @@ box `Icc (2 lo) (2 hi)` is odd, while a boundary point `u` of `R` has the even p
 ## Main results
 
 * `exists_mem_support_of_sbtw`: the interlacing lemma (primal–primal) in cyclic form.
-* `sbtw_iff_of_mem_localConn`: an open path and a dual path between outer faces, same side.
+* `sbtw_perimeterPos_iff_of_mem_localConn`: an open path and a dual path between outer faces,
+  same side.
 * `IsDualArm.mem_localConn`: every face of a dual arm is dual-joined in the box to its first face.
 * `sbtw_landingPos_iff_of_mem_localConn`, `sbtw_landingPos_iff_of_isOpenArm`: two dual arms with
   dual-joined first faces land on the same side of an open path, for instance of the path made of
@@ -111,7 +112,8 @@ doubled vertex or the midpoint of an edge of `η` differs from a point that is a
 (`2w + (1, 1)`) or the midpoint of an edge not in `η`: doubled vertices are even–even, doubled
 faces odd–odd, midpoints of edges even–odd or odd–even, and equal midpoints come from one
 edge. -/
-theorem ne_of_mem_of_notMem {η : Config (LatticeSite 2)} {z z' : LatticeSite 2}
+theorem ne_of_two_nsmul_or_mem_of_two_nsmul_add_one_or_notMem {η : Config (LatticeSite 2)}
+    {z z' : LatticeSite 2}
     (hz : (∃ w, z = 2 • w) ∨ ∃ u v, (zdGraph 2).Adj u v ∧ s(u, v) ∈ η ∧ z = u + v)
     (hz' : (∃ w, z' = 2 • w + 1) ∨ ∃ u v, (zdGraph 2).Adj u v ∧ s(u, v) ∉ η ∧ z' = u + v) :
     z ≠ z' := by
@@ -295,7 +297,8 @@ the box with neighbours `f'` and `g'` inside it, and suppose `f` and `g` are dua
 box. If the midpoint of the boundary edge of `f` lies strictly between `u` and `v`
 counterclockwise (positions on the doubled box), so does the midpoint of the boundary edge of
 `g`. -/
-theorem sbtw_of_mem_localConn (h₀ : lo 0 < hi 0) (h₁ : lo 1 < hi 1) {u v : LatticeSite 2}
+theorem sbtw_perimeterPos_of_mem_localConn (h₀ : lo 0 < hi 0) (h₁ : lo 1 < hi 1)
+    {u v : LatticeSite 2}
     (P : (zdGraph 2).Walk u v) (hPη : ∀ e ∈ P.edges, e ∈ η)
     (hP : ∀ w ∈ P.support, w ∈ Icc lo hi) (hu : u ∈ boxBoundary lo hi)
     (hv : v ∈ boxBoundary lo hi) {f f' g g' : LatticeSite 2} (hf : f ∉ Icc lo (hi - 1))
@@ -337,7 +340,7 @@ theorem sbtw_of_mem_localConn (h₀ : lo 0 < hi 0) (h₁ : lo 1 < hi 1) {u v : L
       (fun z hz => (hQ z hz).1) (two_nsmul_mem_boxBoundary hu) (two_nsmul_mem_boxBoundary hv)
       (add_add_one_mem_boxBoundary hf' hf hff') (add_add_one_mem_boxBoundary hc' hc hcc')
       (by rwa [perimeterPos_two_smul, perimeterPos_two_smul]) hw'
-    exact ne_of_mem_of_notMem (hP₂ z hz).2 (hQ z hz').2 rfl
+    exact ne_of_two_nsmul_or_mem_of_two_nsmul_add_one_or_notMem (hP₂ z hz).2 (hQ z hz').2 rfl
   -- induction on the length of the dual path
   have key : ∀ n : ℕ, ∀ {f f' : LatticeSite 2} (Γ : (zdGraph 2).Walk f g), Γ.length ≤ n →
       (∀ e ∈ Γ.edges, e ∈ dualConfig η ∩
@@ -396,7 +399,8 @@ edges of `η` between boundary points `u` and `v`, and let `f` and `g` be faces 
 dual-joined in the box, with neighbours `f'` and `g'` inside it. Then the midpoints of the boundary
 edges of `f` and `g` lie on the same side of `u` and `v`: one lies strictly between `u` and `v`
 counterclockwise (positions on the doubled box) exactly when the other does. -/
-theorem sbtw_iff_of_mem_localConn (h₀ : lo 0 < hi 0) (h₁ : lo 1 < hi 1) {u v : LatticeSite 2}
+theorem sbtw_perimeterPos_iff_of_mem_localConn (h₀ : lo 0 < hi 0) (h₁ : lo 1 < hi 1)
+    {u v : LatticeSite 2}
     (P : (zdGraph 2).Walk u v) (hPη : ∀ e ∈ P.edges, e ∈ η)
     (hP : ∀ w ∈ P.support, w ∈ Icc lo hi) (hu : u ∈ boxBoundary lo hi)
     (hv : v ∈ boxBoundary lo hi) {f f' g g' : LatticeSite 2} (hf : f ∉ Icc lo (hi - 1))
@@ -408,8 +412,8 @@ theorem sbtw_iff_of_mem_localConn (h₀ : lo 0 < hi 0) (h₁ : lo 1 < hi 1) {u v
         (2 * perimeterPos lo hi v) ↔
       sbtw (2 * perimeterPos lo hi u) (perimeterPos (2 • lo) (2 • hi) (g' + g + 1))
         (2 * perimeterPos lo hi v) :=
-  ⟨sbtw_of_mem_localConn h₀ h₁ P hPη hP hu hv hf hf' hff' hg hg' hgg' hfg,
-    sbtw_of_mem_localConn h₀ h₁ P hPη hP hu hv hg hg' hgg' hf hf' hff'
+  ⟨sbtw_perimeterPos_of_mem_localConn h₀ h₁ P hPη hP hu hv hf hf' hff' hg hg' hgg' hfg,
+    sbtw_perimeterPos_of_mem_localConn h₀ h₁ P hPη hP hu hv hg hg' hgg' hf hf' hff'
       (by rwa [localConn_comm])⟩
 
 /-! ### Faces around a vertex -/
@@ -535,7 +539,7 @@ theorem sbtw_landingPos_iff_of_mem_localConn {η : Config (LatticeSite 2)} (h₀
     rw [localConn_comm] at h₁'
     exact localConn_trans h₁' (localConn_trans h (hδ₂.mem_localConn hn₂ δ₂.end_mem_support))
   rw [landingPos_false, landingPos_false]
-  exact sbtw_iff_of_mem_localConn h₀ h₁ P hPη hP hu hv hδ₁.isCrossing.end_notMem
+  exact sbtw_perimeterPos_iff_of_mem_localConn h₀ h₁ P hPη hP hu hv hδ₁.isCrossing.end_notMem
     (hδ₁.isCrossing.penultimate_mem hn₁) (δ₁.adj_penultimate hn₁) hδ₂.isCrossing.end_notMem
     (hδ₂.isCrossing.penultimate_mem hn₂) (δ₂.adj_penultimate hn₂) hb
 

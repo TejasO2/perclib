@@ -35,16 +35,16 @@ localConn (Icc (lo - 1) hi) f g`).
   same side of every open path of the box (`sbtw_landingPos_iff_of_isOpenArm`). With the open arms
   `0, 2` and `0, 3` of `x`, this puts `L' 1` between `L 0` and `L 2` and `L' 4` between `L 3` and
   `L 0`, so that `L 2` and `L 3` lie between `L' 1` and `L' 4`. Closing the four edges at `x`
-  joins the four faces at `x`, hence the two dual arms of `y`; the open arms `0, 2` and `0, 3` of
-  `y` then cannot both stay open, so `x` lies on an arm through which both pass, the arm `0` of `y`
-  (the arms `2` and `3` of `y` meet only at `y`). One of the arms `2`, `3` of `x`, say `k`, avoids
+  joins the four faces at `x`, hence the two dual arms of `y`; so the open paths made of the arms
+  `0, 2` and `0, 3` of `y` both meet `x`, and since the arms `2` and `3` of `y` meet only at `y`,
+  `x` lies on the arm `0` of `y`. One of the arms `2`, `3` of `x`, say `k`, avoids
   `y`. Closing the edges at `y` joins the two dual arms of `y`, and the open path made of the arm
   `k` of `x` (reversed) and of the arm `0` of `y` after `x` avoids `y`; so `L' 1` and `L' 4` lie
   on the same side of `L k` and `L' 0`. But `L k` lies between `L' 1` and `L' 4` and `L' 0`
   between `L' 4` and `L' 1`: a contradiction.
 
-The next step bounds the number of five-arm points of a box by `K²`, with `K` the number of dual
-clusters crossing an annulus.
+This is the topological input of the bound by `K²` on the number of five-arm points of a box,
+with `K` the number of dual clusters crossing an annulus.
 
 ## Main results
 

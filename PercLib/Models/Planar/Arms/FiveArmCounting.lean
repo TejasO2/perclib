@@ -10,6 +10,7 @@ Mathematics Series 16 (2009), arXiv:0710.0856, first exercise sheet (the five-ar
 -/
 module
 
+public import PercLib.Models.Planar.Arms.ConnectionComparison
 public import PercLib.Models.Planar.Arms.HalfPlaneExponents
 
 /-!
@@ -54,9 +55,11 @@ contains the parts of this count that do not depend on the topology of the plane
 * `Finset.exists_pairwise_not_rel_of_forall_eq`,
   `Finset.exists_pairwise_not_rel_card_eq_sqrt_of_forall_eq`: representatives.
 * `law_setOf_exists_inter_mem_localConn_le_one_sub`,
-  `exists_law_setOf_exists_inter_mem_localConn_le_one_sub`: the one-scale bound, with
-  `isUpperSet_setOf_exists_inter_mem_localConn`, `measurableSet_setOf_exists_inter_mem_localConn`
-  and `inter_edgeSet_mem_setOf_exists_inter_mem_localConn_iff`.
+  `exists_law_setOf_exists_inter_mem_localConn_le_one_sub`: the one-scale bound.
+* `PercLib.Percolation.Bond.isUpperSet_setOf_exists_pred_inter_mem_localConn`,
+  `PercLib.Percolation.Bond.measurableSet_setOf_exists_pred_inter_mem_localConn`,
+  `PercLib.Percolation.Bond.inter_mem_setOf_exists_pred_inter_mem_localConn_iff`: the event of the
+  one-scale bound is increasing, measurable, and depends only on the edges of `ℤ²`.
 -/
 
 @[expose] public section
@@ -185,7 +188,7 @@ namespace ENNReal
 theorem sum_range_succ_mul_pow_le (l : ℝ≥0∞) (M : ℕ) :
     ∑ m ∈ Finset.range M, ((m : ℝ≥0∞) + 1) * l ^ m ≤ (1 - l)⁻¹ ^ 2 := by
   have hgeom : ∀ n : ℕ, ∑ k ∈ Finset.range n, l ^ k ≤ (1 - l)⁻¹ := fun n =>
-    (ENNReal.sum_le_tsum _).trans (ENNReal.tsum_geometric l).le
+    (_root_.sum_le_tsum _).trans (ENNReal.tsum_geometric l).le
   have hcomm := Finset.sum_Ico_Ico_comm 0 M fun _ j => l ^ j
   calc ∑ m ∈ Finset.range M, ((m : ℝ≥0∞) + 1) * l ^ m
       = ∑ j ∈ Finset.Ico 0 M, ∑ _i ∈ Finset.Ico 0 (j + 1), l ^ j := by
@@ -276,7 +279,7 @@ theorem exists_pairwise_not_rel_of_forall_eq {α β : Type*} (r : β → β → 
   have hrep : ∀ w ∈ T.image f ∪ T.image g, r w w → ∃ u ∈ U, r w u := by
     intro w hw hww
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have hwU : w ∉ U := fun h => hcon w h hww
     have hmem : insert w U ∈ (T.image f ∪ T.image g).powerset.filter fun U : Finset β =>
         ∀ u ∈ U, ∀ v ∈ U, u ≠ v → ¬ r u v := by
@@ -333,6 +336,47 @@ theorem exists_pairwise_not_rel_card_eq_sqrt_of_forall_eq {α β : Type*} (r : �
   exact ⟨V, (coe_subset.2 hVU).trans hU, fun u hu v hv => hd u (hVU hu) v (hVU hv), hVc⟩
 
 end Finset
+
+/-! ### Connections between vertices with given properties -/
+
+namespace PercLib.Percolation.Bond
+
+variable {V : Type*}
+
+/-- The event that a vertex with property `P` is joined inside `S` to a vertex with property `Q`,
+by the open pairs in `E`, is the connection between the sets `{u | P u}` and `{v | Q v}`. -/
+theorem setOf_exists_pred_inter_mem_localConn_eq (P Q : V → Prop) (S : Set V)
+    (E : Set (Sym2 V)) :
+    {ω : Config V | ∃ u v : V, P u ∧ Q v ∧ ω ∩ E ∈ localConn S u v} =
+      {ω : Config V | ∃ u ∈ {u | P u}, ∃ v ∈ {v | Q v}, ω ∩ E ∈ localConn S u v} := by
+  ext ω
+  exact ⟨fun ⟨u, v, hu, hv, h⟩ => ⟨u, hu, v, hv, h⟩, fun ⟨u, hu, v, hv, h⟩ => ⟨u, v, hu, hv, h⟩⟩
+
+/-- The event that a vertex with property `P` is joined inside `S` to a vertex with property `Q`,
+by the open pairs in `E`, is increasing. -/
+theorem isUpperSet_setOf_exists_pred_inter_mem_localConn (P Q : V → Prop) (S : Set V)
+    (E : Set (Sym2 V)) :
+    IsUpperSet {ω : Config V | ∃ u v : V, P u ∧ Q v ∧ ω ∩ E ∈ localConn S u v} := by
+  rw [setOf_exists_pred_inter_mem_localConn_eq]
+  exact isUpperSet_setOf_exists_inter_mem_localConn _ _ _ _
+
+/-- The event that a vertex with property `P` is joined inside `S` to a vertex with property `Q`,
+by the open pairs in `E`, is measurable. -/
+theorem measurableSet_setOf_exists_pred_inter_mem_localConn [Countable V] (P Q : V → Prop)
+    (S : Set V) (E : Set (Sym2 V)) :
+    MeasurableSet {ω : Config V | ∃ u v : V, P u ∧ Q v ∧ ω ∩ E ∈ localConn S u v} := by
+  rw [setOf_exists_pred_inter_mem_localConn_eq]
+  exact measurableSet_setOf_exists_inter_mem_localConn _ _ _ _
+
+/-- The event that a vertex with property `P` is joined inside `S` to a vertex with property `Q`,
+by the open pairs in `E`, depends only on the pairs in `E`. -/
+theorem inter_mem_setOf_exists_pred_inter_mem_localConn_iff (P Q : V → Prop) (S : Set V)
+    (E : Set (Sym2 V)) (ω : Config V) :
+    ω ∩ E ∈ {η : Config V | ∃ u v : V, P u ∧ Q v ∧ η ∩ E ∈ localConn S u v} ↔
+      ω ∈ {η : Config V | ∃ u v : V, P u ∧ Q v ∧ η ∩ E ∈ localConn S u v} := by
+  simp only [mem_ofPred_eq, inter_assoc, inter_self]
+
+end PercLib.Percolation.Bond
 
 namespace PercLib.Models.Planar
 
@@ -408,34 +452,6 @@ theorem sum_law_le_sum_pow_of_forall_dualConfig_mem_foldl {ι : Type*}
   exact prodBernoulli_foldl_replicate_le_pow q hC _
 
 /-! ### One scale: joining `B_s(0)` to sup-norm `3s` -/
-
-/-- The event that a vertex with property `P` is joined inside `S` to a vertex with property `Q`
-is increasing. -/
-theorem isUpperSet_setOf_exists_inter_mem_localConn (P Q : LatticeSite 2 → Prop)
-    (S : Set (LatticeSite 2)) :
-    IsUpperSet {η : Config (LatticeSite 2) | ∃ u v : LatticeSite 2, P u ∧ Q v ∧
-      η ∩ (zdGraph 2).edgeSet ∈ localConn S u v} := fun _ _ hab ⟨u, v, hu, hv, h⟩ =>
-  ⟨u, v, hu, hv, localConn_mono (inter_subset_inter_left _ hab) h⟩
-
-/-- The event that a vertex with property `P` is joined inside `S` to a vertex with property `Q`
-is measurable. -/
-theorem measurableSet_setOf_exists_inter_mem_localConn (P Q : LatticeSite 2 → Prop)
-    (S : Set (LatticeSite 2)) :
-    MeasurableSet {η : Config (LatticeSite 2) | ∃ u v : LatticeSite 2, P u ∧ Q v ∧
-      η ∩ (zdGraph 2).edgeSet ∈ localConn S u v} :=
-  measurableSet_setOfPred.2 (Measurable.exists fun u => Measurable.exists fun v =>
-    measurable_const.and (measurable_const.and
-      (measurableSet_setOfPred.1 (measurableSet_setOf_inter_mem_localConn S u v))))
-
-/-- The event that a vertex with property `P` is joined inside `S` to a vertex with property `Q`
-depends only on the edges of `ℤ²`. -/
-theorem inter_edgeSet_mem_setOf_exists_inter_mem_localConn_iff (P Q : LatticeSite 2 → Prop)
-    (S : Set (LatticeSite 2)) (ω : Config (LatticeSite 2)) :
-    ω ∩ (zdGraph 2).edgeSet ∈ {η : Config (LatticeSite 2) | ∃ u v : LatticeSite 2, P u ∧ Q v ∧
-      η ∩ (zdGraph 2).edgeSet ∈ localConn S u v} ↔
-      ω ∈ {η : Config (LatticeSite 2) | ∃ u v : LatticeSite 2, P u ∧ Q v ∧
-        η ∩ (zdGraph 2).edgeSet ∈ localConn S u v} := by
-  simp only [mem_setOf_eq, inter_assoc, inter_self]
 
 /-- **One scale.** Under crossing bounds `c` up to scale `2s - 1`, the event that `B_s(0)` is
 joined inside `S` to sup-norm `3s` has probability at most `1 - c 7 ^ 4`: it is blocked by a dual
