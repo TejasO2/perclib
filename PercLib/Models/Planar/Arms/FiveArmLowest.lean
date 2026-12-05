@@ -103,22 +103,22 @@ theorem mem_multiArmEventTo_five_of_frontier (h₀ : lo 0 < hi 0) (h₁ : lo 1 <
     ζ ∈ multiArmEventTo ![true, false, true, true, false] x 0 lo hi (fun _ => univ)
       (fun _ => univ) := by
   set C := cluster ζ' ![lo 0 - 1, lo 1] with hC
-  set τ := τ₁.append τ₂ with hτdef
+  set τ := τ₁.append τ₂ with hτapp
   have hx' := mem_Icc_two_iff.1 hx
   simp only [Pi.add_apply, Pi.sub_apply, Pi.one_apply] at hx'
   have hB0 : ∀ w : LatticeSite 2, w ∈ Icc (x - ((0 : ℕ) : LatticeSite 2))
       (x + ((0 : ℕ) : LatticeSite 2)) ↔ w = x := fun w => by simp
   have hτ₁S : ∀ v ∈ τ₁.support, v ∈ τ.support := fun v hv => by
-    rw [hτdef, SimpleGraph.Walk.mem_support_append_iff]
+    rw [hτapp, SimpleGraph.Walk.mem_support_append_iff]
     exact Or.inl hv
   have hτ₂S : ∀ v ∈ τ₂.support, v ∈ τ.support := fun v hv => by
-    rw [hτdef, SimpleGraph.Walk.mem_support_append_iff]
+    rw [hτapp, SimpleGraph.Walk.mem_support_append_iff]
     exact Or.inr hv
   have hτ₁E : ∀ e ∈ τ₁.edges, e ∈ ζ := fun e he => hτζ e (by
-    rw [hτdef, SimpleGraph.Walk.edges_append]
+    rw [hτapp, SimpleGraph.Walk.edges_append]
     exact List.mem_append_left _ he)
   have hτ₂E : ∀ e ∈ τ₂.edges, e ∈ ζ := fun e he => hτζ e (by
-    rw [hτdef, SimpleGraph.Walk.edges_append]
+    rw [hτapp, SimpleGraph.Walk.edges_append]
     exact List.mem_append_right _ he)
   have hτ₁p : τ₁.IsPath := hτp.of_append_left
   have hτ₂p : τ₂.IsPath := hτp.of_append_right
@@ -479,7 +479,7 @@ theorem exists_mem_multiArmEvent_five_of_explored {m : ℕ} (hm : 6 ≤ m)
   obtain ⟨⟨-, ht₀, -, htₙ, hτR, hτE⟩, hτp, hbot, htop⟩ := hΓ D₀
     (fun y hy hy' => (hCD _).1 (mem_exploredCluster_of_leftColumn hζl y hy hy'))
     (fun f hf => hr f ((hCD f).2 hf))
-  set τ := Γ D₀ with hτdef
+  set τ := Γ D₀ with hτapp
   have hτω : ∀ e ∈ τ.edges, e ∈ ω := fun e he => by
     obtain ⟨heL, heT, ⟨f, hf, hfD⟩, ⟨g, hg, hgD⟩⟩ := hτE e he
     exact mem_of_mem_exploredCluster_of_notMem hζl heL heT ⟨f, hf, (hCD f).2 hfD⟩

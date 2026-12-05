@@ -623,7 +623,7 @@ theorem not_exists_dualConfig_inter_mem_localConn_of_forall_walk (h₀ : lo 0 < 
         localConn (Icc (lo - 1) hi) f g := by
   rintro ⟨f, g, ⟨hf, z₁, hz₁, hz₁f, hz₁c⟩, ⟨hg, z₂, hz₂, hz₂g, hz₂d⟩, hfg⟩
   set C := cluster ζ' ![lo 0 - 1, lo 1] with hC
-  set τ := τ₁.append τ₂ with hτdef
+  set τ := τ₁.append τ₂ with hτapp
   have htₙS : tₙ ∈ τ.support := τ.end_mem_support
   have ht₀S : t₀ ∈ τ.support := τ.start_mem_support
   have htₙR := hτ tₙ htₙS
@@ -635,7 +635,7 @@ theorem not_exists_dualConfig_inter_mem_localConn_of_forall_walk (h₀ : lo 0 < 
   have hd : perimeterPos lo hi tₙ = hi 0 - lo 0 + (hi 1 - lo 1) + (hi 0 - tₙ 0) :=
     perimeterPos_of_top htₙ (by omega) (by omega)
   have hτ₂t : ∀ v ∈ τ₂.support.tail, v ∈ τ.support := fun v hv => by
-    rw [hτdef, SimpleGraph.Walk.mem_support_append_iff]
+    rw [hτapp, SimpleGraph.Walk.mem_support_append_iff]
     exact Or.inr (List.mem_of_mem_tail hv)
   -- the corner `z₁` is `(hi 0, y + 1)`, and `f` is `(hi 0, y)` or `(hi 0, y + 1)`
   have hz₁' := hz₁
@@ -706,7 +706,7 @@ theorem not_exists_dualConfig_inter_mem_localConn_of_forall_walk (h₀ : lo 0 < 
     have hnt : ∀ v ∈ e, v ∉ τ₂.support.tail := fun v hv hvt =>
       hkH ⟨v, hvt, mem_Icc_of_mem_dualEdge he hv (by rw [hee]; exact hkE)⟩
     refine ⟨e, he, heR, hee, fun heτ => ?_, hζs e he heζs hnt⟩
-    rw [hτdef, SimpleGraph.Walk.edges_append, List.mem_append] at heτ
+    rw [hτapp, SimpleGraph.Walk.edges_append, List.mem_append] at heτ
     rcases heτ with h | h
     · exact heζs (hτ₁ e h)
     · obtain ⟨v, hv, hvt⟩ := exists_mem_tail_support_of_mem_edges τ₂ h
@@ -946,7 +946,7 @@ theorem exists_walk_of_forall_walk (h₀ : lo 0 < hi 0) (h₁ : lo 1 < hi 1)
       ∀ e ∈ P.edges, e ∈ ζ ∧ ∀ f ∈ dualEdge e, f ∉ cluster ζ' ![lo 0 - 1, lo 1] := by
   classical
   set C := cluster ζ' ![lo 0 - 1, lo 1] with hC
-  set τ := τ₁.append τ₂ with hτdef
+  set τ := τ₁.append τ₂ with hτapp
   have hne : lo ≠ hi := fun h => by rw [h] at h₀; exact lt_irrefl _ h₀
   have hpos : ∀ w ∈ boxBoundary lo hi, 0 ≤ perimeterPos lo hi w ∧
       perimeterPos lo hi w < 2 * (hi 0 - lo 0) + 2 * (hi 1 - lo 1) :=
@@ -964,10 +964,10 @@ theorem exists_walk_of_forall_walk (h₀ : lo 0 < hi 0) (h₁ : lo 1 < hi 1)
     perimeterPos_of_top htₙ (by omega) (by omega)
   have hp₀ : perimeterPos lo hi t₀ = t₀ 0 - lo 0 := perimeterPos_of_bottom ht₀
   have hτ₁S : ∀ v ∈ τ₁.support, v ∈ τ.support := fun v hv => by
-    rw [hτdef, SimpleGraph.Walk.mem_support_append_iff]
+    rw [hτapp, SimpleGraph.Walk.mem_support_append_iff]
     exact Or.inl hv
   have hτ₂S : ∀ v ∈ τ₂.support, v ∈ τ.support := fun v hv => by
-    rw [hτdef, SimpleGraph.Walk.mem_support_append_iff]
+    rw [hτapp, SimpleGraph.Walk.mem_support_append_iff]
     exact Or.inr hv
   have htₙt : tₙ ∈ τ₂.support.tail := SimpleGraph.Walk.end_mem_tail_support fun hn => hxn hn.eq
   have hcpos : perimeterPos lo hi ![hi 0, y + 1] = hi 0 - lo 0 + (y + 1 - lo 1) :=
@@ -1120,7 +1120,7 @@ theorem exists_walk_of_forall_walk (h₀ : lo 0 < hi 0) (h₁ : lo 1 < hi 1)
         (SimpleGraph.Walk.mk_penultimate_end_mem_edges hn))).2.2 _ (Sym2.mem_mk_right _ _)
   have hτsplit : ∀ w ∈ τ.support, w ∈ τ₁.support ∨ w ∈ τ₂.support.tail := by
     intro w hw
-    rw [hτdef, SimpleGraph.Walk.support_append, List.mem_append] at hw
+    rw [hτapp, SimpleGraph.Walk.support_append, List.mem_append] at hw
     exact hw
   have hP'tτ : ∀ w ∈ P'.support.tail, w ∉ τ.support := fun w hw hwτ => by
     rcases hτsplit w hwτ with h | h
@@ -1179,7 +1179,7 @@ theorem exists_walk_of_forall_walk (h₀ : lo 0 < hi 0) (h₁ : lo 1 < hi 1)
     · rw [SimpleGraph.Walk.edges_append, List.mem_append] at he
       rcases he with he | he
       · exact hτζ e (by
-          rw [hτdef, SimpleGraph.Walk.edges_append]
+          rw [hτapp, SimpleGraph.Walk.edges_append]
           exact List.mem_append_left _ (τ₁.edges_takeUntil_subset_edges haτ₁ he))
       · exact (hP'e e he).1
     · rw [SimpleGraph.Walk.mem_support_append_iff] at hw
