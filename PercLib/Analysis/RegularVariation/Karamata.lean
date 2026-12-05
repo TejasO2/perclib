@@ -33,6 +33,11 @@ If `f` is measurable, locally integrable on `(0, ∞)`, eventually positive, reg
 index `α > -1`, and satisfies Potter's bounds
 `∀ ε > 0, ∃ X ≥ 1, ∀ x ≥ y ≥ X, (1-ε)(x/y)^(α-ε)|f y| ≤ |f x| ≤ (1+ε)(x/y)^(α+ε)|f y|`,
 then `(∫_1^r f) / (r f r) → 1/(α+1)` (`lemma_I_2_10`).
+
+Tau Ceti's `Analysis.SpecificLimits.LogarithmicTauberian` relates logarithmically normalized
+partial sums of a nonnegative decreasing sequence to the residue of its power series
+`s ↦ ∑' j, μ j ^ s` as `s ↓ 1`. The integral asymptotic here uses regular variation of a
+function on the positive real axis and allows every index `α > -1`.
 -/
 
 @[expose] public section
